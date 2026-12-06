@@ -1,0 +1,70 @@
+test_baseline_linear_rubberband_and_asls_recovery (test_analysis.TestAnalysisAnalyticalGroundTruth.test_baseline_linear_rubberband_and_asls_recovery) ... ok
+test_beer_lambert_roundtrip_and_nonpositive_transmittance_protection (test_analysis.TestAnalysisAnalyticalGroundTruth.test_beer_lambert_roundtrip_and_nonpositive_transmittance_protection) ... ok
+test_exact_gaussian_peak_position_fwhm_and_derivatives_both_orders (test_analysis.TestAnalysisAnalyticalGroundTruth.test_exact_gaussian_peak_position_fwhm_and_derivatives_both_orders) ... ok
+test_exact_lorentzian_band_area_and_fwhm (test_analysis.TestAnalysisAnalyticalGroundTruth.test_exact_lorentzian_band_area_and_fwhm) ... ok
+test_exact_quadratic_and_cubic_qr_on_nonuniform_grid (test_analysis.TestAnalysisAnalyticalGroundTruth.test_exact_quadratic_and_cubic_qr_on_nonuniform_grid) ... ok
+test_kb_disable_and_parameter_validation (test_analysis.TestAnalysisAnalyticalGroundTruth.test_kb_disable_and_parameter_validation) ... ok
+test_non_monotonic_blocks_without_reordering (test_analysis.TestAnalysisAnalyticalGroundTruth.test_non_monotonic_blocks_without_reordering) ... ok
+test_tied_flat_peak_reported_as_span (test_analysis.TestAnalysisAnalyticalGroundTruth.test_tied_flat_peak_reported_as_span) ... ok
+test_wavelength_um_conversion_preserves_original_x (test_analysis.TestAnalysisAnalyticalGroundTruth.test_wavelength_um_conversion_preserves_original_x) ... ok
+test_health_sources_and_security_headers (test_api.TestLocalAPIMode.test_health_sources_and_security_headers) ... 127.0.0.1 GET /api/health 200
+127.0.0.1 GET /api/sources 200
+ok
+test_kb_meta_catalog_bibtex_and_analyze_kb_params (test_api.TestLocalAPIMode.test_kb_meta_catalog_bibtex_and_analyze_kb_params) ... 127.0.0.1 GET /api/kb/meta 200
+127.0.0.1 GET /api/kb/catalog 200
+127.0.0.1 GET /api/kb/catalog 200
+127.0.0.1 GET /api/kb/catalog 400
+127.0.0.1 POST /api/kb/bibtex 200
+127.0.0.1 POST /api/kb/bibtex 200
+127.0.0.1 POST /api/kb/bibtex 400
+127.0.0.1 GET /api/source 200
+127.0.0.1 POST /api/analyze 200
+ok
+test_security_rejects_bad_host_origin_sec_fetch_nan_and_huge_int (test_api.TestLocalAPIMode.test_security_rejects_bad_host_origin_sec_fetch_nan_and_huge_int) ... 127.0.0.1 GET /api/health 403
+127.0.0.1 POST /api/analyze 403
+127.0.0.1 GET /api/sources 403
+127.0.0.1 POST /api/analyze 400
+127.0.0.1 POST /api/analyze 400
+ok
+test_upload_describe_map_analyze_and_project_flow_with_no_filename_in_logs (test_api.TestLocalAPIMode.test_upload_describe_map_analyze_and_project_flow_with_no_filename_in_logs) ... 127.0.0.1 POST /api/map/describe 200
+127.0.0.1 POST /api/map 200
+127.0.0.1 POST /api/analyze 200
+127.0.0.1 POST /api/project/export 200
+127.0.0.1 POST /api/project/validate 200
+ok
+test_public_mode_host_origin_and_source_filtering (test_api.TestPublicAPIMode.test_public_mode_host_origin_and_source_filtering) ... GET /api/health 403
+GET /api/health 200
+GET /api/sources 200
+POST /api/project/validate 403
+POST /api/project/validate 400
+ok
+test_artifact_quarantine_co2_diamond_negative_bg_h2o_and_cutoff (test_biomass_kb.TestBiomassKBIntegrity.test_artifact_quarantine_co2_diamond_negative_bg_h2o_and_cutoff) ... ok
+test_bibtex_full_catalog_portable_ascii_syntax_and_required_fields (test_biomass_kb.TestBiomassKBIntegrity.test_bibtex_full_catalog_portable_ascii_syntax_and_required_fields) ... ok
+test_catalog_filter_and_bibtex_export_determinism (test_biomass_kb.TestBiomassKBIntegrity.test_catalog_filter_and_bibtex_export_determinism) ... ok
+test_cooccurrence_corroborations_anti_crosstalk_and_profile_independence (test_biomass_kb.TestBiomassKBIntegrity.test_cooccurrence_corroborations_anti_crosstalk_and_profile_independence) ... ok
+test_curator_exclusions_enforced_in_normative_core (test_biomass_kb.TestBiomassKBIntegrity.test_curator_exclusions_enforced_in_normative_core) ... ok
+test_dual_convention_indices_grid_invariance_transmittance_block_and_atr_guard (test_biomass_kb.TestBiomassKBIntegrity.test_dual_convention_indices_grid_invariance_transmittance_block_and_atr_guard) ... ok
+test_indices_compute_under_qr_smoothing_windows_and_cropped_range (test_biomass_kb.TestBiomassKBIntegrity.test_indices_compute_under_qr_smoothing_windows_and_cropped_range) ... ok
+test_kb_schema_counts_active_scie_only_and_zero_orphans (test_biomass_kb.TestBiomassKBIntegrity.test_kb_schema_counts_active_scie_only_and_zero_orphans) ... ok
+test_microalgae_profile_is_strictly_opt_in (test_biomass_kb.TestBiomassKBIntegrity.test_microalgae_profile_is_strictly_opt_in) ... ok
+test_negative_transmittance_art03_and_noisy_d2_shoulder_guard (test_biomass_kb.TestBiomassKBIntegrity.test_negative_transmittance_art03_and_noisy_d2_shoulder_guard) ... ok
+test_opt_in_d2_shoulder_detection_resolves_hidden_subband (test_biomass_kb.TestBiomassKBIntegrity.test_opt_in_d2_shoulder_detection_resolves_hidden_subband) ... ok
+test_raw_baseline_saturation_edge_slope_and_companion_accounting (test_biomass_kb.TestBiomassKBIntegrity.test_raw_baseline_saturation_edge_slope_and_companion_accounting) ... ok
+test_validator_rejects_non_scie_dangling_and_orphan_sources (test_biomass_kb.TestBiomassKBIntegrity.test_validator_rejects_non_scie_dangling_and_orphan_sources) ... ok
+test_automatic_backward_compatible_v1_to_v2_migration (test_project.TestProject.test_automatic_backward_compatible_v1_to_v2_migration) ... ok
+test_invalid_settings_and_extra_keys_rejected (test_project.TestProject.test_invalid_settings_and_extra_keys_rejected) ... ok
+test_project_roundtrip_and_js_integer_float_invariance (test_project.TestProject.test_project_roundtrip_and_js_integer_float_invariance) ... ok
+test_schema_v2_kb_settings_roundtrip_and_validation (test_project.TestProject.test_schema_v2_kb_settings_roundtrip_and_validation) ... ok
+test_tampered_point_or_metadata_is_rejected (test_project.TestProject.test_tampered_point_or_metadata_is_rejected) ... ok
+test_column_roundtrip (test_readers.TestReaders.test_column_roundtrip) ... ok
+test_csv_rejects_decimal_comma_with_cell_address (test_readers.TestReaders.test_csv_rejects_decimal_comma_with_cell_address) ... ok
+test_csv_strict_delimiter_auto_and_ambiguity (test_readers.TestReaders.test_csv_strict_delimiter_auto_and_ambiguity) ... ok
+test_describe_mapping_reports_order_and_um_conversion_preview (test_readers.TestReaders.test_describe_mapping_reports_order_and_um_conversion_preview) ... ok
+test_requires_explicit_units (test_readers.TestReaders.test_requires_explicit_units) ... ok
+test_strict_ascii_number_rules (test_readers.TestReaders.test_strict_ascii_number_rules) ... ok
+test_xlsx_rejects_formula_and_dtd_and_ignores_phonetic (test_readers.TestReaders.test_xlsx_rejects_formula_and_dtd_and_ignores_phonetic) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 3.425s
+
+OK

@@ -1,0 +1,12 @@
+# Exclude tests, QA artifacts, build scripts, and local caches from Docker build context
+.git
+.gitignore
+.DS_Store
+**/__pycache__
+**/*.pyc
+**/*.pyo
+ftir_app/tests
+qa
+scripts
+*.log
+*.tmp

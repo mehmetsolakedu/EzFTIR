@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "ref_lignocellulosic_atr",
+      "label": "Synthetic Reference · Lignocellulosic Absorbance Profile",
+      "label_tr": "Sentetik Referans · Lignoselülozik Absorbans Profili",
+      "short_name": "Lignocellulosic benchmark",
+      "short_name_tr": "Lignoselülozik referans",
+      "subtitle": "Synthetic A · 4000–400 cm⁻¹",
+      "subtitle_tr": "Sentetik A · 4000–400 cm⁻¹",
+      "doi": null,
+      "license": "MIT (EZFTIR bundled synthetic analytical biomass benchmark)",
+      "relative_path": "data/ref_lignocellulosic_atr.csv",
+      "sha256": "4c1d33377525e60c8398fc53fd63514bd237b92bc633524027308bb248fffc61",
+      "notes": [
+        "Synthetic analytical biomass benchmark generated from known Gaussian/Lorentzian lignocellulosic bands on a smooth quadratic baseline. Not an experimental laboratory measurement."
+      ],
+      "series": [
+        {
+          "id": "ref_lignocellulosic_atr_1",
+          "label": "Lignocellulosic Synthetic ATR-Absorbance (4000–400 cm⁻¹)",
+          "sheet": "CSV",
+          "start_row": 2,
+          "end_row": 1802,
+          "expected_rows": 1801,
+          "wavenumber_column": "A",
+          "intensity_column": "B",
+          "x_unit": "cm-1",
+          "y_mode": "absorbance",
+          "conditions": {
+            "sample_type": "Synthetic biomass benchmark (raw lignocellulosic profile)",
+            "sampling_mode": "Synthetic ATR-like absorbance",
+            "resolution_cm1": 2.0,
+            "scans": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref_wood_kbr_transmittance",
+      "label": "Synthetic Reference · Hardwood KBr %Transmittance Profile",
+      "label_tr": "Sentetik Referans · Geniş Yapraklı Odun KBr %Geçirgenlik",
+      "short_name": "Hardwood KBr %T benchmark",
+      "short_name_tr": "Odun KBr %T referans",
+      "subtitle": "Synthetic %T · G/S-lignin",
+      "subtitle_tr": "Sentetik %T · G/S-lignin",
+      "doi": null,
+      "license": "MIT (EZFTIR bundled synthetic analytical biomass benchmark)",
+      "relative_path": "data/ref_wood_kbr_transmittance.csv",
+      "sha256": "f08928503e87be4e85333aceced4baad98f9139cf2d7be615e83109dc987d213",
+      "notes": [
+        "Synthetic hardwood (G/S-lignin + holocellulose) KBr %Transmittance benchmark derived via exact Beer-Lambert %T = 100*10^(-A). Designed to verify %T <-> Absorbance conversion, transmittance index guard, and hardwood S/G bands."
+      ],
+      "series": [
+        {
+          "id": "ref_wood_kbr_transmittance_1",
+          "label": "Hardwood Synthetic KBr %T Spectrum (4000–400 cm⁻¹)",
+          "sheet": "CSV",
+          "start_row": 2,
+          "end_row": 1802,
+          "expected_rows": 1801,
+          "wavenumber_column": "A",
+          "intensity_column": "B",
+          "x_unit": "cm-1",
+          "y_mode": "transmittance_pct",
+          "conditions": {
+            "sample_type": "Synthetic biomass benchmark (hardwood G/S-lignin KBr %T)",
+            "sampling_mode": "Synthetic KBr transmission",
+            "resolution_cm1": 2.0,
+            "scans": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref_nonuniform_baseline_drift",
+      "label": "Synthetic Reference · Biochar & Silica Ash Nonuniform Drift",
+      "label_tr": "Sentetik Referans · Biyokömür ve Silika Külü (Düzensiz Izgara)",
+      "short_name": "Biochar + Ash drift benchmark",
+      "short_name_tr": "Biyokömür + Kül (düzensiz)",
+      "subtitle": "Unequal grid · 400–4000 cm⁻¹",
+      "subtitle_tr": "Eşitsiz adım · 400–4000 cm⁻¹",
+      "doi": null,
+      "license": "MIT (EZFTIR bundled synthetic analytical biomass benchmark)",
+      "relative_path": "data/ref_nonuniform_baseline_drift.csv",
+      "sha256": "cb8b6dbf72b1c3ec812b9110df7e8415967496e5689157a052497fe549ea47a7",
+      "notes": [
+        "Synthetic ascending nonuniform wavenumber biochar + biogenic silica ash benchmark with strong baseline curvature and deterministic ripple. Designed to test AsLS/Rubberband, coordinate-aware QR smoothing, and biochar/silica corroboration."
+      ],
+      "series": [
+        {
+          "id": "ref_nonuniform_baseline_drift_1",
+          "label": "Biochar & Silica Ash Nonuniform Curved-Baseline Benchmark (400–4000 cm⁻¹)",
+          "sheet": "CSV",
+          "start_row": 2,
+          "end_row": 1482,
+          "expected_rows": 1481,
+          "wavenumber_column": "A",
+          "intensity_column": "B",
+          "x_unit": "cm-1",
+          "y_mode": "absorbance",
+          "conditions": {
+            "sample_type": "Synthetic biomass benchmark (pyrolysis biochar + silica ash)",
+            "sampling_mode": "Synthetic absorbance with drift",
+            "resolution_cm1": "nonuniform (1.3–3.8)",
+            "scans": null
+          }
+        }
+      ]
+    }
+  ]
+}

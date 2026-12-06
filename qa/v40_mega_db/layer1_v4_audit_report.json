@@ -1,0 +1,357 @@
+{
+  "accepted_count": 2239,
+  "rejected_count": 20,
+  "unique_sources": 22,
+  "by_source": [
+    [
+      "sherwood2026_spruce",
+      1590
+    ],
+    [
+      "bader2020_cell",
+      320
+    ],
+    [
+      "belt2025_wst",
+      90
+    ],
+    [
+      "ganguly2024_appsci",
+      72
+    ],
+    [
+      "mikulski2022_sr",
+      49
+    ],
+    [
+      "felgitsch2018_acp",
+      30
+    ],
+    [
+      "mikulski2025_des",
+      20
+    ],
+    [
+      "karim2024_polym",
+      18
+    ],
+    [
+      "karim2024_jaap",
+      18
+    ],
+    [
+      "wysokowski2024_icp",
+      4
+    ],
+    [
+      "reynaud2020_pnas",
+      4
+    ],
+    [
+      "lee2018_rsos",
+      4
+    ],
+    [
+      "nist_webbook_ir",
+      4
+    ],
+    [
+      "moles2026_espr",
+      3
+    ],
+    [
+      "madu2026_biochar",
+      3
+    ],
+    [
+      "urrea2026_zenodo",
+      2
+    ],
+    [
+      "terzopoulou2022_mol",
+      2
+    ],
+    [
+      "pereiro2025_ijr",
+      2
+    ],
+    [
+      "gcbb2026_briquette",
+      1
+    ],
+    [
+      "wang2018_rsos",
+      1
+    ],
+    [
+      "sipponen2026_cssc",
+      1
+    ],
+    [
+      "culebras2018_gc",
+      1
+    ]
+  ],
+  "by_tier": [
+    [
+      "open_repo_verified",
+      1619
+    ],
+    [
+      "scie_linked_si",
+      620
+    ]
+  ],
+  "by_license": [
+    [
+      "CC-BY-4.0",
+      2230
+    ],
+    [
+      "CC0-1.0",
+      5
+    ],
+    [
+      "Public-Domain",
+      4
+    ]
+  ],
+  "by_feedstock_class": [
+    [
+      "softwood",
+      1770
+    ],
+    [
+      "hardwood",
+      365
+    ],
+    [
+      "agro_pomace_husk",
+      57
+    ],
+    [
+      "isolated_lignocellulosic_polymer",
+      16
+    ],
+    [
+      "cereal_straw_grass",
+      15
+    ],
+    [
+      "nutshell_fruit_stone",
+      8
+    ],
+    [
+      "bast_leaf_fiber",
+      4
+    ],
+    [
+      "lignocellulosic_general",
+      3
+    ],
+    [
+      "bamboo",
+      1
+    ]
+  ],
+  "by_treatment_class": [
+    [
+      "biological_decay",
+      1007
+    ],
+    [
+      "raw",
+      903
+    ],
+    [
+      "steam_hydrothermal",
+      170
+    ],
+    [
+      "organosolv_ionic",
+      47
+    ],
+    [
+      "pyrolysis_biochar",
+      40
+    ],
+    [
+      "hydrochar_htc",
+      34
+    ],
+    [
+      "acid",
+      18
+    ],
+    [
+      "alkali",
+      10
+    ],
+    [
+      "activated_carbon",
+      9
+    ],
+    [
+      "mechanical_modification",
+      1
+    ]
+  ],
+  "by_sampling_mode": [
+    [
+      "ATR-Diamond",
+      1796
+    ],
+    [
+      "DRIFTS",
+      393
+    ],
+    [
+      "KBr",
+      50
+    ]
+  ],
+  "by_y_mode": [
+    [
+      "absorbance",
+      1863
+    ],
+    [
+      "kubelka_munk",
+      320
+    ],
+    [
+      "transmittance_frac",
+      44
+    ],
+    [
+      "transmittance_pct",
+      11
+    ],
+    [
+      "reflectance",
+      1
+    ]
+  ],
+  "rejected_items": [
+    {
+      "source": "mikulski2022_sr",
+      "file": "CMC HV - ATR.SPA",
+      "label": "CMC HV - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "CMC HV - Trans.SPA",
+      "label": "CMC HV - Trans.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "CMC LV - ATR.SPA",
+      "label": "CMC LV - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "CMC LV - Trans.SPA",
+      "label": "CMC LV - Trans.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "Czw  Maj 27 11-41-06 2021 (GMT+02-00).SPA",
+      "label": "Czw  Maj 27 11-41-06 2021 (GMT+02-00).SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "NaCS 40% - ATR.SPA",
+      "label": "NaCS 40% - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "NaCS 40% po SP_27 - ATR.SPA",
+      "label": "NaCS 40% po SP_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "NaCS 40% po WB_27 - ATR.SPA",
+      "label": "NaCS 40% po WB_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "NaCS 40% po WS_27 - ATR.SPA",
+      "label": "NaCS 40% po WS_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "po ekstrakcji SP_27 - ATR.SPA",
+      "label": "po ekstrakcji SP_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "po ekstrakcji WB_27 - ATR.SPA",
+      "label": "po ekstrakcji WB_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "po ekstrakcji WS_27 - ATR.SPA",
+      "label": "po ekstrakcji WS_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "karim2024_jaap",
+      "file": "OP_a.dpt",
+      "label": "Olive pomace | Raw olive pomace slurry",
+      "reason": "Duplicate point_sha256 of SPEC0059"
+    },
+    {
+      "source": "moles2026_espr",
+      "file": "Upcycling-2026-Fig-1.csv",
+      "label": "XRD pattern",
+      "reason": "XRD diffraction data (10-80 deg), not FTIR"
+    },
+    {
+      "source": "gcbb2026_briquette",
+      "file": "Data.xlsx#FTIR_HB 15",
+      "label": "Date palm + pistachio waste | HB 15 biochar briquette",
+      "reason": "Artificially offset/out-of-range %T (139.23..227.00)"
+    },
+    {
+      "source": "gcbb2026_briquette",
+      "file": "Data.xlsx#FTIR_HB 20",
+      "label": "Date palm + pistachio waste | HB 20 biochar briquette",
+      "reason": "Artificially offset/out-of-range %T (163.40..258.61)"
+    },
+    {
+      "source": "gcbb2026_briquette",
+      "file": "Data.xlsx#FTIR_AHB 15",
+      "label": "Date palm + pistachio waste | AHB 15 biochar briquette",
+      "reason": "Artificially offset/out-of-range %T (59.93..123.69)"
+    },
+    {
+      "source": "dong2020_rsos",
+      "file": "Data_RSOS-.xlsx#Sheet2_C",
+      "label": "Jute bast fiber | Control untreated jute fibers",
+      "reason": "Wavenumber span too narrow (2500.3..4000.1 cm-1)"
+    },
+    {
+      "source": "dong2020_rsos",
+      "file": "Data_RSOS-.xlsx#Sheet2_B",
+      "label": "Jute bast fiber | Laccase/TEMPO-mediated modified jute fibers",
+      "reason": "Wavenumber span too narrow (2500.3..4000.1 cm-1)"
+    },
+    {
+      "source": "culebras2018_gc",
+      "file": "Understandi.xlsx#Sheet4_TcC",
+      "label": "Hardwood organosolv lignin (thermally conditioned TcC)",
+      "reason": "Artificially offset/out-of-range %T (82.58..105.15)"
+    }
+  ]
+}

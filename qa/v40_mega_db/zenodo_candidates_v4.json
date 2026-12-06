@@ -1,0 +1,952 @@
+[
+  {
+    "record_id": 17732891,
+    "doi": "10.5281/zenodo.17732891",
+    "license": "cc-by-4.0",
+    "title": "Infrared Spectroscopy Enables Rapid Identification of Scots Pine Resistant to Diplodia sapinea",
+    "year": "2025",
+    "creators": [
+      "Sherwood, Patrick"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>This repository contains the processed FT-IR spectral data, lesion length data, and accompanying R code used in the study <em>&ldquo;Infrared Spectroscopy Enables Rapid Identification of Scots Pine Resistant to Diplodia sapinea&rdquo;</em>. The dataset includes trimmed and pre-processed mid-infrared spectra collected from Scots pine (Pinus sylve",
+    "files": [
+      {
+        "key": "FTIR_Diplodia_avr_2der.csv",
+        "size_kb": 21344.7,
+        "url": "https://zenodo.org/api/records/17732891/files/FTIR_Diplodia_avr_2der.csv/content"
+      },
+      {
+        "key": "Lesion data_R_TRIM.csv",
+        "size_kb": 54.1,
+        "url": "https://zenodo.org/api/records/17732891/files/Lesion%20data_R_TRIM.csv/content"
+      },
+      {
+        "key": "Lesion_stats_R_TRIM.csv",
+        "size_kb": 97.0,
+        "url": "https://zenodo.org/api/records/17732891/files/Lesion_stats_R_TRIM.csv/content"
+      }
+    ],
+    "matched_query": "pine FTIR"
+  },
+  {
+    "record_id": 23916187,
+    "doi": "10.5281/zenodo.23916187",
+    "license": "cc-by-4.0",
+    "title": "Spectral signatures of resistances: FT-IR phenotyping of Norway spruce against Heterobasidion parviporum",
+    "year": "2026",
+    "creators": [
+      "Sherwood, Patrick"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>FTIR spectra that has been averaged for a given tree x tissue x timepoint. For stem tissue 3 scans of the same plug were averaged into a single scan. For needles, 6 separate needles were scanned once individually and then the 6 replicate scans were averaged into a single spectrum.</p>\n<p>All spectra were trimmed to include only 3739&ndash;2700 c",
+    "files": [
+      {
+        "key": "Spruce_FTIR_averages_trimmed_EMSC_2der.csv",
+        "size_kb": 26015.0,
+        "url": "https://zenodo.org/api/records/23916187/files/Spruce_FTIR_averages_trimmed_EMSC_2der.csv/content"
+      },
+      {
+        "key": "Spruce_FTIR_averages_trimmed.csv",
+        "size_kb": 20333.2,
+        "url": "https://zenodo.org/api/records/23916187/files/Spruce_FTIR_averages_trimmed.csv/content"
+      }
+    ],
+    "matched_query": "spruce FTIR"
+  },
+  {
+    "record_id": 7039662,
+    "doi": "10.5281/zenodo.7039662",
+    "license": "cc-by-4.0",
+    "title": "Data Repository for Peatland Organic Matter Quality Varies with Latitude as Confirmed from FTIR and Ramped Pyrolysis Oxidation",
+    "year": "2022",
+    "creators": [
+      "Sparrow, Katy J.",
+      "Chanton, Jeffrey P.",
+      "Hanke, Ulrich M.",
+      "Kurz, Mark D."
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p><strong>Data information:</strong></p>\n\n<p>This is the dataset&nbsp;for a study by Sparrow et al. comparing&nbsp;the organic matter quality of peat cores&nbsp;in four climates (tropical, subtropical, boreal, and polar) using multiple analytical approaches. Data&nbsp;for 16 samples (samples from 4 depths in each of the 4 cores) are presented in t",
+    "files": [
+      {
+        "key": "FTIR data.xlsx",
+        "size_kb": 746.0,
+        "url": "https://zenodo.org/api/records/7039662/files/FTIR%20data.xlsx/content"
+      },
+      {
+        "key": "Ramped Pyrolysis Oxidation.xlsx",
+        "size_kb": 3041.0,
+        "url": "https://zenodo.org/api/records/7039662/files/Ramped%20Pyrolysis%20Oxidation.xlsx/content"
+      },
+      {
+        "key": "14C and d13C results.xlsx",
+        "size_kb": 17.5,
+        "url": "https://zenodo.org/api/records/7039662/files/14C%20and%20d13C%20results.xlsx/content"
+      },
+      {
+        "key": "Elemental Analysis.xlsx",
+        "size_kb": 10.9,
+        "url": "https://zenodo.org/api/records/7039662/files/Elemental%20Analysis.xlsx/content"
+      }
+    ],
+    "matched_query": "pyrolysis char FTIR"
+  },
+  {
+    "record_id": 15863755,
+    "doi": "10.5281/zenodo.15863755",
+    "license": "cc-by-4.0",
+    "title": "FTIR Spectra of PLA Lignin Composites",
+    "year": "2025",
+    "creators": [
+      "AUTH, Zoi Terzopoulou"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "Data files for the results published in Terzopoulou, Z., Xanthopoulou, E., Pardalis, N., Pappa, C. P., Torofias, S., Triantafyllidis, K. S., &amp; Bikiaris, D. N. (2022). Synthesis and characterization of poly (lactic acid) composites with organosolv lignin. Molecules, 27(23), 8143.<br>https://doi.org/10.3390/molecules27238143",
+    "files": [
+      {
+        "key": "FTIR Spectra of PLA Lignin Composites.xlsx",
+        "size_kb": 323.0,
+        "url": "https://zenodo.org/api/records/15863755/files/FTIR%20Spectra%20of%20PLA%20Lignin%20Composites.xlsx/content"
+      }
+    ],
+    "matched_query": "lignin FTIR"
+  },
+  {
+    "record_id": 21368109,
+    "doi": "10.5281/zenodo.21368109",
+    "license": "cc-by-4.0",
+    "title": "Measurement data for the paper SURFACE LEVEL EFFECTS OF FOREST FIRE ON NORWAY SPRUCE AND SCOTS PINE WOOD: INSIGHTS FROM MICROINDENTATION",
+    "year": "2026",
+    "creators": [
+      "Petric, Marko",
+      "Ganguly, Sauradipta",
+      "Luka Albreht",
+      "Humar, Miha"
+    ],
+    "related_identifiers": [
+      "10.3390/ app14010238"
+    ],
+    "desc_snippet": "<p>This dataset contains Raw measurement data for FTIR&nbsp; DRIFT spectra of pine and spruce wood that was exposed to a forest fire and FTIR DRIFT spectra of unexposed control samples of pine and spruce wood (in the FTIR_Ganguly_zip folder and there in the FTIR_spectra_PerkinElmer subfolder), and these spectra, exported into Excel format files (in",
+    "files": [
+      {
+        "key": "Ganguly_HIT&EIT.xlsx",
+        "size_kb": 14.7,
+        "url": "https://zenodo.org/api/records/21368109/files/Ganguly_HIT&EIT.xlsx/content"
+      },
+      {
+        "key": "FTIR_Ganguly_zip.zip",
+        "size_kb": 3254.0,
+        "url": "https://zenodo.org/api/records/21368109/files/FTIR_Ganguly_zip.zip/content"
+      }
+    ],
+    "matched_query": "wood FTIR"
+  },
+  {
+    "record_id": 4715737,
+    "doi": "10.5281/zenodo.4715737",
+    "license": "cc-by-4.0",
+    "title": "Research data: preparation of nanocellulose using non-aligned hemp bast fibers",
+    "year": "2021",
+    "creators": [
+      "Dalle Vacche, Sara",
+      "Karunakaran, Vijayaletchumi",
+      "Patrucco; Alessia",
+      "Zoccola, Marina"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>The data files and archives contain experimental results and Optical, FESEM, and TEM micrographs of hemp fibers, raw and pretreated, and of the nanocellulose obtained from them.</p>\n\n<p>The files are named following this convention:</p>\n\n<p>Hemp_A_B.ext</p>\n\n<p>where A is the type of material:&nbsp;</p>\n\n<p>PT = fibers after all pretreatment ste",
+    "files": [
+      {
+        "key": "Hemp_PT(2ndAlkali)_OpticalMicroscope.zip",
+        "size_kb": 11220.0,
+        "url": "https://zenodo.org/api/records/4715737/files/Hemp_PT(2ndAlkali)_OpticalMicroscope.zip/content"
+      },
+      {
+        "key": "Hemp_PT(1st alkali)_OpticalMicroscope.zip",
+        "size_kb": 1764.3,
+        "url": "https://zenodo.org/api/records/4715737/files/Hemp_PT(1st%20alkali)_OpticalMicroscope.zip/content"
+      },
+      {
+        "key": "Hemp_PT(PFI)_OpticalMicroscope.zip",
+        "size_kb": 17336.9,
+        "url": "https://zenodo.org/api/records/4715737/files/Hemp_PT(PFI)_OpticalMicroscope.zip/content"
+      },
+      {
+        "key": "Hemp_PT(Chopped)_Optical Microscope.zip",
+        "size_kb": 7168.7,
+        "url": "https://zenodo.org/api/records/4715737/files/Hemp_PT(Chopped)_Optical%20Microscope.zip/content"
+      },
+      {
+        "key": "Hemp_PT_Dimensions.xlsx",
+        "size_kb": 24.3,
+        "url": "https://zenodo.org/api/records/4715737/files/Hemp_PT_Dimensions.xlsx/content"
+      },
+      {
+        "key": "Hemp_PT(Enzymes)_OpticalMicroscope.zip",
+        "size_kb": 30218.7,
+        "url": "https://zenodo.org/api/records/4715737/files/Hemp_PT(Enzymes)_OpticalMicroscope.zip/content"
+      },
+      {
+        "key": "Hemp_PT_NC_FTIR.csv",
+        "size_kb": 1090.1,
+        "url": "https://zenodo.org/api/records/4715737/files/Hemp_PT_NC_FTIR.csv/content"
+      },
+      {
+        "key": "Hemp_PT(Acid)_Optical Microscope.zip",
+        "size_kb": 15533.0,
+        "url": "https://zenodo.org/api/records/4715737/files/Hemp_PT(Acid)_Optical%20Microscope.zip/content"
+      }
+    ],
+    "matched_query": "hemp FTIR"
+  },
+  {
+    "record_id": 14535047,
+    "doi": "10.5281/zenodo.14535047",
+    "license": "cc-by-4.0",
+    "title": "Cultivation of Arthrospira platensis (ULC 0444) in varying concentrations of brewery influent wastewater_biochar analysis",
+    "year": "2024",
+    "creators": [
+      "barati, bahram"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>This dataset presents the results of hydrothermal carbonization (HTC) performed on residual microalgal biomass obtained after anaerobic digestion. The microalgal biomass, grown in 90% brewery wastewater (WW) and processed for pigment extraction, underwent HTC at three different temperatures (180&deg;C, 210&deg;C, and 240&deg;C) to assess its pot",
+    "files": [
+      {
+        "key": "Cultivation of Arthrospira platensis (ULC 0444) in varying concentrations of brewery influent wastewater_biochar elemnts CHNOS.xlsx",
+        "size_kb": 50.8,
+        "url": "https://zenodo.org/api/records/14535047/files/Cultivation%20of%20Arthrospira%20platensis%20(ULC%200444)%20in%20varying%20concentrations%20of%20brewery%20influent%20wastewater_biochar%20elemnts%20CHNOS.xlsx/content"
+      },
+      {
+        "key": "Cultivation of Arthrospira platensis (ULC 0444) in varying concentrations of brewery influent wastewater_thermal gravimetric analysis (TGA).xlsx",
+        "size_kb": 477.2,
+        "url": "https://zenodo.org/api/records/14535047/files/Cultivation%20of%20Arthrospira%20platensis%20(ULC%200444)%20in%20varying%20concentrations%20of%20brewery%20influent%20wastewater_thermal%20gravimetric%20analysis%20(TGA).xlsx/content"
+      },
+      {
+        "key": "Cultivation of Arthrospira platensis (ULC 0444) in varying concentrations of brewery influent wastewater_Biochar yield.xlsx",
+        "size_kb": 17.2,
+        "url": "https://zenodo.org/api/records/14535047/files/Cultivation%20of%20Arthrospira%20platensis%20(ULC%200444)%20in%20varying%20concentrations%20of%20brewery%20influent%20wastewater_Biochar%20yield.xlsx/content"
+      },
+      {
+        "key": "Cultivation of Arthrospira platensis (ULC 0444) in varying concentrations of brewery influent wastewater_Biochar water phase charctristics.xlsx",
+        "size_kb": 27.9,
+        "url": "https://zenodo.org/api/records/14535047/files/Cultivation%20of%20Arthrospira%20platensis%20(ULC%200444)%20in%20varying%20concentrations%20of%20brewery%20influent%20wastewater_Biochar%20water%20phase%20charctristics.xlsx/content"
+      },
+      {
+        "key": "Cultivation of Arthrospira platensis (ULC 0444) in varying concentrations of brewery influent wastewater_FTIR analysis.xlsx",
+        "size_kb": 2720.6,
+        "url": "https://zenodo.org/api/records/14535047/files/Cultivation%20of%20Arthrospira%20platensis%20(ULC%200444)%20in%20varying%20concentrations%20of%20brewery%20influent%20wastewater_FTIR%20analysis.xlsx/content"
+      }
+    ],
+    "matched_query": "biochar FTIR"
+  },
+  {
+    "record_id": 5012837,
+    "doi": "10.5061/dryad.bt45780",
+    "license": "cc-zero",
+    "title": "Data from: Preparation and structure of SiOCN fibers derived from cyclic silazane/PAA hybrid precursor",
+    "year": "2019",
+    "creators": [
+      "Ren, Zhongkan",
+      "Gervais, Christel",
+      "Singh, Gurpreet"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "Ceramic matrix composite (CMC) materials have been considered a desired solution for lightweight and high temperature applications. Simultaneously, among all different CMC reinforcements, Polymer-Derived Ceramic (PDC) fibers have gained attention for the intrinsic thermal stability and mechanical strength with simple and cost-effective synthesis te",
+    "files": [
+      {
+        "key": "Raman.zip",
+        "size_kb": 71.1,
+        "url": "https://zenodo.org/api/records/5012837/files/Raman.zip/content"
+      },
+      {
+        "key": "SEM.zip",
+        "size_kb": 2291.3,
+        "url": "https://zenodo.org/api/records/5012837/files/SEM.zip/content"
+      },
+      {
+        "key": "NMR-ASCII.zip",
+        "size_kb": 519.0,
+        "url": "https://zenodo.org/api/records/5012837/files/NMR-ASCII.zip/content"
+      },
+      {
+        "key": "TGA.zip",
+        "size_kb": 32.9,
+        "url": "https://zenodo.org/api/records/5012837/files/TGA.zip/content"
+      },
+      {
+        "key": "XPS.zip",
+        "size_kb": 27.5,
+        "url": "https://zenodo.org/api/records/5012837/files/XPS.zip/content"
+      },
+      {
+        "key": "FTIR.zip",
+        "size_kb": 232.2,
+        "url": "https://zenodo.org/api/records/5012837/files/FTIR.zip/content"
+      },
+      {
+        "key": "Viscosity.zip",
+        "size_kb": 7.3,
+        "url": "https://zenodo.org/api/records/5012837/files/Viscosity.zip/content"
+      }
+    ],
+    "matched_query": "pyrolysis char FTIR"
+  },
+  {
+    "record_id": 5392755,
+    "doi": "10.5061/dryad.95x69p8js",
+    "license": "cc-zero",
+    "title": "Electrocharging face masks with corona discharge treatment",
+    "year": "2021",
+    "creators": [
+      "Bandi, Mahesh",
+      "Ishizu, Noriko",
+      "Kang, Hyung-Been",
+      "Bandi, M. M."
+    ],
+    "related_identifiers": [
+      "10.1098/rspa.2021.0062"
+    ],
+    "desc_snippet": "<p></p><p>We detail an experimental method to electrocharge N95 facepiece respirators and face masks (FMs) made from a variety of fabrics (including non-woven polymer and knitted cloth) using corona discharge treatment (CDT). We present practical designs to construct a CDT system from commonly available parts and detail calibrations performed on di",
+    "files": [
+      {
+        "key": "Silk-PreCDT-FTIR.txt",
+        "size_kb": 28.7,
+        "url": "https://zenodo.org/api/records/5392755/files/Silk-PreCDT-FTIR.txt/content"
+      },
+      {
+        "key": "Silk-PostCDT-FTIR.txt",
+        "size_kb": 28.7,
+        "url": "https://zenodo.org/api/records/5392755/files/Silk-PostCDT-FTIR.txt/content"
+      },
+      {
+        "key": "KnittedFabrics-Charge.txt",
+        "size_kb": 2.4,
+        "url": "https://zenodo.org/api/records/5392755/files/KnittedFabrics-Charge.txt/content"
+      },
+      {
+        "key": "KnittedCloth-Penetration.txt",
+        "size_kb": 3.9,
+        "url": "https://zenodo.org/api/records/5392755/files/KnittedCloth-Penetration.txt/content"
+      },
+      {
+        "key": "ElectretFabrics-Charge.txt",
+        "size_kb": 0.7,
+        "url": "https://zenodo.org/api/records/5392755/files/ElectretFabrics-Charge.txt/content"
+      },
+      {
+        "key": "Cotton-PreCDT-FTIR.txt",
+        "size_kb": 28.9,
+        "url": "https://zenodo.org/api/records/5392755/files/Cotton-PreCDT-FTIR.txt/content"
+      },
+      {
+        "key": "Cotton-PostCDT-FTIR.txt",
+        "size_kb": 28.9,
+        "url": "https://zenodo.org/api/records/5392755/files/Cotton-PostCDT-FTIR.txt/content"
+      },
+      {
+        "key": "Polyester-PostCDT-FTIR.txt",
+        "size_kb": 29.0,
+        "url": "https://zenodo.org/api/records/5392755/files/Polyester-PostCDT-FTIR.txt/content"
+      },
+      {
+        "key": "N95-SM-Penetration.txt",
+        "size_kb": 1.7,
+        "url": "https://zenodo.org/api/records/5392755/files/N95-SM-Penetration.txt/content"
+      },
+      {
+        "key": "Polyester-PreCDT-FTIR.txt",
+        "size_kb": 29.0,
+        "url": "https://zenodo.org/api/records/5392755/files/Polyester-PreCDT-FTIR.txt/content"
+      }
+    ],
+    "matched_query": "cellulose FTIR"
+  },
+  {
+    "record_id": 7445703,
+    "doi": "10.5281/zenodo.7445703",
+    "license": "cc-by-4.0",
+    "title": "Data to Single fibre coating of viscose filaments with cellulose acetate",
+    "year": "2022",
+    "creators": [
+      "Wurm, Florian",
+      "Netzer, Felix",
+      "Schaeffner, Uwe",
+      "Leukel, Joerg"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>Evaluation data for the manuskript with the preliminary title:</p>\n\n<p>Single fibre coating of viscose filaments with cellulose acetate for partially hydrophobic hybrid fibres</p>",
+    "files": [
+      {
+        "key": "4CA10NaOH.0.dpt",
+        "size_kb": 58.4,
+        "url": "https://zenodo.org/api/records/7445703/files/4CA10NaOH.0.dpt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_2.txt",
+        "size_kb": 7.5,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_2.txt/content"
+      },
+      {
+        "key": "1pc_NaOH_27_15dt_108_curve_1.txt",
+        "size_kb": 6.6,
+        "url": "https://zenodo.org/api/records/7445703/files/1pc_NaOH_27_15dt_108_curve_1.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_10.txt",
+        "size_kb": 8.3,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_10.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_1.txt",
+        "size_kb": 8.6,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_1.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_3.txt",
+        "size_kb": 9.1,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_3.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_4.txt",
+        "size_kb": 7.8,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_4.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_5.txt",
+        "size_kb": 6.7,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_5.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_6.txt",
+        "size_kb": 6.0,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_6.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_7.txt",
+        "size_kb": 8.9,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_7.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_8.txt",
+        "size_kb": 7.8,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_8.txt/content"
+      },
+      {
+        "key": "05pc_NaOH_29_9dt_107_curve_9.txt",
+        "size_kb": 9.1,
+        "url": "https://zenodo.org/api/records/7445703/files/05pc_NaOH_29_9dt_107_curve_9.txt/content"
+      }
+    ],
+    "matched_query": "cellulose FTIR"
+  },
+  {
+    "record_id": 7355017,
+    "doi": "10.5281/zenodo.7355017",
+    "license": "cc-by-4.0",
+    "title": "Data for project \"Cellulose nitrate lacquer on silver objects\", RAÄ-2021-3131",
+    "year": "2024",
+    "creators": [
+      "Canosa, Elyse",
+      "Bylund Melin, Charlotta"
+    ],
+    "related_identifiers": [
+      "https://hdl.handle.net/2077/72648",
+      "https://hdl.handle.net/2077/72650",
+      "10.5281/zenodo.10869595"
+    ],
+    "desc_snippet": "<p>Data from the project \"Cellulose nitrate lacquer on silver objects\" (RA&Auml;-2021-3131). Each zip file contains an Instrument report file which gives sample names and descriptions, instrument parameters, spectra figures and in some report interpretation notes. Data from the following analytical techniques is included: 1. Scanning electron micro",
+    "files": [
+      {
+        "key": "FTIR data.zip",
+        "size_kb": 5908.8,
+        "url": "https://zenodo.org/api/records/7355017/files/FTIR%20data.zip/content"
+      }
+    ],
+    "matched_query": "cellulose FTIR"
+  },
+  {
+    "record_id": 17539612,
+    "doi": "10.5281/zenodo.17539612",
+    "license": "cc-by-4.0",
+    "title": "Novel mycelium-based biocomposites from nutshell particles produced through a bioprocess engineering approach combining liquid- and solid-state fermentation: Raw Data",
+    "year": "2025",
+    "creators": [
+      "Hýsek, Štěpán",
+      "Charalambous, Paraskevi",
+      "Preimesberger, Christoph",
+      "Prokůpek, Luboš"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>Raw data supporting the following manuscript: Novel mycelium-based biocomposites from nutshell particles produced through a bioprocess engineering approach combining liquid- and solid-state fermentation</p>",
+    "files": [
+      {
+        "key": "Data_STA.xlsx",
+        "size_kb": 325.1,
+        "url": "https://zenodo.org/api/records/17539612/files/Data_STA.xlsx/content"
+      },
+      {
+        "key": "Data Shore Hardness.xlsx",
+        "size_kb": 9.1,
+        "url": "https://zenodo.org/api/records/17539612/files/Data%20Shore%20Hardness.xlsx/content"
+      },
+      {
+        "key": "Data DMA.zip",
+        "size_kb": 545.7,
+        "url": "https://zenodo.org/api/records/17539612/files/Data%20DMA.zip/content"
+      },
+      {
+        "key": "Data DVS.zip",
+        "size_kb": 2737.9,
+        "url": "https://zenodo.org/api/records/17539612/files/Data%20DVS.zip/content"
+      },
+      {
+        "key": "Data FTIR.zip",
+        "size_kb": 66.9,
+        "url": "https://zenodo.org/api/records/17539612/files/Data%20FTIR.zip/content"
+      }
+    ],
+    "matched_query": "nutshell FTIR"
+  },
+  {
+    "record_id": 15340642,
+    "doi": "10.5281/zenodo.15340642",
+    "license": "cc-by-4.0",
+    "title": "MAR2PROTECT - Coconut shell derived activated carbon for effective separation of greenhouse gases - DATASET",
+    "year": "2025",
+    "creators": [
+      "Pereiro, Ana B."
+    ],
+    "related_identifiers": [
+      "10.1016/j.ijrefrig.2025.04.022"
+    ],
+    "desc_snippet": "<p>The need for innovative and efficient adsorptive materials with enhanced structural characteristics that facilitate the selective capture of greenhouse gases (GHGs) is critical. Porosity and surface area play an important role in the adsorptive capture and separation of GHGs, enabling the design of processes that reduce GHGs emissions. This stud",
+    "files": [
+      {
+        "key": "Materials_GHGs _TGA_CS-ZnCl2.csv",
+        "size_kb": 302.9,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs%20_TGA_CS-ZnCl2.csv/content"
+      },
+      {
+        "key": "Materials_GHGs_ACM.csv",
+        "size_kb": 1.7,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs_ACM.csv/content"
+      },
+      {
+        "key": "Materials_GHGs _FTIR_Fe-BTC.csv",
+        "size_kb": 52.2,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs%20_FTIR_Fe-BTC.csv/content"
+      },
+      {
+        "key": "Materials_GHGs_TGA_CS-CO2.csv",
+        "size_kb": 302.8,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs_TGA_CS-CO2.csv/content"
+      },
+      {
+        "key": "Materials_GHGs _FTIR_ CS-CO2.csv",
+        "size_kb": 51.6,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs%20_FTIR_%20CS-CO2.csv/content"
+      },
+      {
+        "key": "Materials_GHGs_CS-CO2.csv",
+        "size_kb": 2.6,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs_CS-CO2.csv/content"
+      },
+      {
+        "key": "Materials_GHGs _TGA_Fe-BTC.csv",
+        "size_kb": 688.3,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs%20_TGA_Fe-BTC.csv/content"
+      },
+      {
+        "key": "Materials_GHGs _TGA_ACM.csv",
+        "size_kb": 688.4,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs%20_TGA_ACM.csv/content"
+      },
+      {
+        "key": "Materials_GHGs_EA_Table02.csv",
+        "size_kb": 0.5,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs_EA_Table02.csv/content"
+      },
+      {
+        "key": "Materials_GHGs _FTIR_CS-ZnCl2.csv",
+        "size_kb": 51.6,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs%20_FTIR_CS-ZnCl2.csv/content"
+      },
+      {
+        "key": "Materials_GHGs.zip",
+        "size_kb": 7514.1,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs.zip/content"
+      },
+      {
+        "key": "Materials_GHGs_CS-ZnCl2.csv",
+        "size_kb": 3.9,
+        "url": "https://zenodo.org/api/records/15340642/files/Materials_GHGs_CS-ZnCl2.csv/content"
+      }
+    ],
+    "matched_query": "coconut shell FTIR"
+  },
+  {
+    "record_id": 19233176,
+    "doi": "10.5281/zenodo.19233176",
+    "license": "cc-by-4.0",
+    "title": "FTIR spectra of polymers used for tranpared wood preparation: poly(HEMA), poly(TEGDA), poly(IBOA) and poly (IBOMA)",
+    "year": "2026",
+    "creators": [
+      "Nuvoli, Daniele",
+      "Mariani, Alberto"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "",
+    "files": [
+      {
+        "key": "FT_IR Polymers.xlsx",
+        "size_kb": 285.9,
+        "url": "https://zenodo.org/api/records/19233176/files/FT_IR%20Polymers.xlsx/content"
+      }
+    ],
+    "matched_query": "wood FTIR"
+  },
+  {
+    "record_id": 10957142,
+    "doi": "10.25338/B8NP9P",
+    "license": "cc-zero",
+    "title": "Time and spatially-resolved Fourier-Transform Infrared (FTIR) Spectromicroscopy of cellulose in buffered reactions with Trichoderma reesei Cel7A",
+    "year": "2024",
+    "creators": [
+      "Zhao, Wujun",
+      "Holman, Hoi-Ying",
+      "Jeoh, Tina"
+    ],
+    "related_identifiers": [
+      "10.48550/arXiv.2107.08046",
+      "10.1039/d3gc03279e"
+    ],
+    "desc_snippet": "<p>Synchrotron radiation Fourier transform infrared (SR-FTIR) spectra of cellulose undergoing hydrolysis by <em>Trichoderma reesei</em> Cel7A in buffer were collected. IR spectra were recorded at 64 locations every ~ 10 min in an 8x8 grid within a 70 x 70 μm sample area. </p>",
+    "files": [
+      {
+        "key": "61.csv",
+        "size_kb": 15844.9,
+        "url": "https://zenodo.org/api/records/10957142/files/61.csv/content"
+      },
+      {
+        "key": "24.csv",
+        "size_kb": 15953.0,
+        "url": "https://zenodo.org/api/records/10957142/files/24.csv/content"
+      },
+      {
+        "key": "22.csv",
+        "size_kb": 15794.7,
+        "url": "https://zenodo.org/api/records/10957142/files/22.csv/content"
+      },
+      {
+        "key": "23.csv",
+        "size_kb": 15838.7,
+        "url": "https://zenodo.org/api/records/10957142/files/23.csv/content"
+      },
+      {
+        "key": "37.csv",
+        "size_kb": 15828.8,
+        "url": "https://zenodo.org/api/records/10957142/files/37.csv/content"
+      },
+      {
+        "key": "52.csv",
+        "size_kb": 15852.5,
+        "url": "https://zenodo.org/api/records/10957142/files/52.csv/content"
+      },
+      {
+        "key": "42.csv",
+        "size_kb": 15804.5,
+        "url": "https://zenodo.org/api/records/10957142/files/42.csv/content"
+      },
+      {
+        "key": "50.csv",
+        "size_kb": 15845.8,
+        "url": "https://zenodo.org/api/records/10957142/files/50.csv/content"
+      },
+      {
+        "key": "62.csv",
+        "size_kb": 15837.8,
+        "url": "https://zenodo.org/api/records/10957142/files/62.csv/content"
+      },
+      {
+        "key": "1.csv",
+        "size_kb": 15500.8,
+        "url": "https://zenodo.org/api/records/10957142/files/1.csv/content"
+      },
+      {
+        "key": "39.csv",
+        "size_kb": 15864.2,
+        "url": "https://zenodo.org/api/records/10957142/files/39.csv/content"
+      },
+      {
+        "key": "46.csv",
+        "size_kb": 15862.5,
+        "url": "https://zenodo.org/api/records/10957142/files/46.csv/content"
+      }
+    ],
+    "matched_query": "oak FTIR"
+  },
+  {
+    "record_id": 5800056,
+    "doi": "10.5281/zenodo.5800056",
+    "license": "cc-by-4.0",
+    "title": "DATASET: Biobased composites by photoinduced polymerization of car-danol methacrylate with microfibrillated cellulose - FTIR data",
+    "year": "2021",
+    "creators": [
+      "Vitale, Alessandra",
+      "Molina-Gutiérrez, Samantha",
+      "Li, W. S. Jennifer",
+      "Caillol, Sylvain"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>Raw FTIR data for the article &quot;Biobased composites by photoinduced polymerization of car-danol methacrylate with microfibrillated cellulose&quot;</p>",
+    "files": [
+      {
+        "key": "CM+PI N2.zip",
+        "size_kb": 23375.5,
+        "url": "https://zenodo.org/api/records/5800056/files/CM+PI%20N2.zip/content"
+      }
+    ],
+    "matched_query": "cellulose FTIR"
+  },
+  {
+    "record_id": 14805773,
+    "doi": "10.5281/zenodo.14805773",
+    "license": "cc-by-4.0",
+    "title": "Wood Decomposition in a Primary Tropical Peat Swamp Forest",
+    "year": "2025",
+    "creators": [
+      "Perryman, Clarice"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>This dataset contains results from an 8-year field decomposition experiment of Shorea albida wood in an undrained primary peat swamp forest in Brunei. The expeirment included wood buried at multiple depths and treatments with and without termite exclusion mesh. The data reports wood mass loss, organic matter composition via FTIR, wood C and N co",
+    "files": [
+      {
+        "key": "Wood_Decay_Synthesis.xlsx",
+        "size_kb": 13.4,
+        "url": "https://zenodo.org/api/records/14805773/files/Wood_Decay_Synthesis.xlsx/content"
+      },
+      {
+        "key": "Wood_Decomposition_Experiment_Data.xlsx",
+        "size_kb": 34.4,
+        "url": "https://zenodo.org/api/records/14805773/files/Wood_Decomposition_Experiment_Data.xlsx/content"
+      },
+      {
+        "key": "Wood_CN_Data.xlsx",
+        "size_kb": 13.4,
+        "url": "https://zenodo.org/api/records/14805773/files/Wood_CN_Data.xlsx/content"
+      }
+    ],
+    "matched_query": "wood FTIR"
+  },
+  {
+    "record_id": 22971354,
+    "doi": "10.5281/zenodo.22971354",
+    "license": "cc-by-4.0",
+    "title": "Data and code for GAWNSPLS analysis of accelerated weathering spectra of wood coatings",
+    "year": "2026",
+    "creators": [
+      "TERAMOTO, Yoshikuni"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>This dataset contains ATR-FTIR spectral data, Python scripts, and analysis outputs used for comparative Genetic Algorithm&ndash;Wavenumber Selection Partial Least Squares (GAWNSPLS) analysis of penetrating alkyd and semi-film-forming acrylic wood coatings exposed under 60 and 120 W m⁻&sup2; xenon-lamp weathering conditions. The data support the ",
+    "files": [
+      {
+        "key": "PDST_GAWNSPLS_data_and_codes.zip",
+        "size_kb": 22582.3,
+        "url": "https://zenodo.org/api/records/22971354/files/PDST_GAWNSPLS_data_and_codes.zip/content"
+      }
+    ],
+    "matched_query": "wood FTIR"
+  },
+  {
+    "record_id": 19819058,
+    "doi": "10.5281/zenodo.19819058",
+    "license": "cc-by-4.0",
+    "title": "High-Resolution Bamboo Distribution Map for Mizoram, Northeast India Derived from Integrated LISS-IV and Sentinel-2 Data Using Deep Learning",
+    "year": "2026",
+    "creators": [
+      "Islam, Muhammad Nazrul",
+      "Ghatage, Omkar Shashikant",
+      "Roy, Subham",
+      "Yadav, Nikita"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>This dataset provides a high-resolution spatial map of bamboo land cover across Mizoram, Northeast India, generated using a deep learning-based semantic segmentation framework applied to multi-source satellite imagery.<br><br>The dataset was produced by integrating high-resolution LISS-IV surface reflectance data with Sentinel-2 Level-2A red-edg",
+    "files": [
+      {
+        "key": "Mizoram_Bamboo.zip",
+        "size_kb": 25264.2,
+        "url": "https://zenodo.org/api/records/19819058/files/Mizoram_Bamboo.zip/content"
+      }
+    ],
+    "matched_query": "bamboo FTIR"
+  },
+  {
+    "record_id": 4015439,
+    "doi": "10.5061/dryad.dv41ns1vw",
+    "license": "cc-zero",
+    "title": "Laccase/TEMPO-mediated graft hydrophobization of jute fibres to enhance the mechanical properties of jute/PLA composites",
+    "year": "2020",
+    "creators": [
+      "Dong, Aixue",
+      "Teklu, Kidanu Masho",
+      "Wang, Weiming",
+      "Fan, Xuerong"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p><span><span>In this work, the hydrophobization of lignocellulosic jute fibres was achieved via the laccase/TEMPO-mediated grafting of octadecylamine (OA) on their surface, with the aim to improve the interfacial compatibility with nonpolar polylactic (PLA) resins in fibre-reinforced composites. The modified jute fibres were analyzed by Fourier t",
+    "files": [
+      {
+        "key": "Data_RSOS-.xlsx",
+        "size_kb": 191.6,
+        "url": "https://zenodo.org/api/records/4015439/files/Data_RSOS-.xlsx/content"
+      }
+    ],
+    "matched_query": "jute FTIR"
+  },
+  {
+    "record_id": 19067944,
+    "doi": "10.5281/zenodo.19067944",
+    "license": "cc-by-4.0",
+    "title": "Sustainable energy from organic waste: Preparation and characterization of biodegradable waste biochar for briquette production",
+    "year": "2026",
+    "creators": [
+      "Madu, Acholam, Chijioke",
+      "Moatlhodi, Wise Letshwenyo"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p><span>This dataset contains experimental and analytical data on the conversion of biodegradable municipal solid waste into biochar for briquette production. The data include proximate analysis, biochar yields, and biochar characteristics using TGA, XRD, FTIR and SEM. The study focuses on waste samples collected from Palapye and Serowe landfills ",
+    "files": [
+      {
+        "key": "Sustainable energy from organic waste Preparation and characterization of biodegradable waste biochar for briquette productiondateset.zip.zip",
+        "size_kb": 2191.6,
+        "url": "https://zenodo.org/api/records/19067944/files/Sustainable%20energy%20from%20organic%20waste%20Preparation%20and%20characterization%20of%20biodegradable%20waste%20biochar%20for%20briquette%20productiondateset.zip.zip/content"
+      }
+    ],
+    "matched_query": "biochar FTIR"
+  },
+  {
+    "record_id": 15189191,
+    "doi": "10.5281/zenodo.15189191",
+    "license": "cc-by-4.0",
+    "title": "All Birch Bark Recyclable Composite Rubber",
+    "year": "2025",
+    "creators": [
+      "Gosecki, Mateusz",
+      "Bojda, Joanna",
+      "Urbaniak, Malgorzata",
+      "Goseckaa, Monika"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>Data set in '.XSLSX' format related to the paper:</p>\n<p>&nbsp;'All Birch Bark Recyclable Composite Rubber' (sent before publication).</p>\n<p>The file contains:</p>\n<ul>\n<li>13C HR MAS NMR spectrum of Klason Lignin</li>\n<li>FTIR spectrum of Klason Ligin</li>\n<li>DSC data of Klason Ligin nad Klason Lignin containing suberin-based vitrimers</li>\n<",
+    "files": [
+      {
+        "key": "RAW_data.xlsx",
+        "size_kb": 4614.5,
+        "url": "https://zenodo.org/api/records/15189191/files/RAW_data.xlsx/content"
+      }
+    ],
+    "matched_query": "lignin FTIR"
+  },
+  {
+    "record_id": 4609414,
+    "doi": "10.5061/dryad.xksn02vfp",
+    "license": "cc-zero",
+    "title": "Spectra of walnut kernel for moisture content measurement",
+    "year": "2021",
+    "creators": [
+      "Peng, Dan"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>The rapid and accurate detection of moisture content is of great significance to the quality evaluation and oil extraction process of walnut kernel. Near-infrared (NIR) spectroscopy is an ideal method for measuring moisture content in walnut kernel. In this paper, an analysis model for the moisture content in walnut kernel was developed based on",
+    "files": [
+      {
+        "key": "Measured_value+Raw_spectral_data.xlsx",
+        "size_kb": 2249.3,
+        "url": "https://zenodo.org/api/records/4609414/files/Measured_value+Raw_spectral_data.xlsx/content"
+      }
+    ],
+    "matched_query": "walnut shell FTIR"
+  },
+  {
+    "record_id": 4964244,
+    "doi": "10.5061/dryad.ch8gf53",
+    "license": "cc-zero",
+    "title": "Data from: Production of bioadsorbent from phosphoric acid pretreated palm kernel shell and coconut shell by two-stage continuous physical activation via N2 and air",
+    "year": "2018",
+    "creators": [
+      "Lee, Chuan Li",
+      "H'ng, Paik San",
+      "Paridah, Md Tahir",
+      "Chin, Kit Ling"
+    ],
+    "related_identifiers": [
+      "10.1098/rsos.180775"
+    ],
+    "desc_snippet": "In the present study, agricultural biomass; palm kernel shell (PKS) and coconut shell (CS) were used to produce high porosity bioadsorbent using two-stage continuous physical activation method with different gas carrier (air and N2) in each stage. The activation temperature was set constant at 600°C, 700°C, 800°C or 900°C for both activation stages",
+    "files": [
+      {
+        "key": "Book7.xlsx",
+        "size_kb": 523.4,
+        "url": "https://zenodo.org/api/records/4964244/files/Book7.xlsx/content"
+      },
+      {
+        "key": "Book4.xlsx",
+        "size_kb": 18.6,
+        "url": "https://zenodo.org/api/records/4964244/files/Book4.xlsx/content"
+      },
+      {
+        "key": "Book6.xlsx",
+        "size_kb": 106.3,
+        "url": "https://zenodo.org/api/records/4964244/files/Book6.xlsx/content"
+      },
+      {
+        "key": "Book1.xlsx",
+        "size_kb": 14.4,
+        "url": "https://zenodo.org/api/records/4964244/files/Book1.xlsx/content"
+      },
+      {
+        "key": "Book2.xlsx",
+        "size_kb": 10.3,
+        "url": "https://zenodo.org/api/records/4964244/files/Book2.xlsx/content"
+      },
+      {
+        "key": "Book5.xlsx",
+        "size_kb": 16.3,
+        "url": "https://zenodo.org/api/records/4964244/files/Book5.xlsx/content"
+      },
+      {
+        "key": "Book3.xlsx",
+        "size_kb": 10.4,
+        "url": "https://zenodo.org/api/records/4964244/files/Book3.xlsx/content"
+      }
+    ],
+    "matched_query": "coconut shell FTIR"
+  },
+  {
+    "record_id": 7706625,
+    "doi": "10.5281/zenodo.7706625",
+    "license": "cc-by-4.0",
+    "title": "Assessment of the possibility of using various types of biomass after microwave-assisted  hydrotropic pretreatment in bioconversion processes on the example of alcoholic fermentation.",
+    "year": "2023",
+    "creators": [
+      "Dawid Mikulski"
+    ],
+    "related_identifiers": [],
+    "desc_snippet": "<p>Results concerning the composition of fermentation substrates obtained from lignocellulosic biomass of various origins after microwave pre-treatment. HPLC analyzes of substrates before and during the alcoholic fermentation process. FTIR, XRD and NMR spectra and SEM images of biomass after pre-treatment under high pressure conditions. The work wa",
+    "files": [
+      {
+        "key": "Stage III.rar",
+        "size_kb": 49.7,
+        "url": "https://zenodo.org/api/records/7706625/files/Stage%20III.rar/content"
+      },
+      {
+        "key": "Stage IV.rar",
+        "size_kb": 35.2,
+        "url": "https://zenodo.org/api/records/7706625/files/Stage%20IV.rar/content"
+      }
+    ],
+    "matched_query": "lignocellulosic FTIR"
+  }
+]

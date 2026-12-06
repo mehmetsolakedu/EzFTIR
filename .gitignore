@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+qa/**/*.png
+qa/**/*.gz
+qa/**/*.bin
+qa/**/layer1_spectra*.json
+qa/**/pmc_*cache*/
+qa/**/raw_open_spectra*/

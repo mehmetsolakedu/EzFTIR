@@ -1,0 +1,270 @@
+{
+  "accepted_count": 119,
+  "rejected_count": 17,
+  "by_source": [
+    [
+      "mikulski2022_sr",
+      49
+    ],
+    [
+      "mikulski2025_des",
+      16
+    ],
+    [
+      "belt2025_wst",
+      11
+    ],
+    [
+      "karim2024_polym",
+      10
+    ],
+    [
+      "karim2024_jaap",
+      9
+    ],
+    [
+      "felgitsch2018_acp",
+      8
+    ],
+    [
+      "wysokowski2024_icp",
+      4
+    ],
+    [
+      "reynaud2020_pnas",
+      4
+    ],
+    [
+      "moles2026_espr",
+      3
+    ],
+    [
+      "urrea2026_zenodo",
+      2
+    ],
+    [
+      "terzopoulou2022_mol",
+      2
+    ],
+    [
+      "gcbb2026_briquette",
+      1
+    ]
+  ],
+  "by_tier": [
+    [
+      "scie_linked_si",
+      101
+    ],
+    [
+      "open_repo_verified",
+      18
+    ]
+  ],
+  "by_license": [
+    [
+      "CC-BY-4.0",
+      119
+    ]
+  ],
+  "by_feedstock_class": [
+    [
+      "agro_pomace_husk",
+      36
+    ],
+    [
+      "softwood",
+      29
+    ],
+    [
+      "hardwood",
+      23
+    ],
+    [
+      "cereal_straw_grass",
+      15
+    ],
+    [
+      "isolated_lignocellulosic_polymer",
+      10
+    ],
+    [
+      "bast_leaf_fiber",
+      4
+    ],
+    [
+      "nutshell_fruit_stone",
+      2
+    ]
+  ],
+  "by_treatment_class": [
+    [
+      "organosolv_ionic",
+      26
+    ],
+    [
+      "raw",
+      24
+    ],
+    [
+      "acid",
+      18
+    ],
+    [
+      "hydrochar_htc",
+      18
+    ],
+    [
+      "steam_hydrothermal",
+      10
+    ],
+    [
+      "alkali",
+      9
+    ],
+    [
+      "biological_decay",
+      9
+    ],
+    [
+      "activated_carbon",
+      3
+    ],
+    [
+      "pyrolysis_biochar",
+      1
+    ],
+    [
+      "mechanical_modification",
+      1
+    ]
+  ],
+  "by_sampling_mode": [
+    [
+      "ATR-Diamond",
+      80
+    ],
+    [
+      "KBr",
+      39
+    ]
+  ],
+  "by_y_mode": [
+    [
+      "absorbance",
+      93
+    ],
+    [
+      "transmittance_frac",
+      23
+    ],
+    [
+      "transmittance_pct",
+      3
+    ]
+  ],
+  "rejected_items": [
+    {
+      "source": "mikulski2022_sr",
+      "file": "CMC HV - ATR.SPA",
+      "label": "CMC HV - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "CMC HV - Trans.SPA",
+      "label": "CMC HV - Trans.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "CMC LV - ATR.SPA",
+      "label": "CMC LV - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "CMC LV - Trans.SPA",
+      "label": "CMC LV - Trans.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "Czw  Maj 27 11-41-06 2021 (GMT+02-00).SPA",
+      "label": "Czw  Maj 27 11-41-06 2021 (GMT+02-00).SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "NaCS 40% - ATR.SPA",
+      "label": "NaCS 40% - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "NaCS 40% po SP_27 - ATR.SPA",
+      "label": "NaCS 40% po SP_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "NaCS 40% po WB_27 - ATR.SPA",
+      "label": "NaCS 40% po WB_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "NaCS 40% po WS_27 - ATR.SPA",
+      "label": "NaCS 40% po WS_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "po ekstrakcji SP_27 - ATR.SPA",
+      "label": "po ekstrakcji SP_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "po ekstrakcji WB_27 - ATR.SPA",
+      "label": "po ekstrakcji WB_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "mikulski2022_sr",
+      "file": "po ekstrakcji WS_27 - ATR.SPA",
+      "label": "po ekstrakcji WS_27 - ATR.SPA",
+      "reason": "Excluded synthetic derivative (CMC), pure hydrotrope reagent (NaCS), extractive residue, or unnamed timestamp"
+    },
+    {
+      "source": "karim2024_jaap",
+      "file": "OP_a.dpt",
+      "label": "Olive pomace | Raw olive pomace slurry",
+      "reason": "Duplicate point_sha256 of SPEC0059"
+    },
+    {
+      "source": "moles2026_espr",
+      "file": "Upcycling-2026-Fig-1.csv",
+      "label": "XRD pattern",
+      "reason": "XRD diffraction data (10-80 deg), not FTIR"
+    },
+    {
+      "source": "gcbb2026_briquette",
+      "file": "Data.xlsx#FTIR_HB 15",
+      "label": "Date palm + pistachio waste | HB 15 biochar briquette",
+      "reason": "Artificially offset/out-of-range %T (139.23..227.00)"
+    },
+    {
+      "source": "gcbb2026_briquette",
+      "file": "Data.xlsx#FTIR_HB 20",
+      "label": "Date palm + pistachio waste | HB 20 biochar briquette",
+      "reason": "Artificially offset/out-of-range %T (163.40..258.61)"
+    },
+    {
+      "source": "gcbb2026_briquette",
+      "file": "Data.xlsx#FTIR_AHB 15",
+      "label": "Date palm + pistachio waste | AHB 15 biochar briquette",
+      "reason": "Artificially offset/out-of-range %T (59.93..123.69)"
+    }
+  ]
+}

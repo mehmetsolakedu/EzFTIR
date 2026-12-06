@@ -1,0 +1,329 @@
+"""Unit tests for ftir_app.physics (Phase Simplex, LOI*, Inverse Fresnel-KK ATR, Modality Hint, Dark Matter, Linter)."""
+
+import time
+import unittest
+
+from ftir_app.db import BiomassFTIRDB
+from ftir_app.physics import (
+    audit_ftir_peak_table,
+    compute_loi_star,
+    compute_phase_simplex,
+    detect_dark_matter_bands,
+    infer_optical_modality_hint,
+    inverse_fresnel_kk_atr,
+)
+
+
+class PhysicsEngineTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.db = BiomassFTIRDB()
+        cls.avicel_atr = cls.db.get_spectrum("SPEC0001", include_points=True)
+        cls.avicel_kbr = cls.db.get_spectrum("SPEC0002", include_points=True)
+        cls.decayed_pine = cls.db.get_spectrum("SPEC0073", include_points=True)
+        cls.acetyl_pine = cls.db.get_spectrum("SPEC0075", include_points=True)
+        cls.biochar_450 = cls.db.get_spectrum("SPEC0080", include_points=True)
+        cls.drifts_beech = cls.db.get_spectrum("SPEC0244", include_points=True)
+        cls.flax_pure = cls.db.get_spectrum("SPEC0091", include_points=True)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.db.close()
+
+    def test_phase_simplex_regimes_on_real_spectra(self) -> None:
+        sx_av = compute_phase_simplex(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"])
+        self.assertEqual(sx_av["regime_code"], "cellulose_rich_or_delignified")
+        self.assertIsNotNone(sx_av["phi_lc"])
+        self.assertLess(sx_av["phi_lc"], 0.15)
+        self.assertLess(sx_av["phi_co"], 0.10)
+
+        sx_ac = compute_phase_simplex(self.acetyl_pine["points"], self.acetyl_pine["y_mode_orig"])
+        self.assertGreater(sx_ac["phi_co"], 0.50)
+
+        sx_dec = compute_phase_simplex(self.decayed_pine["points"], self.decayed_pine["y_mode_orig"])
+        self.assertGreater(sx_dec["phi_lc"], 0.70)
+
+        sx_bc = compute_phase_simplex(self.biochar_450["points"], self.biochar_450["y_mode_orig"])
+        self.assertEqual(sx_bc["regime_code"], "pyrolysis_biochar")
+        self.assertIsNone(sx_bc["phi_lc"])
+        self.assertGreater(sx_bc["phi_cond"], 0.85)
+
+    def test_loi_star_decontamination_and_no_false_positive_on_pure_cellulose(self) -> None:
+        lo_dec = compute_loi_star(self.decayed_pine["points"], self.decayed_pine["y_mode_orig"])
+        self.assertIsNotNone(lo_dec["loi_classic"])
+        self.assertIsNotNone(lo_dec["loi_star"])
+        self.assertTrue(lo_dec["loi_inversion_warning"])
+        self.assertLess(lo_dec["loi_star"], lo_dec["loi_classic"])
+
+        lo_av = compute_loi_star(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"])
+        self.assertFalse(lo_av["loi_inversion_warning"])
+
+        lo_flax = compute_loi_star(self.flax_pure["points"], self.flax_pure["y_mode_orig"])
+        self.assertFalse(lo_flax["loi_inversion_warning"])
+
+    def test_inverse_fresnel_kk_atr_direction_and_speed(self) -> None:
+        t0 = time.perf_counter()
+        res = inverse_fresnel_kk_atr(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"])
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        self.assertTrue(res["available"])
+        self.assertGreater(res["co_shift_cm1"], 10.0)
+        self.assertGreaterEqual(res["co_peak_corrected_cm1"], 1045.0)
+        self.assertLessEqual(res["co_peak_corrected_cm1"], 1068.0)
+        self.assertLess(elapsed_ms, 250.0)  # generous CI ceiling; typically ~18 ms Py3.11 / ~35 ms Py3.9
+
+    def test_optical_modality_hint_on_paired_avicel_and_drifts(self) -> None:
+        m_atr = infer_optical_modality_hint(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"])
+        self.assertEqual(m_atr["likely_mode"], "ATR_likely")
+
+        m_kbr = infer_optical_modality_hint(self.avicel_kbr["points"], self.avicel_kbr["y_mode_orig"])
+        self.assertEqual(m_kbr["likely_mode"], "KBr_likely")
+
+        m_dr = infer_optical_modality_hint(self.drifts_beech["points"], self.drifts_beech["y_mode_orig"])
+        self.assertEqual(m_dr["likely_mode"], "DRIFTS")
+
+    def test_dark_matter_bands_structure(self) -> None:
+        dm = detect_dark_matter_bands(self.decayed_pine["points"], self.decayed_pine["y_mode_orig"])
+        self.assertEqual(len(dm["dark_matter_bands"]), 5)
+        self.assertEqual(len(dm["zombie_cautions"]), 2)
+        ids = {b["band_id"] for b in dm["dark_matter_bands"]}
+        self.assertEqual(ids, {"BIO06", "BIO58", "BIO07", "BIO62", "BIO70"})
+
+    def test_peak_table_auditor_catches_known_errors_and_passes_clean_table(self) -> None:
+        faulty = "\n".join([
+            "Wavenumber (cm-1),Assignment",
+            "3340,O-H stretching vibration",
+            "2360,C#C alkyne stretching",
+            "2160,Isothiocyanate N=C=S stretching",
+            "1735,Native cellulose ester C=O",
+            "1425,Aliphatic C-H stretching in CH2",
+            "1325,Syringyl ring breathing in softwood pine",
+            "1116,Conjugated ester HGS lignin",
+            "1030,O-H stretching in cellulose",
+        ])
+        res = audit_ftir_peak_table(faulty, feedstock_hint="softwood", sampling_mode="unspecified")
+        self.assertFalse(res["passed"])
+        codes = {f["code"] for f in res["flags"]}
+        self.assertIn("CO2_ARTIFACT_MISASSIGNED", codes)
+        self.assertIn("DIAMOND_ATR_2PHONON", codes)
+        self.assertIn("NATIVE_CELLULOSE_CARBONYL_1740", codes)
+        self.assertIn("CH_STRETCH_BELOW_1800", codes)
+        self.assertIn("SOFTWOOD_SYRINGYL_IMPOSSIBLE", codes)
+        self.assertIn("FAIX_1116_TYPO", codes)
+        self.assertIn("OH_STRETCH_BELOW_2500", codes)
+        warn_codes = {w["code"] for w in res["table_warnings"]}
+        self.assertIn("MISSING_SAMPLING_MODE", warn_codes)
+        self.assertIn("TERMINAL_DIGIT_HEAPING", warn_codes)
+        self.assertEqual(res["blind_table_modality_hint"], "ATR_likely")
+
+        clean = "\n".join([
+            "| Wavenumber | Assignment |",
+            "| --- | --- |",
+            "| 3341 | O-H stretching of hydrogen-bonded hydroxyls |",
+            "| 2897 | Aliphatic C-H stretching of CH/CH2 |",
+            "| 1732 | Unconjugated C=O stretching of xylan acetyl esters |",
+            "| 1509 | Aromatic skeletal C=C stretching of guaiacyl lignin |",
+            "| 1424 | CH2 scissoring and aromatic ring deformation |",
+            "| 897 | Beta-(1->4) glycosidic C-H deformation in cellulose |",
+        ])
+        res_ok = audit_ftir_peak_table(clean, feedstock_hint="softwood", sampling_mode="ATR-Diamond")
+        self.assertTrue(res_ok["passed"])
+        self.assertEqual(res_ok["error_count"], 0)
+        self.assertEqual(len(res_ok["table_warnings"]), 0)
+
+    def test_v041_fresnel_kk_edge_artifact_and_negative_baseline(self) -> None:
+        # SPEC0056 (Olive Pomace HTC 250 C) previously had a +77.4 cm-1 edge artifact
+        sp56 = self.db.get_spectrum("SPEC0056", include_points=True)
+        fk56 = inverse_fresnel_kk_atr(sp56["points"], sp56["y_mode_orig"])
+        self.assertTrue(fk56["available"])
+        self.assertTrue(fk56["applicable"])
+        self.assertIsNotNone(fk56["co_shift_cm1"])
+        self.assertLess(abs(fk56["co_shift_cm1"]), 35.0)
+        self.assertGreaterEqual(fk56["co_peak_obs_cm1"], 1000.0)
+        self.assertLessEqual(fk56["co_peak_obs_cm1"], 1065.0)
+
+        # Negative-baseline ATR spectrum must still recover C-O peak cleanly
+        shifted_pts = [[x, y - 0.12] for x, y in self.avicel_atr["points"]]
+        fk_neg = inverse_fresnel_kk_atr(shifted_pts, self.avicel_atr["y_mode_orig"])
+        self.assertTrue(fk_neg["available"])
+        self.assertGreater(fk_neg["co_shift_cm1"], 8.0)
+
+    def test_v041_modality_hint_biochar_and_table_linter_hardening(self) -> None:
+        # Biochar SPEC0080 must NOT be misclassified as KBr_likely
+        m_bc = infer_optical_modality_hint(self.biochar_450["points"], self.biochar_450["y_mode_orig"])
+        self.assertNotEqual(m_bc["likely_mode"], "KBr_likely")
+
+        # Multi-column Markdown with Year column, 3-decimal wn, range row, kbr_transmission, "not in OMe"
+        md_tbl = "\n".join([
+            "| Band | Year | Position (cm-1) | Assignment |",
+            "| --- | --- | --- | --- |",
+            "| B1 | 2024 | 3400-3200 | O-H stretching of hydroxyl groups |",
+            "| B2 | 2024 | 2917.250 | Aliphatic C-H stretching |",
+            "| B3 | 2024 | 1509.125 | Aromatic skeletal C=C vibration |",
+            "| B4 | 2024 | 1375.375 | CH3 symmetric deformation not in OMe |",
+            "| B5 | 2024 | 897.125 | Beta-(1->4) glycosidic linkage in cellulose |",
+        ])
+        res_md = audit_ftir_peak_table(md_tbl, feedstock_hint="softwood", sampling_mode="kbr_transmission")
+        self.assertEqual(res_md["rows_parsed"], 5)
+        self.assertTrue(res_md["passed"])
+        self.assertEqual(res_md["error_count"], 0)
+        self.assertEqual(res_md["table_warnings"], [])
+
+        # Turkish FTIR peak table linting
+        tr_tbl = "\n".join([
+            "Dalga sayisi;Atama",
+            "2360;Alkin C#C gerilme titresimi",
+            "1735;Dogal seluloz ester C=O gerilmesi",
+            "1325;Cam odunu siringil halka titresimi",
+        ])
+        res_tr = audit_ftir_peak_table(tr_tbl, feedstock_hint="softwood", sampling_mode="ATR-Diamond")
+        tr_codes = {f["code"] for f in res_tr["flags"]}
+        self.assertIn("CO2_ARTIFACT_MISASSIGNED", tr_codes)
+        self.assertIn("NATIVE_CELLULOSE_CARBONYL_1740", tr_codes)
+        self.assertIn("SOFTWOOD_SYRINGYL_IMPOSSIBLE", tr_codes)
+
+    def test_carbonate_calcite_loi_guard_weak_897_and_weak_contact_modality(self) -> None:
+        import math
+
+        def gauss(w: float, c: float, amp: float, fwhm: float) -> float:
+            s = fwhm / (2.0 * math.sqrt(2.0 * math.log(2.0)))
+            return amp * math.exp(-0.5 * ((w - c) / s) ** 2)
+
+        # 1. Quantized weak-contact ATR lignocellulose + calcite (1420 v3 + 873 v2 + 710 v4)
+        #    with weak 897 cm-1 next to 873 cm-1 shoulder: LOI/LOI* must be suppressed with carbonate warning
+        pts_calc = []
+        for i in range(3530):
+            w = 3998.0 - 1.02 * i
+            a = (
+                gauss(w, 3322.0, 0.034, 260.0)
+                + gauss(w, 2922.0, 0.018, 70.0)
+                + gauss(w, 1632.0, 0.020, 75.0)
+                + gauss(w, 1507.0, 0.008, 22.0)
+                + gauss(w, 1420.0, 0.036, 95.0)
+                + gauss(w, 1372.0, 0.003, 18.0)
+                + gauss(w, 1027.0, 0.084, 95.0)
+                + gauss(w, 873.0, 0.016, 14.0)
+                + gauss(w, 897.0, 0.0018, 12.0)
+                + gauss(w, 710.0, 0.0032, 12.0)
+            )
+            pts_calc.append([round(w, 4), round(10.0 ** (-a), 3)])
+        lo_calc = compute_loi_star(pts_calc, "transmittance_frac")
+        self.assertTrue(lo_calc["carbonate_interference"])
+        self.assertTrue(lo_calc["calcite_712_support"])
+        self.assertTrue(lo_calc["loi_inversion_warning"])
+        self.assertEqual(lo_calc["warning_code"], "carbonate_1420_873_interference")
+        self.assertIsNone(lo_calc["loi_classic"])
+        self.assertIsNone(lo_calc["loi_star"])
+        self.assertIsNotNone(lo_calc["tci_classic"])
+
+        # 2. High-cellulose + moderate-calcite mixture: LOI still computed (using post-873 valley) WITH carbonate warning
+        pts_mix = [
+            [
+                4000.0 - 1.0 * i,
+                0.02
+                + gauss(4000.0 - i, 1030.0, 0.45, 55.0)
+                + gauss(4000.0 - i, 1422.0, 0.22, 65.0)
+                + gauss(4000.0 - i, 874.0, 0.06, 15.0)
+                + gauss(4000.0 - i, 897.0, 0.04, 16.0)
+                + gauss(4000.0 - i, 1372.0, 0.07, 20.0)
+                + gauss(4000.0 - i, 2900.0, 0.14, 50.0),
+            ]
+            for i in range(3601)
+        ]
+        lo_mix = compute_loi_star(pts_mix, "absorbance")
+        self.assertTrue(lo_mix["carbonate_interference"])
+        self.assertTrue(lo_mix["loi_inversion_warning"])
+        self.assertIsNotNone(lo_mix["loi_classic"])
+
+        # 3. Quantized weak-897 spectrum WITHOUT calcite: suppresses LOI with weak_quantized_897_denominator
+        pts_q897 = [
+            [
+                4000.0 - 1.0 * i,
+                round(
+                    10.0
+                    ** (
+                        -(
+                            gauss(4000.0 - i, 1030.0, 0.080, 65.0)
+                            + gauss(4000.0 - i, 1428.0, 0.018, 22.0)
+                            + gauss(4000.0 - i, 897.0, 0.0014, 16.0)
+                        )
+                    ),
+                    3,
+                ),
+            ]
+            for i in range(3601)
+        ]
+        lo_q897 = compute_loi_star(pts_q897, "transmittance_frac")
+        self.assertFalse(lo_q897["carbonate_interference"])
+        self.assertIsNone(lo_q897["loi_classic"])
+        self.assertTrue(lo_q897["loi_inversion_warning"])
+        self.assertEqual(lo_q897["warning_code"], "weak_quantized_897_denominator")
+
+        # 4. 450 C Biochar (SPEC0080) must NOT report bogus cellulose LOI from edge slopes
+        lo_bc = compute_loi_star(self.biochar_450["points"], self.biochar_450["y_mode_orig"])
+        self.assertIsNone(lo_bc["loi_classic"])
+        self.assertIsNone(lo_bc["loi_star"])
+
+        # 5. Weak-contact ATR (A_max ~ 0.025) must still be recognized as ATR_likely
+        weak_atr = [[x, 0.14 * y] for x, y in self.avicel_atr["points"]]
+        mh_weak = infer_optical_modality_hint(weak_atr, self.avicel_atr["y_mode_orig"])
+        self.assertEqual(mh_weak["likely_mode"], "ATR_likely")
+
+        # 6. Weak-contact calcite (A_max=0.025), dolomite (1445+881), shifted calcite (1425+883), and SPEC2235
+        #    must all trigger carbonate_interference, while SPEC0080 pine bark biochar must NOT false-trigger
+        pts_weak_calc = [
+            [
+                4000.0 - 1.0 * i,
+                gauss(4000.0 - i, 1030.0, 0.025, 85.0)
+                + gauss(4000.0 - i, 1422.0, 0.0038, 55.0)
+                + gauss(4000.0 - i, 873.0, 0.0018, 14.0)
+                + gauss(4000.0 - i, 897.0, 0.0003, 12.0),
+            ]
+            for i in range(3601)
+        ]
+        self.assertTrue(compute_loi_star(pts_weak_calc, "absorbance")["carbonate_interference"])
+
+        pts_dol = [
+            [
+                4000.0 - 1.0 * i,
+                gauss(4000.0 - i, 1030.0, 0.40, 80.0)
+                + gauss(4000.0 - i, 1445.0, 0.20, 55.0)
+                + gauss(4000.0 - i, 881.0, 0.08, 14.0)
+                + gauss(4000.0 - i, 897.0, 0.01, 14.0),
+            ]
+            for i in range(3601)
+        ]
+        lo_dol = compute_loi_star(pts_dol, "absorbance")
+        self.assertTrue(lo_dol["carbonate_interference"])
+        self.assertIsNone(lo_dol["loi_classic"])
+
+        pts_sh883 = [
+            [
+                4000.0 - 1.0 * i,
+                gauss(4000.0 - i, 1030.0, 0.40, 80.0)
+                + gauss(4000.0 - i, 1425.0, 0.20, 55.0)
+                + gauss(4000.0 - i, 883.0, 0.08, 14.0)
+                + gauss(4000.0 - i, 897.0, 0.01, 14.0),
+            ]
+            for i in range(3601)
+        ]
+        lo_sh883 = compute_loi_star(pts_sh883, "absorbance")
+        self.assertTrue(lo_sh883["carbonate_interference"])
+        self.assertIsNone(lo_sh883["loi_classic"])
+
+        sp2235 = self.db.get_spectrum("SPEC2235", include_points=True)
+        self.assertTrue(compute_loi_star(sp2235["points"], sp2235["y_mode_orig"])["carbonate_interference"])
+        self.assertFalse(lo_bc["carbonate_interference"])
+
+        # 7. Dark Matter BIO70 (1525 cm-1) must NOT falsely fire on the downhill skirt of a 1507 cm-1 lignin peak
+        dm_calc = detect_dark_matter_bands(pts_calc, "transmittance_frac")
+        bio70 = next(b for b in dm_calc["dark_matter_bands"] if b["band_id"] == "BIO70")
+        self.assertFalse(bio70["present"])
+        dm_bc = detect_dark_matter_bands(self.biochar_450["points"], self.biochar_450["y_mode_orig"])
+        bio07_bc = next(b for b in dm_bc["dark_matter_bands"] if b["band_id"] == "BIO07")
+        bio58_bc = next(b for b in dm_bc["dark_matter_bands"] if b["band_id"] == "BIO58")
+        self.assertTrue(bio07_bc["present"])
+        self.assertFalse(bio58_bc["present"])
+
+
+if __name__ == "__main__":
+    unittest.main()

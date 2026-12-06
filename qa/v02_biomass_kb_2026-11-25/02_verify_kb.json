@@ -1,0 +1,21 @@
+{
+  "status": "ok",
+  "kb_sha256": "968d0207710769bff4c4cafd51584df368ec2abf3aecbbf8f13377291fa9f977",
+  "kb_file_sha256": "e365222c0815b36dd403a26de8487b2794eabfaf0cdb05e4a5198cb5f59f0cef",
+  "bibtex_entry_count": 63,
+  "bibtex_bytes": 31661,
+  "kb_id": "ezftir-scie-biomass-ftir-kb",
+  "kb_version": "1.0.0",
+  "domain": "biomass_ftir_only",
+  "source_count": 63,
+  "full_text_verified_count": 26,
+  "metadata_cross_cited_count": 37,
+  "curator_exclusion_source_count": 8,
+  "profile_count": 9,
+  "artifact_count": 6,
+  "band_count": 54,
+  "index_count": 9,
+  "corroboration_rule_count": 7,
+  "orphan_source_count": 0,
+  "non_scie_source_count": 0
+}

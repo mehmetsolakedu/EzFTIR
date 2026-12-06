@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "db_path": "/Users/mehmetprom4/Desktop/deconstruction/EZFTIR/ftir_app/data/biomass_ftir_db.sqlite",
+  "db_size_mib": 9.3,
+  "counts": {
+    "spectra": 119,
+    "band_observations": 6178,
+    "sources": 468,
+    "canonical_bands": 103,
+    "bands_ge_5_obs": 99,
+    "profiles": 21,
+    "misassignment_audit": 73
+  },
+  "quality_metrics": {
+    "unspecified_sampling_mode_pct": 19.54,
+    "mdpi_obs_pct": 47.86,
+    "non_mdpi_obs_pct": 52.14
+  },
+  "smoke_top5_for_SPEC0001": [
+    [
+      "SPEC0001",
+      1.0,
+      "exact",
+      "Microcrystalline cellulose (Avicel) | Raw unt"
+    ],
+    [
+      "SPEC0027",
+      0.952,
+      "exact",
+      "Beech wood chips | Microwave hydrotropic pret"
+    ],
+    [
+      "SPEC0012",
+      0.9481,
+      "exact",
+      "Scots pine wood chips | Microwave hydrotropic"
+    ],
+    [
+      "SPEC0042",
+      0.9022,
+      "exact",
+      "Wheat straw | Microwave hydrotropic pretreatm"
+    ],
+    [
+      "SPEC0007",
+      0.8643,
+      "exact",
+      "Scots pine wood chips | Microwave hydrotherma"
+    ]
+  ],
+  "warnings": [],
+  "errors": []
+}

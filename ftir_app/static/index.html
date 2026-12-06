@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EZFTIR — Free, open-source, traceable one-click FTIR spectral analysis research software.">
+  <title>EZFTIR v0.4.1 · Physics-Aware Biomass FTIR Interpreter &amp; Database</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2e44'/%3E%3Cpath d='M3 24h5l3-14 3 12 3-17 4 19 3-8 2 8h3' fill='none' stroke='%233bdfc0' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/v04_ui.js" defer></script>
+</head>
+<body class="mode-v04">
+  <aside class="sidebar">
+    <a href="/" class="brand"><span>EZ<span class="brand-light">FTIR</span></span></a>
+    <div class="explorer-title" data-i18n="sidebar.explorer">Veri Gezgini</div>
+
+    <div class="upload-box">
+      <label class="upload-zone" id="drop-zone" for="file-input">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>
+        <strong data-i18n="sidebar.openFile">Spektrum dosyası aç</strong>
+        <span>XLSX / CSV / TSV / TXT</span>
+        <small data-i18n="sidebar.dropHint">Sürükle veya seç · en çok 24 MiB</small>
+        <input id="file-input" type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Spektrum dosyası seç">
+      </label>
+      <label class="delimiter-row">
+        <span data-i18n="sidebar.delimiter">Metin ayırıcı</span>
+        <select id="import-delimiter">
+          <option value="auto" data-i18n="delim.auto">Otomatik · belirsizse dur</option>
+          <option value="comma" data-i18n="delim.comma">Virgül (,)</option>
+          <option value="semicolon" data-i18n="delim.semicolon">Noktalı virgül (;)</option>
+          <option value="tab" data-i18n="delim.tab">Sekme (Tab)</option>
+        </select>
+      </label>
+    </div>
+
+    <details class="source-group" open>
+      <summary>
+        <span class="summary-text" data-i18n="sidebar.examples">Referans spektrumlar</span>
+        <span id="source-count" class="count-pill">0</span>
+      </summary>
+      <div id="sources" class="source-list"></div>
+    </details>
+
+    <section class="run-browser">
+      <h2 data-i18n="sidebar.series">Ölçüm serileri</h2>
+      <div id="series-browser"><p class="quiet" data-i18n="sidebar.selectSource">Bir kaynak seçin.</p></div>
+    </section>
+
+    <div class="side-bottom">
+      <span class="local-indicator" id="mode-indicator" data-i18n="sidebar.localMode">Yerel sunucu</span>
+      <span class="version" id="engine-version">v0.4.1</span>
+      <p data-i18n="sidebar.privacyNote">Dosyalar yalnızca bellekte işlenir; diske yazılmaz.</p>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="topbar-brand-group">
+        <a href="/" class="topbar-brand"><span>EZ<span class="brand-light">FTIR</span></span></a>
+        <span class="topbar-ver" id="topbar-version-badge">v0.4.1</span>
+        <nav class="v04-nav" role="tablist" aria-label="Workspace mode">
+          <button type="button" role="tab" id="v04-tab-quick" class="v04-nav-btn" data-v04-tab="quick" aria-controls="v04-panel-quick" aria-selected="true" tabindex="0" data-i18n="nav.quick">Hızlı Yorumla</button>
+          <button type="button" role="tab" id="v04-tab-db" class="v04-nav-btn" data-v04-tab="db" aria-controls="v04-panel-db" aria-selected="false" tabindex="-1" data-i18n="nav.db">Veritabanı Tarayıcısı</button>
+          <button type="button" role="tab" id="v04-tab-auditor" class="v04-nav-btn" data-v04-tab="auditor" aria-controls="v04-panel-auditor" aria-selected="false" tabindex="-1" data-i18n="nav.auditor">Pik Tablosu Denetçisi</button>
+          <button type="button" role="tab" id="v04-tab-advanced" class="v04-nav-btn" data-v04-tab="advanced" aria-controls="v04-panel-advanced" aria-selected="false" tabindex="-1" data-i18n="nav.advanced">Gelişmiş Lab</button>
+        </nav>
+      </div>
+      <h1 class="sr-only" data-i18n="topbar.title">FTIR Spektral Analiz · Tek Tıkla İzlenebilir Çalışma Alanı</h1>
+      <div class="project-toolbar adv-only-control">
+        <button id="project-save" class="text-button" type="button" disabled data-i18n="topbar.saveProject">Projeyi kaydet</button>
+        <label class="small-button project-open" for="project-input">
+          <span data-i18n="topbar.openProject">Proje aç</span>
+          <input id="project-input" type="file" accept=".json" aria-label="EZFTIR proje dosyası aç">
+        </label>
+      </div>
+      <div class="top-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="lang-tr" type="button" class="lang-btn" aria-pressed="true">TR</button>
+          <button id="lang-en" type="button" class="lang-btn" aria-pressed="false">EN</button>
+        </div>
+        <button id="json-export" class="text-button adv-only-control" type="button" disabled data-i18n="topbar.analysisJson">Analiz JSON</button>
+        <button id="report-export" class="primary-button adv-only-control" type="button" disabled>
+          <span data-i18n="topbar.downloadReport">Rapor indir</span><span class="arrow" aria-hidden="true">↓</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div id="status" role="status" aria-live="polite"></div>
+      <div id="v04-status" class="v04-status" role="status" aria-live="polite" hidden></div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: 1-2 CLICK QUICK INTERPRET (DEFAULT LANDING)                  -->
+      <!-- =================================================================== -->
+      <section id="v04-panel-quick" class="v04-panel" role="tabpanel" aria-labelledby="v04-tab-quick">
+        <div class="qi-hero panel">
+          <div class="qi-hero-head">
+            <div>
+              <h2 data-i18n="qi.heroTitle">1–2 Tıkla Fizik-Tabanlı Biyokütle FTIR Yorumlayıcı</h2>
+              <p class="quiet" data-i18n="qi.heroSub">Spektrum dosyanızı bırakın (.SPA, .jdx, .csv, .tsv, .xlsx) veya aşağıdan gerçek bir açık-erişim biyokütle örneği seçin. Sütun eşleme gerektirmez; dosyalar yalnızca bellekte işlenir.</p>
+            </div>
+            <div class="qi-db-pill" id="qi-db-pill">DB v4.0.1 · 2,239 Spectra · 10,029 SCIE Obs</div>
+          </div>
+
+          <div class="qi-input-grid">
+            <label class="qi-drop-zone" id="qi-drop-zone" for="qi-file-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>
+              <div>
+                <strong data-i18n="qi.dropTitle">FTIR Spektrum Dosyası Yükle (.SPA / .jdx / .txt / .csv / .xlsx)</strong>
+                <small data-i18n="qi.dropSub">Sürükleyip bırakın veya tıklayın · .txt, .dpt, .asc, .tsv, .csv, .SPA, .jdx, .xlsx · diske yazılmaz</small>
+              </div>
+              <input id="qi-file-input" type="file" accept=".spa,.SPA,.jdx,.dx,.csv,.tsv,.txt,.dpt,.asc,.xlsx" aria-label="Upload FTIR spectrum file">
+            </label>
+
+            <div class="qi-controls">
+              <label>
+                <span data-i18n="qi.modeLabel">Optik Mod</span>
+                <select id="qi-sampling-mode">
+                  <option value="auto" data-i18n="qi.modeAuto">Otomatik (Sezgisel İpucu)</option>
+                  <option value="ATR-Diamond">ATR-Diamond</option>
+                  <option value="KBr">KBr / Transmission</option>
+                  <option value="DRIFTS">DRIFTS (Kubelka–Munk)</option>
+                  <option value="ATR-ZnSe">ATR-ZnSe / Ge</option>
+                  <option value="unspecified" data-i18n="samp.unspecified">Belirtilmedi</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="qi.profileLabel">Biyokütle Profili</span>
+                <select id="qi-profile">
+                  <option value="auto" data-i18n="qi.profileAuto">Otomatik Seçim</option>
+                </select>
+              </label>
+              <button id="qi-run-btn" type="button" class="primary-button" data-i18n="qi.runBtn">Yeniden Yorumla</button>
+            </div>
+          </div>
+
+          <div class="qi-presets-row">
+            <span class="qi-presets-label" data-i18n="qi.presetsLabel">Tek Tıkla Gerçek Açık-Erişim Örnekler:</span>
+            <div id="qi-presets-bar" class="qi-presets-bar"></div>
+          </div>
+        </div>
+
+        <div id="qi-results" class="qi-results" hidden>
+          <!-- Executive Summary & Actions -->
+          <section class="panel qi-summary-card">
+            <div class="qi-summary-top">
+              <div>
+                <h3 id="qi-sample-title">—</h3>
+                <div id="qi-sample-meta" class="qi-meta-strip"></div>
+              </div>
+              <div class="qi-export-bar">
+                <button id="qi-copy-md" type="button" class="small-button" data-i18n="qi.btnCopyMd">Markdown Kopyala</button>
+                <button id="qi-dl-csv" type="button" class="small-button" data-i18n="qi.btnCsv">Pikler CSV ↓</button>
+                <button id="qi-dl-bib" type="button" class="small-button" data-i18n="qi.btnBib">BibTeX (.bib) ↓</button>
+                <button id="qi-dl-json" type="button" class="small-button" data-i18n="qi.btnJson">JSON (.ezftir.json) ↓</button>
+                <button id="qi-open-adv" type="button" class="primary-button" data-i18n="qi.btnAdv">Gelişmiş Lab'da Aç</button>
+              </div>
+            </div>
+
+            <div id="qi-badges-row" class="qi-badges-row"></div>
+            <div id="qi-loi-warning" class="qi-warning-banner" hidden></div>
+            <p id="qi-exec-prose" class="qi-exec-prose"></p>
+            <p id="qi-exec-caveat" class="qi-caveat"></p>
+          </section>
+
+          <!-- Main Visuals: Spectrum + 2,239-Point Phase Simplex -->
+          <div class="qi-visuals-grid">
+            <section class="panel qi-plot-card">
+              <div class="qi-card-head">
+                <div>
+                  <h3 data-i18n="qi.plotTitle">FTIR Spektrumu · Ters Fresnel–KK ve Referans Karşılaştırma</h3>
+                  <p id="qi-fresnel-note" class="quiet"></p>
+                </div>
+                <div class="qi-plot-tools">
+                  <label class="toggle-check qi-fresnel-check">
+                    <input type="checkbox" id="qi-toggle-fresnel">
+                    <span data-i18n="qi.fresnelToggle">Ters Fresnel–KK ATR Önizleme</span>
+                  </label>
+                  <div class="view-pills" role="group" aria-label="Spectrum zoom">
+                    <button type="button" class="pill-btn qi-zoom-btn" data-qi-zoom="full" aria-pressed="true" data-i18n="qi.zoomFull">Tam (4000–400)</button>
+                    <button type="button" class="pill-btn qi-zoom-btn" data-qi-zoom="fp" aria-pressed="false" data-i18n="qi.zoomFp">Parmak İzi (1800–650)</button>
+                    <button type="button" class="pill-btn qi-zoom-btn" data-qi-zoom="oh" aria-pressed="false" data-i18n="qi.zoomOh">O–H / C–H (3800–2700)</button>
+                  </div>
+                  <button id="qi-clear-overlay" type="button" class="text-button" hidden data-i18n="qi.clearOverlay">Üst Örtüyü Temizle</button>
+                </div>
+              </div>
+              <div class="qi-svg-wrap">
+                <svg id="qi-spectrum-svg" viewBox="0 0 920 380" role="img" aria-label="Quick interpret FTIR spectrum"></svg>
+              </div>
+              <div id="qi-overlay-legend" class="qi-overlay-legend"></div>
+            </section>
+
+            <section class="panel qi-simplex-card">
+              <div class="qi-card-head">
+                <div>
+                  <h3 data-i18n="qi.simplexTitle">3-Eksenli Faz Simpleksi (2.239 Biyokütle Spektrumu)</h3>
+                  <p class="quiet" data-i18n="qi.simplexSub">Φ_L/C (Lignin/Karbonhidrat) × Φ_cond (Aromatik Kondansasyon), renk = Φ_C=O</p>
+                </div>
+              </div>
+              <div class="qi-svg-wrap">
+                <svg id="qi-simplex-svg" viewBox="0 0 520 380" role="img" aria-label="2239-spectrum biomass phase simplex"></svg>
+              </div>
+              <div id="qi-simplex-readout" class="qi-simplex-readout"></div>
+            </section>
+          </div>
+
+          <!-- Top-5 Nearest Open-Access Reference Cards -->
+          <section class="panel qi-matches-card">
+            <h3 data-i18n="qi.matchesTitle">En Yakın 5 Açık-Erişim Referans Spektrum (1800–650 cm⁻¹ 1. Türev Kosinüs)</h3>
+            <div id="qi-matches-grid" class="qi-matches-grid"></div>
+          </section>
+
+          <!-- Crystallinity LOI* & Dark Matter Diagnostic Bands -->
+          <section class="panel qi-indices-card">
+            <h3 data-i18n="qi.indicesTitle">Kristallik (LOI / LOI* / TCI) ve Yüksek-Bilgili 'Karanlık Madde' Bantları</h3>
+            <div id="qi-loi-grid" class="qi-loi-grid"></div>
+            <div id="qi-dark-matter-grid" class="qi-dm-grid"></div>
+          </section>
+
+          <!-- Detected Peaks & SCIE Band Assignments -->
+          <section class="panel qi-peaks-card">
+            <h3 data-i18n="qi.peaksTitle">Tespit Edilen Pikler ve Aktif-SCIE Bant Atamaları</h3>
+            <div id="qi-peaks-table" class="table-scroll"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: DATABASE EXPLORER (LAYER 1 + LAYER 2 + 103 BANDS + 112 AUDIT)-->
+      <!-- =================================================================== -->
+      <section id="v04-panel-db" class="v04-panel" role="tabpanel" aria-labelledby="v04-tab-db" hidden>
+        <div class="panel db-header-panel">
+          <div class="qi-hero-head">
+            <div>
+              <h2 data-i18n="db.title">EZFTIR DB v4.0.1 · Lignoselülozik Biyokütle FTIR Veritabanı Tarayıcısı</h2>
+              <p class="quiet" data-i18n="db.sub">2.239 açık-erişim ham deneysel spektrum + 10.029 aktif-SCIE literatür gözlemi + 103 kanonik bant + 112 karantina hatalı atama.</p>
+            </div>
+            <div id="db-exports-bar" class="db-exports-bar"></div>
+          </div>
+          <div id="db-kpi-strip" class="db-kpi-strip"></div>
+
+          <div class="tabs db-subtabs" role="tablist" aria-label="Database Explorer views">
+            <button type="button" role="tab" id="db-subtab-spectra" data-db-tab="spectra" aria-controls="db-view-spectra" aria-selected="true" tabindex="0" data-i18n="db.tabSpectra">Ham Spektrumlar (2.239)</button>
+            <button type="button" role="tab" id="db-subtab-obs" data-db-tab="obs" aria-controls="db-view-obs" aria-selected="false" tabindex="-1" data-i18n="db.tabObs">SCIE Gözlemler (10.029)</button>
+            <button type="button" role="tab" id="db-subtab-bands" data-db-tab="bands" aria-controls="db-view-bands" aria-selected="false" tabindex="-1" data-i18n="db.tabBands">103 Bant &amp; ATR–KBr Kayması</button>
+            <button type="button" role="tab" id="db-subtab-mis" data-db-tab="mis" aria-controls="db-view-mis" aria-selected="false" tabindex="-1" data-i18n="db.tabMis">112 Karantina Hatalı Atama</button>
+          </div>
+        </div>
+
+        <!-- Layer 1 Spectra Browser -->
+        <div id="db-view-spectra" class="panel db-view" role="tabpanel" aria-labelledby="db-subtab-spectra">
+          <form id="db-spectra-form" class="db-filter-bar">
+            <input id="db-sp-q" type="search" aria-label="Search spectra" data-i18n-placeholder="db.searchPh" placeholder="Tam metin ara (ör. pine, biochar, cellulose, olive)...">
+            <select id="db-sp-feedstock" aria-label="Filter spectra by feedstock class"><option value="" data-i18n="db.allFeedstocks">Tüm Hammadde Sınıfları</option></select>
+            <select id="db-sp-treatment" aria-label="Filter spectra by treatment class"><option value="" data-i18n="db.allTreatments">Tüm İşlem Sınıfları</option></select>
+            <select id="db-sp-mode" aria-label="Filter spectra by optical mode"><option value="" data-i18n="db.allModes">Tüm Optik Modlar</option></select>
+            <input id="db-sp-tmin" type="number" step="10" aria-label="Minimum temperature in degrees Celsius" placeholder="Min °C">
+            <input id="db-sp-tmax" type="number" step="10" aria-label="Maximum temperature in degrees Celsius" placeholder="Max °C">
+            <button type="submit" class="primary-button" data-i18n="db.filterBtn">Filtrele</button>
+          </form>
+          <div id="db-sp-preview" class="db-sp-preview" hidden></div>
+          <div class="db-pager-row">
+            <span id="db-sp-count" class="quiet"></span>
+            <div class="db-pager-btns">
+              <button id="db-sp-prev" type="button" class="small-button" data-i18n="db.prevBtn">← Önceki</button>
+              <button id="db-sp-next" type="button" class="small-button" data-i18n="db.nextBtn">Sonraki →</button>
+            </div>
+          </div>
+          <div id="db-sp-table" class="table-scroll"></div>
+        </div>
+
+        <!-- Layer 2 Observations Browser -->
+        <div id="db-view-obs" class="panel db-view" role="tabpanel" aria-labelledby="db-subtab-obs" hidden>
+          <form id="db-obs-form" class="db-filter-bar">
+            <input id="db-ob-q" type="search" aria-label="Search SCIE observations" data-i18n-placeholder="db.searchPh" placeholder="Ara: lignin, calcite, ester...">
+            <input id="db-ob-wnmin" type="number" step="1" aria-label="Minimum wavenumber in cm-1" placeholder="Min cm⁻¹">
+            <input id="db-ob-wnmax" type="number" step="1" aria-label="Maximum wavenumber in cm-1" placeholder="Max cm⁻¹">
+            <select id="db-ob-feedstock" aria-label="Filter observations by feedstock class"><option value="" data-i18n="db.allFeedstocks">Tüm Hammadde Sınıfları</option></select>
+            <select id="db-ob-mode" aria-label="Filter observations by optical mode"><option value="" data-i18n="db.allModes">Tüm Optik Modlar</option></select>
+            <button type="submit" class="primary-button" data-i18n="db.filterBtn">Filtrele</button>
+          </form>
+          <div class="db-pager-row">
+            <span id="db-ob-count" class="quiet"></span>
+            <div class="db-pager-btns">
+              <button id="db-ob-prev" type="button" class="small-button" data-i18n="db.prevBtn">← Önceki</button>
+              <button id="db-ob-next" type="button" class="small-button" data-i18n="db.nextBtn">Sonraki →</button>
+            </div>
+          </div>
+          <div id="db-ob-table" class="table-scroll"></div>
+        </div>
+
+        <!-- 103 Bands & ATR-KBr Shift Table -->
+        <div id="db-view-bands" class="panel db-view" role="tabpanel" aria-labelledby="db-subtab-bands" hidden>
+          <div class="db-filter-bar compact-filter">
+            <input id="db-bands-q" type="search" aria-label="Filter 103 canonical bands" data-i18n-placeholder="db.searchPh" placeholder="Bant ara (BIO04, 1510, silica, lignin)...">
+            <span id="db-bands-count" class="quiet"></span>
+          </div>
+          <div id="db-bands-table" class="table-scroll"></div>
+        </div>
+
+        <!-- 112 Quarantined Misassignments -->
+        <div id="db-view-mis" class="panel db-view" role="tabpanel" aria-labelledby="db-subtab-mis" hidden>
+          <div class="db-filter-bar compact-filter">
+            <input id="db-mis-q" type="search" aria-label="Filter quarantined misassignments" data-i18n-placeholder="db.searchPh" placeholder="Karantina kaydı ara (CO2, diamond, syringyl, 1116)...">
+            <span id="db-mis-count" class="quiet"></span>
+          </div>
+          <div id="db-mis-table" class="table-scroll"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: PRE-REVIEW FTIR PEAK TABLE AUDITOR (LINTER)                  -->
+      <!-- =================================================================== -->
+      <section id="v04-panel-auditor" class="v04-panel" role="tabpanel" aria-labelledby="v04-tab-auditor" hidden>
+        <div class="panel aud-panel">
+          <h2 data-i18n="aud.title">Hakem Öncesi FTIR Pik Tablosu Denetçisi (Linter)</h2>
+          <p class="quiet" data-i18n="aud.sub">Makale veya tez taslağınızdaki FTIR bant atama tablosunu (CSV, TSV, noktalı virgül veya Markdown) yapıştırın; CO₂, elmas ATR iki-fonon, kimyasal imkânsızlık ve yuvarlama hatalarını anında denetleyin.</p>
+
+          <form id="aud-form" class="aud-form">
+            <div class="aud-controls">
+              <label>
+                <span data-i18n="aud.feedstock">Hammadde İpucu</span>
+                <select id="aud-feedstock">
+                  <option value="" data-i18n="aud.fsUnspecified">Belirtilmedi</option>
+                  <option value="softwood" data-i18n="aud.fsSoftwood">İğne Yapraklı (Çam/Ladin — G-lignin)</option>
+                  <option value="hardwood" data-i18n="aud.fsHardwood">Geniş Yapraklı (Kayın/Kavak/Meşe — GS-lignin)</option>
+                  <option value="cereal_straw_grass" data-i18n="aud.fsGrass">Otsu / Saman / Çimen (HGS)</option>
+                  <option value="isolated_lignocellulosic_polymer" data-i18n="aud.fsIsolated">İzole Selüloz / Lignin</option>
+                  <option value="pyrolysis_biochar" data-i18n="aud.fsBiochar">Piroliz Biyokömürü</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="aud.mode">Bildirilen Optik Mod</span>
+                <select id="aud-mode">
+                  <option value="unspecified" data-i18n="aud.modeUnspecified">Belirtilmedi</option>
+                  <option value="ATR-Diamond">ATR-Diamond</option>
+                  <option value="KBr" data-i18n="aud.modeKbr">KBr Pelet / Geçirgenlik</option>
+                  <option value="DRIFTS">DRIFTS</option>
+                </select>
+              </label>
+              <button id="aud-demo-btn" type="button" class="small-button" data-i18n="aud.demoBtn">Hatalı Örnek Tablo Yükle</button>
+              <button id="aud-run-btn" type="submit" class="primary-button" data-i18n="aud.runBtn">Tabloyu Denetle</button>
+            </div>
+            <textarea id="aud-input" class="aud-textarea" rows="10" aria-label="FTIR peak assignment table input" data-i18n-placeholder="aud.placeholder" placeholder="Wavenumber (cm-1), Assignment&#10;3340, O-H stretching&#10;2360, C#C alkyne stretching&#10;1325, Syringyl ring breathing..."></textarea>
+          </form>
+
+          <div id="aud-results" class="aud-results" hidden></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: ADVANCED LAB (COMPLETE PRESERVED v0.3 WORKBENCH)             -->
+      <!-- =================================================================== -->
+      <div id="v04-panel-advanced" class="v04-panel" role="tabpanel" aria-labelledby="v04-tab-advanced" hidden>
+
+      <!-- Column & Unit Mapping Panel for Uploaded Files -->
+      <section id="mapping-panel" class="panel mapping-panel" hidden>
+        <div class="section-heading">
+          <h2 data-i18n="map.heading">Sütun ve birim eşleme</h2>
+          <span id="mapping-file"></span>
+        </div>
+        <p data-i18n="map.intro">Veri satırlarını, sütunları ve ölçülen eksen birimlerini açıkça seçin. Eksik hücreler, ondalık virgüller ve formüller sessizce atlanmaz.</p>
+        <form id="mapping-form">
+          <div class="mapping-grid">
+            <label class="wide">
+              <span data-i18n="map.sheet">Çalışma sayfası</span>
+              <select id="map-sheet"></select>
+            </label>
+            <label>
+              <span data-i18n="map.startRow">İlk veri satırı</span>
+              <input id="map-start" type="number" min="1" value="2" required>
+            </label>
+            <label>
+              <span data-i18n="map.endRow">Son veri satırı</span>
+              <input id="map-end" type="number" min="5" required>
+            </label>
+            <label>
+              <span data-i18n="map.xCol">X ekseni sütunu</span>
+              <input id="map-x-col" value="A" pattern="[A-Za-z]{1,3}" required>
+            </label>
+            <label>
+              <span data-i18n="map.xUnit">X ekseni birimi *</span>
+              <select id="map-x-unit" required>
+                <option value="" data-i18n="map.selectRequired">— Zorunlu seçim —</option>
+                <option value="cm-1" data-i18n="unit.cm1">Dalga sayısı (cm⁻¹)</option>
+                <option value="um" data-i18n="unit.um">Dalga boyu (µm → cm⁻¹)</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="map.yCol">Y ekseni sütunu</span>
+              <input id="map-y-col" value="B" pattern="[A-Za-z]{1,3}" required>
+            </label>
+            <label>
+              <span data-i18n="map.yMode">Y ekseni ölçeği *</span>
+              <select id="map-y-mode" required>
+                <option value="" data-i18n="map.selectRequired">— Zorunlu seçim —</option>
+                <option value="absorbance" data-i18n="unit.absorbance">Absorbans (A)</option>
+                <option value="transmittance_pct" data-i18n="unit.transPct">Geçirgenlik (%T)</option>
+                <option value="transmittance_frac" data-i18n="unit.transFrac">Kesirli Geçirgenlik (0–1 T)</option>
+              </select>
+            </label>
+
+            <label>
+              <span data-i18n="map.sampleType">Numune / Malzeme</span>
+              <input id="map-sample" data-i18n-placeholder="map.samplePh" placeholder="İsteğe bağlı (ör. çam talaşı)">
+            </label>
+            <label>
+              <span data-i18n="map.samplingMode">Ölçüm tekniği</span>
+              <input id="map-mode" data-i18n-placeholder="map.modePh" placeholder="Ör. ATR-elmas, KBr pelet">
+            </label>
+            <label>
+              <span data-i18n="map.resolution">Çözünürlük (cm⁻¹)</span>
+              <input id="map-resolution" type="number" step="any" min="0" placeholder="Ör. 4">
+            </label>
+            <label>
+              <span data-i18n="map.scans">Tarama sayısı</span>
+              <input id="map-scans" type="number" step="1" min="1" placeholder="Ör. 32">
+            </label>
+          </div>
+
+          <div id="map-describe-box" class="describe-box" hidden></div>
+
+          <details open>
+            <summary data-i18n="map.previewRows">İlk satırların önizlemesi</summary>
+            <div id="workbook-preview" class="table-scroll"></div>
+          </details>
+
+          <div class="mapping-actions">
+            <button id="map-describe-btn" class="small-button" type="button" data-i18n="map.inspectRange">Aralığı denetle</button>
+            <button class="primary-button" type="submit" data-i18n="map.analyzeBtn">Spektrumu analiz et</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Main Analysis Surface -->
+      <section id="analysis-surface" hidden>
+        <div class="selection-row panel">
+          <div class="series-field">
+            <label for="series-select" data-i18n="meta.activeSpectrum">ETKİN SPEKTRUM</label>
+            <select id="series-select"></select>
+          </div>
+          <div class="condition">
+            <span data-i18n="meta.sourceScale">KAYNAK ÖLÇEĞİ</span>
+            <strong id="meta-scale">—</strong>
+          </div>
+          <div class="condition">
+            <span data-i18n="meta.samplingMode">TEKNİK</span>
+            <strong id="meta-mode">—</strong>
+          </div>
+          <div class="condition">
+            <span data-i18n="meta.points">VERİ NOKTASI</span>
+            <strong id="point-count">—</strong>
+          </div>
+        </div>
+
+        <div class="run-heading">
+          <div>
+            <strong id="run-identity">Spektrum</strong>
+            <p id="run-source"></p>
+          </div>
+          <span class="run-kind" id="run-kind-badge">FTIR</span>
+        </div>
+
+        <div class="analysis-overview">
+          <!-- Chart Panel -->
+          <section class="chart-panel panel">
+            <div class="chart-heading">
+              <div>
+                <h2 id="chart-title" data-i18n="chart.title">FTIR Spektrumu</h2>
+                <p id="chart-subtitle"></p>
+              </div>
+              <div class="chart-tools">
+                <div class="view-pills" role="group" aria-label="Plot view">
+                  <button type="button" class="pill-btn" data-view="spectrum" aria-pressed="true" data-i18n="chart.viewSpectrum">Spektrum</button>
+                  <button type="button" class="pill-btn" data-view="deriv1" aria-pressed="false" data-i18n="chart.viewD1">1. Türev</button>
+                  <button type="button" class="pill-btn" data-view="deriv2" aria-pressed="false" data-i18n="chart.viewD2">2. Türev</button>
+                </div>
+                <label class="toggle-check"><input type="checkbox" id="show-raw" checked><i class="swatch-raw"></i><span data-i18n="chart.raw">Ham</span></label>
+                <label class="toggle-check"><input type="checkbox" id="show-baseline" checked><i class="swatch-base"></i><span data-i18n="chart.baseline">Taban</span></label>
+                <label class="toggle-check"><input type="checkbox" id="show-peaks" checked><i class="swatch-peak"></i><span data-i18n="chart.peaks">Tepeler</span></label>
+                <label class="toggle-check"><input type="checkbox" id="invert-x" checked><span data-i18n="chart.invertX">4000→400</span></label>
+                <button id="svg-export" class="small-button" type="button">SVG ↓</button>
+              </div>
+            </div>
+
+            <p id="analysis-notice" class="analysis-notice" hidden></p>
+
+            <div id="chart-wrapper">
+              <svg id="chart" viewBox="0 0 1000 410" role="img" aria-label="FTIR spectrum plot"></svg>
+            </div>
+
+            <div class="zoom-bar">
+              <label><span data-i18n="chart.zoomLow">Alt (cm⁻¹)</span><input id="zoom-low" type="number" step="any" placeholder="400"></label>
+              <label><span data-i18n="chart.zoomHigh">Üst (cm⁻¹)</span><input id="zoom-high" type="number" step="any" placeholder="4000"></label>
+              <button id="zoom-apply" class="small-button" type="button" data-i18n="chart.zoomBtn">Yakınlaştır</button>
+              <button id="zoom-reset" class="text-button" type="button" data-i18n="chart.zoomReset">Tam aralık</button>
+              <span class="zoom-note" data-i18n="chart.zoomNote">Yakınlaştırma yalnızca görseldir; hesaplamaları değiştirmez.</span>
+            </div>
+
+            <div class="plot-status">
+              <span id="cursor-readout"></span>
+            </div>
+          </section>
+
+          <!-- Right Parameters & Metrics Rail -->
+          <aside class="result-rail" aria-label="Analysis parameters and results">
+            <div class="rail-heading" data-i18n="rail.params">Analiz parametreleri</div>
+            <div class="chart-controls">
+              <label>
+                <span data-i18n="ctrl.targetScale">Ordinat dönüşümü (%T ↔ A)</span>
+                <select id="ctrl-target-y">
+                  <option value="source" data-i18n="ctrl.scaleSource">Kaynak ölçeğini koru</option>
+                  <option value="absorbance" data-i18n="ctrl.scaleAbs">Absorbans (A = −log₁₀ T)</option>
+                  <option value="transmittance_pct" data-i18n="ctrl.scalePctT">Geçirgenlik (%T = 100·10⁻ᴬ)</option>
+                </select>
+              </label>
+
+              <label>
+                <span data-i18n="ctrl.baseline">Taban çizgisi düzeltmesi</span>
+                <select id="ctrl-baseline">
+                  <option value="none" data-i18n="base.none">Yok · ham spektrum</option>
+                  <option value="linear" data-i18n="base.linear">Doğrusal (uç noktalar)</option>
+                  <option value="rubberband" data-i18n="base.rubberband">Rubberband (konveks zarf)</option>
+                  <option value="asls" data-i18n="base.asls">AsLS (Eilers–Boelens)</option>
+                </select>
+              </label>
+
+              <div id="asls-params" class="sub-controls" hidden>
+                <div class="two-col">
+                  <label>
+                    <span>log₁₀(λ)</span>
+                    <input id="ctrl-asls-loglam" type="number" step="0.5" min="2" max="9" value="6.0">
+                  </label>
+                  <label>
+                    <span>p (0.0001–0.49)</span>
+                    <input id="ctrl-asls-p" type="number" step="0.005" min="0.0001" max="0.49" value="0.01">
+                  </label>
+                </div>
+                <label>
+                  <span data-i18n="ctrl.aslsIter">En yüksek yineleme</span>
+                  <input id="ctrl-asls-iter" type="number" step="1" min="1" max="50" value="15">
+                </label>
+              </div>
+
+              <div class="two-col">
+                <label>
+                  <span data-i18n="ctrl.window">QR pencere</span>
+                  <select id="ctrl-window">
+                    <option value="1" data-i18n="win.raw">1 · Ham</option>
+                    <option value="5">5</option>
+                    <option value="11">11</option>
+                    <option value="15">15</option>
+                    <option value="21">21</option>
+                  </select>
+                </label>
+                <label>
+                  <span data-i18n="ctrl.polyOrder">Derece</span>
+                  <select id="ctrl-poly-order">
+                    <option value="2" data-i18n="poly.deg2">2 · Kuadratik</option>
+                    <option value="3" data-i18n="poly.deg3">3 · Kübik</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="two-col">
+                <label>
+                  <span data-i18n="ctrl.prominence">Min. belirginlik</span>
+                  <input id="ctrl-prominence" type="number" step="any" min="0" placeholder="Auto">
+                </label>
+                <label>
+                  <span data-i18n="ctrl.minDist">Min. aralık (cm⁻¹)</span>
+                  <input id="ctrl-min-dist" type="number" step="any" min="0" value="10">
+                </label>
+              </div>
+
+              <div class="two-col">
+                <label>
+                  <span data-i18n="ctrl.maxPeaks">En çok tepe</span>
+                  <input id="ctrl-max-peaks" type="number" step="1" min="1" max="100" value="25">
+                </label>
+                <div class="apply-wrap">
+                  <button id="apply-params" class="primary-button full-w" type="button" data-i18n="ctrl.apply">Uygula</button>
+                </div>
+              </div>
+
+              <div class="kb-controls-box">
+                <label class="toggle-row">
+                  <input type="checkbox" id="ctrl-kb-enabled" checked>
+                  <strong data-i18n="ctrl.kbEnabled">Biyokütle Okuma DB (SCIE)</strong>
+                </label>
+                <div id="kb-sub-controls" class="kb-sub-controls">
+                  <label>
+                    <span data-i18n="ctrl.kbProfile">Biyokütle profili</span>
+                    <select id="ctrl-kb-profile">
+                      <option value="raw_lignocellulosic_general">Ham Lignoselülozik Biyokütle (Genel)</option>
+                      <option value="wood_softwood_G">İğne Yapraklı Odun (G-Lignin)</option>
+                      <option value="wood_hardwood_GS">Geniş Yapraklı Odun (G/S-Lignin)</option>
+                      <option value="herbaceous_grass_HGS">Otsu ve Tarımsal Biyokütle (H/G/S + Silika)</option>
+                      <option value="cellulose_pretreated">Selüloz ve Ön İşlemli Hamurlar</option>
+                      <option value="isolated_lignin">İzole / Teknik Lignin</option>
+                      <option value="thermochemical_torrefied_hydrochar">Torrefiye Biyokütle ve HTC Hidrokar</option>
+                      <option value="pyrolysis_biochar_ash">Piroliz Biyokömür ve Kül</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span data-i18n="ctrl.samplingHint">Ölçüm kipi (ATR koruması)</span>
+                    <select id="ctrl-sampling-mode">
+                      <option value="unspecified" data-i18n="samp.unspecified">Belirtilmedi (ihtiyatlı)</option>
+                      <option value="kbr_transmission" data-i18n="samp.kbr">KBr Pelet / Geçirgenlik</option>
+                      <option value="atr_diamond_uncorrected" data-i18n="samp.atrDiamond">ATR Elmas (düzeltilmemiş)</option>
+                      <option value="atr_znse_ge_uncorrected" data-i18n="samp.atrZnse">ATR ZnSe/Ge (düzeltilmemiş)</option>
+                      <option value="atr_corrected" data-i18n="samp.atrCorr">ATR (nüfuz düzeltilmiş)</option>
+                      <option value="drifts" data-i18n="samp.drifts">DRIFTS (dağınık yansıma)</option>
+                    </select>
+                  </label>
+                  <div class="two-col">
+                    <label>
+                      <span data-i18n="ctrl.kbTol">Tolerans (± cm⁻¹)</span>
+                      <input id="ctrl-kb-tol" type="number" step="1" min="1" max="40" value="12">
+                    </label>
+                    <label class="toggle-row compact-toggle">
+                      <input type="checkbox" id="ctrl-kb-d2">
+                      <span data-i18n="ctrl.kbD2">d²Y omuzları</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <button id="reset-params" class="text-button align-left" type="button" data-i18n="ctrl.reset">Varsayılan ham ayarlara dön</button>
+            </div>
+
+            <div class="rail-heading results-heading" data-i18n="rail.metrics">Özet göstergeler</div>
+            <div class="metrics" id="metrics"></div>
+          </aside>
+        </div>
+
+        <!-- Tabs Panel -->
+        <section class="details-panel panel">
+          <div class="tabs" role="tablist" aria-label="Analysis details">
+            <button role="tab" id="tab-peaks" aria-controls="panel-peaks" aria-selected="true" data-tab="peaks">
+              <span data-i18n="tab.peaks">Tespit edilen tepeler</span> <span id="peak-count-badge">0</span>
+            </button>
+            <button role="tab" id="tab-kb" aria-controls="panel-kb" aria-selected="false" data-tab="kb">
+              <span data-i18n="tab.kb">Biyokütle Okuma DB</span> <span id="kb-match-badge">0</span>
+            </button>
+            <button role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" data-tab="summary">
+              <span data-i18n="tab.summary">Bulgular ve bant alanı</span>
+            </button>
+            <button role="tab" id="tab-quality" aria-controls="panel-quality" aria-selected="false" data-tab="quality">
+              <span data-i18n="tab.quality">Veri denetimleri</span> <span id="warning-count">0</span>
+            </button>
+            <button role="tab" id="tab-method" aria-controls="panel-method" aria-selected="false" data-tab="method">
+              <span data-i18n="tab.method">Yöntem ve izlenebilirlik</span>
+            </button>
+            <button role="tab" id="tab-data" aria-controls="panel-data" aria-selected="false" data-tab="data">
+              <span data-i18n="tab.data">Sayısal veri</span>
+            </button>
+          </div>
+
+          <div id="panel-peaks" class="tab-panel" role="tabpanel" aria-labelledby="tab-peaks">
+            <div class="section-heading">
+              <div>
+                <h2 data-i18n="peaks.heading">Tespit edilen tepeler / bantlar</h2>
+                <p class="quiet" data-i18n="peaks.subtitle">Tam topografik belirginlik, doğrusal enterpolasyonlu FWHM (ekstrapolasyonsuz) ve kiriş üstü entegre alan. Bir satıra tıklayarak grafikte vurgulayın.</p>
+              </div>
+              <button id="peaks-csv-export" class="small-button" type="button" data-i18n="peaks.downloadCsv">Tepeler CSV ↓</button>
+            </div>
+            <div id="peaks-table" class="table-scroll"></div>
+          </div>
+
+          <div id="panel-kb" class="tab-panel" role="tabpanel" aria-labelledby="tab-kb" hidden>
+            <div class="kb-header">
+              <div>
+                <h2 data-i18n="kb.heading">Doğrulanmış Aktif-SCIE Biyokütle FTIR Okuma Veritabanı</h2>
+                <p id="kb-meta-pill" class="kb-meta-line"></p>
+              </div>
+              <div class="kb-header-actions">
+                <button id="kb-bibtex-export" class="primary-button" type="button" disabled data-i18n="kb.bibtexMatched">BibTeX (.bib) ↓</button>
+                <button id="kb-bibtex-all" class="small-button" type="button" data-i18n="kb.bibtexAll">Tüm SCIE Katalog (.bib) ↓</button>
+                <button id="kb-band-summary-csv" class="small-button" type="button" data-i18n="kb.bandCsvBtn">Bant İstatistikleri CSV ↓</button>
+              </div>
+            </div>
+
+            <div id="kb-scope-note" class="kb-scope-banner"></div>
+            <p id="kb-disabled-notice" class="quiet" hidden data-i18n="kb.disabledNotice">Biyokütle Okuma DB eşleştirmesi sağ panelden devre dışı bırakıldı. Aşağıdaki SCIE Biyokütle Bant Ansiklopedisinde yine de arama yapabilirsiniz.</p>
+
+            <div id="kb-active-content">
+              <h3 class="kb-section-title" data-i18n="kb.secArtifacts">Cihaz ve atmosferik artefakt korumaları</h3>
+              <div id="kb-artifacts" class="kb-alerts-grid"></div>
+
+              <h3 class="kb-section-title" data-i18n="kb.secCorroborations">Eşzamanlı bant doğrulama tanıları (mineral, mum, G/S lignin, biyokömür)</h3>
+              <div id="kb-corroborations" class="corr-grid"></div>
+
+              <h3 class="kb-section-title" data-i18n="kb.secMatches">Tepe / omuz → SCIE literatür aday eşleşmeleri</h3>
+              <div id="kb-matches-table" class="table-scroll"></div>
+
+              <h3 class="kb-section-title" data-i18n="kb.secIndices">Çift kurallı (yükseklik &amp; alan) ATR korumalı yarı-nicel biyokütle indeksleri</h3>
+              <div id="kb-indices-banner" hidden></div>
+              <div id="kb-indices-table" class="table-scroll"></div>
+
+              <details class="kb-refs-details">
+                <summary id="kb-matched-refs-summary" data-i18n="kb.secMatchedRefs">Eşleşen doğrulanmış aktif-SCIE kaynaklar ve küratör dışlamaları</summary>
+                <div id="kb-matched-refs" class="kb-refs-list"></div>
+              </details>
+            </div>
+
+            <div class="enc-box">
+              <div class="section-heading">
+                <div>
+                  <h3 class="kb-section-title enc-title" data-i18n="kb.secEncyclopedia">Aranabilir SCIE Biyokütle Bant Ansiklopedisi</h3>
+                  <p class="quiet" data-i18n="kb.encSubtitle">103 doğrulanmış lignoselülozik biyokütle bandı, ampirik literatür dağılımları ve 6 artefakt koruması (4000–400 cm⁻¹) arasında dalga sayısı, bileşen, profil, yazar veya DOI ile arayın.</p>
+                </div>
+                <span id="kb-enc-count" class="count-pill">0</span>
+              </div>
+              <div class="enc-toolbar">
+                <input id="kb-enc-search" type="search" aria-label="Search SCIE Biomass Band Encyclopedia" data-i18n-placeholder="kb.encSearchPh" placeholder="Ara: ör. 1510, lignin, kalsit, SiO2, Salem, 10.1039...">
+                <select id="kb-enc-profile" aria-label="Biyokütle profil filtresi">
+                  <option value="all" data-i18n="kb.filterAllProfiles">Tüm biyokütle profilleri</option>
+                </select>
+                <select id="kb-enc-constituent" aria-label="Bileşen sınıfı filtresi">
+                  <option value="all" data-i18n="kb.filterAllConstituents">Tüm bileşen sınıfları</option>
+                </select>
+              </div>
+              <div id="kb-enc-table" class="table-scroll"></div>
+            </div>
+
+            <div class="audit-box" id="kb-audit-box">
+              <div class="section-heading">
+                <div>
+                  <h3 class="kb-section-title enc-title" data-i18n="kb.secAudit">Yayınlanmış Hatalı Atama ve Yazım Hatası Denetim Tablosu (Karantina)</h3>
+                  <p class="quiet" data-i18n="kb.auditSubtitle">Hakemli SCIE makalelerinde doğrudan tespit edilip normatif çekirdekten karantinaya alınan CO₂, elmas ATR iki-fonon, kimyasal imkânsızlık ve ikincil atıf hataları.</p>
+                </div>
+                <div class="kb-header-actions">
+                  <span id="kb-audit-count" class="count-pill">0</span>
+                  <button id="kb-audit-csv-btn" class="small-button" type="button" data-i18n="kb.auditCsvBtn">Denetim Tablosu CSV ↓</button>
+                </div>
+              </div>
+              <div id="kb-audit-table" class="table-scroll"></div>
+            </div>
+          </div>
+
+          <div id="panel-summary" class="tab-panel" role="tabpanel" aria-labelledby="tab-summary" hidden>
+            <div class="findings-head">
+              <h2 data-i18n="findings.heading">Analiz bulguları</h2>
+              <span data-i18n="findings.ruleTag">Kural tabanlı · kimyasal atama yapılmaz</span>
+            </div>
+            <ol id="interpretation"></ol>
+
+            <form id="band-form" class="interval-form">
+              <div>
+                <strong data-i18n="band.heading">Dalga sayısı bant alanı incele</strong>
+                <small data-i18n="band.sub">Seçilen aralıkta yerel kiriş üstü ve toplam trapez entegre alan</small>
+              </div>
+              <label>
+                <span data-i18n="band.low">Alt sınır (cm⁻¹)</span>
+                <input id="band-low" type="number" step="any" placeholder="1650" required>
+              </label>
+              <label>
+                <span data-i18n="band.high">Üst sınır (cm⁻¹)</span>
+                <input id="band-high" type="number" step="any" placeholder="1800" required>
+              </label>
+              <button class="small-button" type="submit" data-i18n="band.calc">Hesapla</button>
+              <button id="band-clear" class="text-button" type="button" data-i18n="band.clear">Temizle</button>
+              <output id="band-result"></output>
+            </form>
+          </div>
+
+          <div id="panel-quality" class="tab-panel" role="tabpanel" aria-labelledby="tab-quality" hidden>
+            <h2 data-i18n="quality.heading">Veri denetimleri ve yorum sınırları</h2>
+            <ul id="warnings"></ul>
+            <p class="quiet" data-i18n="quality.disclaimer">Bu denetimler cihaz kalibrasyonunu, numune saflığını veya deneysel geçerliliği kanıtlamaz; yalnızca sayısal saydamlık sağlar.</p>
+          </div>
+
+          <div id="panel-method" class="tab-panel" role="tabpanel" aria-labelledby="tab-method" hidden>
+            <h2 data-i18n="method.heading">Yeniden üretilebilir yöntem ve kaynak kaydı</h2>
+            <dl id="provenance"></dl>
+            <details>
+              <summary data-i18n="method.conditions">Bildirilen deney koşulları</summary>
+              <pre id="conditions-json"></pre>
+            </details>
+            <details>
+              <summary data-i18n="method.rawJson">Tam yöntem bloğu (JSON)</summary>
+              <pre id="method-json"></pre>
+            </details>
+          </div>
+
+          <div id="panel-data" class="tab-panel" role="tabpanel" aria-labelledby="tab-data" hidden>
+            <div class="section-heading">
+              <h2 data-i18n="data.heading">Sayısal veri tablosu</h2>
+              <button id="csv-export" class="small-button" type="button" data-i18n="data.downloadCsv">Tüm noktalar CSV ↓</button>
+            </div>
+            <p class="quiet" data-i18n="data.subtitle">İlk 120 nokta önizlenir. CSV indirmesi tüm noktaları, ham veriyi, taban çizgisini, düzeltilmiş/yumuşatılmış eğriyi ve 1.–2. türevleri içerir.</p>
+            <div id="data-table" class="table-scroll"></div>
+          </div>
+        </section>
+
+        <footer>
+          <span id="source-footer"></span>
+          <span id="footer-engine">EZFTIR v0.4.1 · MIT License</span>
+        </footer>
+      </section>
+      </div> <!-- /#v04-panel-advanced -->
+    </div>
+  </main>
+</body>
+</html>

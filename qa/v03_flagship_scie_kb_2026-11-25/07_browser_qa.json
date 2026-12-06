@@ -1,0 +1,26 @@
+{
+  "checked_at_utc": "2026-11-25T12:41:55Z",
+  "origin": "http://127.0.0.1:8793",
+  "version": "v0.3.0",
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "inline_style_count": 0,
+  "kb_meta_pill": "430 Aktif-SCIE (334 Tam Metin) · 4.938 Tablo Gözlemi · 104 Bant · 22 Profil · 11 İndeks · 67 Hata Denetimi · SHA-256 c948f35e4441…",
+  "profile_option_count": 22,
+  "enc_count": 110,
+  "enc_constituent_count": 30,
+  "audit_count": 67,
+  "verbatim_details_expanded": true,
+  "tr_zone_badge_sample": ["çekirdek", "kenar"],
+  "en_biochar_checks": {
+    "enc_shows_median": true,
+    "audit_box_heading": "Published Misassignment & Typo Audit Table (Quarantined)",
+    "profile_selected": "pyrolysis_biochar_ash",
+    "corroborations_verified": true,
+    "indices_verified": true
+  },
+  "mobile_scroll_width": 375,
+  "mobile_inner_width": 390,
+  "host_verified_screenshot": "/Users/mehmetprom4/.gemini/antigravity/brain/cf73d29b-413d-4b42-a230-d227f431cc84/browser_evidence/4e1d692d-a81d-4f32-a097-4ae6fc00da8d/final_step_12.png"
+}

@@ -1,0 +1,60 @@
+{
+  "checked_sources": 3,
+  "checked_series": 3,
+  "details": [
+    {
+      "id": "ref_lignocellulosic_atr",
+      "relative_path": "data/ref_lignocellulosic_atr.csv",
+      "sha256": "4c1d33377525e60c8398fc53fd63514bd237b92bc633524027308bb248fffc61",
+      "license": "MIT (EZFTIR bundled synthetic analytical benchmark)",
+      "series": [
+        {
+          "id": "ref_lignocellulosic_atr_1",
+          "points": 1801,
+          "point_sha256": "ebcbec0a14ebfde653142bd4245d5c4efd704b0570c96d6d0088ab26efded8b7",
+          "peak_count_raw": 12,
+          "wavenumber_range_cm1": [
+            400.0,
+            4000.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref_polymer_transmittance",
+      "relative_path": "data/ref_polymer_transmittance.csv",
+      "sha256": "158143ea7874c61a89839cea6eaffefa2979fed218740929b5c3fdf3b0f6a20c",
+      "license": "MIT (EZFTIR bundled synthetic analytical benchmark)",
+      "series": [
+        {
+          "id": "ref_polymer_transmittance_1",
+          "points": 1801,
+          "point_sha256": "e070f981e5df359fdb1db1c09222840e8a852fdb7b0674e94240ba8b9150cf1b",
+          "peak_count_raw": 11,
+          "wavenumber_range_cm1": [
+            400.0,
+            4000.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref_nonuniform_baseline_drift",
+      "relative_path": "data/ref_nonuniform_baseline_drift.csv",
+      "sha256": "24aab70006f9be401e8ea5be668b6d1c99abe7c24303ce86e60a3adae36f09da",
+      "license": "MIT (EZFTIR bundled synthetic analytical benchmark)",
+      "series": [
+        {
+          "id": "ref_nonuniform_baseline_drift_1",
+          "points": 1481,
+          "point_sha256": "f38d7dac2c579e16b5e677f64db00ee59c778a37fc6aa1a04b101aa8024e20f5",
+          "peak_count_raw": 7,
+          "wavenumber_range_cm1": [
+            400.0,
+            3997.1615
+          ]
+        }
+      ]
+    }
+  ]
+}

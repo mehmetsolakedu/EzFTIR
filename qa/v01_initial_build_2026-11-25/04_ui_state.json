@@ -1,0 +1,68 @@
+{
+  "checked_at_utc": "2026-11-25T09:15:24.550Z",
+  "app_path": "/Users/mehmetprom4/Desktop/deconstruction/EZFTIR/ftir_app/static/app.js",
+  "app_sha256": "5143ea52853cc48a825d39f393e985f90ba4af06a19f8205b4bac4fdd21674dc",
+  "node_version": "v22.22.3",
+  "passed": true,
+  "passed_count": 6,
+  "total": 6,
+  "checks": [
+    {
+      "name": "latest_baseline_wins_under_out_of_order_responses",
+      "passed": true,
+      "evidence": {
+        "lang": "tr",
+        "source": "S",
+        "result": "asls",
+        "busy": false
+      }
+    },
+    {
+      "name": "stale_error_cannot_clear_active_busy_or_result",
+      "passed": true,
+      "evidence": {
+        "lang": "tr",
+        "source": "S",
+        "result": "fresh",
+        "busy": false
+      }
+    },
+    {
+      "name": "mapping_requires_explicit_units_and_never_inherits_across_files",
+      "passed": true,
+      "evidence": {
+        "inherited_units_cleared": true,
+        "blocked_missing_units": true
+      }
+    },
+    {
+      "name": "stale_source_import_cannot_override_newer_source",
+      "passed": true,
+      "evidence": {
+        "lang": "tr",
+        "source": "B",
+        "result": "B-done",
+        "busy": false
+      }
+    },
+    {
+      "name": "bilingual_toggle_updates_state_and_rerenders_cleanly",
+      "passed": true,
+      "evidence": {
+        "langs_verified": [
+          "tr",
+          "en",
+          "tr"
+        ]
+      }
+    },
+    {
+      "name": "csv_cell_neutralizes_formula_injection_only_on_strings",
+      "passed": true,
+      "evidence": {
+        "formula_neutralized": true,
+        "negative_number_preserved": true
+      }
+    }
+  ]
+}

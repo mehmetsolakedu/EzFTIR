@@ -1,0 +1,4751 @@
+{
+  "meta": {
+    "kb_id": "ezftir-scie-biomass-ftir-kb",
+    "kb_version": "1.0.0",
+    "schema_version": 1,
+    "release_date": "2026-11-25",
+    "domain": "biomass_ftir_only",
+    "undermind_workspace_id": "f8c2784b-0204-49a7-9659-8e1902e296e9",
+    "editorial_policy_en": "Strictly active-SCIE peer-reviewed biomass FTIR reading database verified via Undermind full-text PDF reading (26 papers) and Undermind+Crossref DOI/metadata resolution (37 foundational classics; 63 total active-SCIE papers). Zero ESCI, delisted, or non-peer-reviewed sources in the normative core. Known published secondary-citation typos are explicitly excluded and documented. Provides literature candidate matching and ATR/Beer–Lambert-guarded semi-quantitative diagnostics only — never automated chemical identification.",
+    "editorial_policy_tr": "Undermind tam metin PDF okuması (26 makale) ve Undermind+Crossref DOI/üstveri doğrulamasıyla (37 temel klasik; toplam 63 aktif-SCIE makale) oluşturulan kesin aktif-SCIE hakemli biyokütle FTIR okuma veritabanı. Normatif çekirdekte sıfır ESCI, listeden çıkarılmış veya hakemsiz kaynak vardır. Bilinen ikincil atıf basım hataları açıkça dışlanmış ve belgelenmiştir. Yalnızca literatür aday eşleşmesi ve ATR/Beer–Lambert korumalı yarı-nicel tanılar sunar — asla otomatik kimyasal tanımlama değildir.",
+    "sampling_modes": [
+      {
+        "id": "unspecified",
+        "name_en": "Unspecified (conservative ATR/cutoff guards active)",
+        "name_tr": "Belirtilmedi (ihtiyatlı ATR/kesim uyarıları etkin)"
+      },
+      {
+        "id": "kbr_transmission",
+        "name_en": "KBr Pellet / Transmission",
+        "name_tr": "KBr Pelet / Geçirgenlik"
+      },
+      {
+        "id": "atr_diamond_uncorrected",
+        "name_en": "ATR Diamond (uncorrected)",
+        "name_tr": "ATR Elmas (düzeltilmemiş)"
+      },
+      {
+        "id": "atr_znse_ge_uncorrected",
+        "name_en": "ATR ZnSe / Ge (uncorrected)",
+        "name_tr": "ATR ZnSe / Ge (düzeltilmemiş)"
+      },
+      {
+        "id": "atr_corrected",
+        "name_en": "ATR (penetration-depth corrected)",
+        "name_tr": "ATR (nüfuz derinliği düzeltilmiş)"
+      },
+      {
+        "id": "drifts",
+        "name_en": "DRIFTS (diffuse reflectance)",
+        "name_tr": "DRIFTS (dağınık yansıma)"
+      }
+    ]
+  },
+  "profiles": [
+    {
+      "id": "raw_lignocellulosic_general",
+      "name_en": "Raw Lignocellulosic Biomass (General)",
+      "name_tr": "Ham Lignoselülozik Biyokütle (Genel)",
+      "description_en": "Whole wood, agricultural stalks/straws, husks, and untreated plant biomass containing cellulose, hemicellulose, lignin, waxes, and minor minerals.",
+      "description_tr": "Selüloz, hemiselüloz, lignin, kütikül mumları ve eser mineraller içeren ham odun, tarımsal sap/saman, kabuk ve işlenmemiş bitki biyokütlesi.",
+      "is_opt_in": false,
+      "applicable_index_ids": [
+        "LOI",
+        "TCI",
+        "HBI",
+        "LC1_LIGNIN_CARB_1372",
+        "LC2_LIGNIN_CARB_897",
+        "CLL_CROSSLINKED_LIGNIN",
+        "SG_RATIO"
+      ],
+      "primary_source_ids": [
+        "schwanninger2004",
+        "faix1991",
+        "largo2014",
+        "xu2013",
+        "tsaousis2025",
+        "tolvaj2022",
+        "gogna2018"
+      ]
+    },
+    {
+      "id": "wood_softwood_G",
+      "name_en": "Softwood (Gymnosperm, G-Lignin Rich)",
+      "name_tr": "İğne Yapraklı Odun (G-Lignin Baskın)",
+      "description_en": "Coniferous woods (pine, spruce, fir) characterized by guaiacyl (G) lignin markers (1512, 1268, 1142, 856, 814 cm⁻¹), glucomannan (805 cm⁻¹), and resin acids (~1690 cm⁻¹).",
+      "description_tr": "Guaiasil (G) lignin işaretçileri (1512, 1268, 1142, 856, 814 cm⁻¹), glukomannan (805 cm⁻¹) ve reçine asitleri (~1690 cm⁻¹) ile öne çıkan iğne yapraklı odunlar (çam, ladin, göknar).",
+      "is_opt_in": false,
+      "applicable_index_ids": [
+        "LOI",
+        "TCI",
+        "HBI",
+        "LC1_LIGNIN_CARB_1372",
+        "LC2_LIGNIN_CARB_897",
+        "CLL_CROSSLINKED_LIGNIN",
+        "SG_RATIO"
+      ],
+      "primary_source_ids": [
+        "traore2018",
+        "faix1991",
+        "pandey1999",
+        "schwanninger2004",
+        "gogna2018"
+      ]
+    },
+    {
+      "id": "wood_hardwood_GS",
+      "name_en": "Hardwood (Angiosperm, G/S-Lignin)",
+      "name_tr": "Geniş Yapraklı Odun (G/S-Lignin)",
+      "description_en": "Broadleaf woods (oak, poplar, birch, eucalypt, beech) with syringyl + guaiacyl lignin (1596, 1506, 1327, 1268, 1126, 834 cm⁻¹) and acetylated glucuronoxylan (1735, 1243 cm⁻¹).",
+      "description_tr": "Siringil + guaiasil lignin (1596, 1506, 1327, 1268, 1126, 834 cm⁻¹) ve asetillenmiş glukuronoksilan (1735, 1243 cm⁻¹) içeren geniş yapraklı odunlar (meşe, kavak, huş, okaliptüs).",
+      "is_opt_in": false,
+      "applicable_index_ids": [
+        "LOI",
+        "TCI",
+        "HBI",
+        "LC1_LIGNIN_CARB_1372",
+        "LC2_LIGNIN_CARB_897",
+        "CLL_CROSSLINKED_LIGNIN",
+        "SG_RATIO"
+      ],
+      "primary_source_ids": [
+        "kubovsky2020",
+        "tolvaj2022",
+        "shi2018",
+        "lupoi2014",
+        "pandey1999",
+        "popescu2007",
+        "rodrigues1998"
+      ]
+    },
+    {
+      "id": "herbaceous_grass_HGS",
+      "name_en": "Herbaceous & Agricultural Residues (H/G/S + Silica)",
+      "name_tr": "Otsu ve Tarımsal Biyokütle (H/G/S + Silika)",
+      "description_en": "Wheat/rice straw, rice husk, grasses, and crop residues combining HGS lignin (1162, 834 cm⁻¹), pectin/xyloglucan, cuticular waxes (2920/2850/724), and biogenic amorphous silica (1090/795/468).",
+      "description_tr": "HGS lignin (1162, 834 cm⁻¹), pektin/ksiloglukan, kütikül mumları (2920/2850/724) ve biyojenik amorf silika (1090/795/468) içeren buğday/pirinç samanı, kavuz ve otsu atıklar.",
+      "is_opt_in": false,
+      "applicable_index_ids": [
+        "LOI",
+        "TCI",
+        "HBI",
+        "LC1_LIGNIN_CARB_1372",
+        "LC2_LIGNIN_CARB_897",
+        "CLL_CROSSLINKED_LIGNIN",
+        "SG_RATIO"
+      ],
+      "primary_source_ids": [
+        "kristensen2008",
+        "szymanska2013",
+        "largo2014",
+        "tsaousis2025",
+        "kacurakova2000",
+        "liu2021",
+        "himmelsbach2002"
+      ]
+    },
+    {
+      "id": "cellulose_pretreated",
+      "name_en": "Cellulose & Pretreated Pulps (Iα / Iβ / II)",
+      "name_tr": "Selüloz ve Ön İşlemli Hamurlar (Iα / Iβ / II)",
+      "description_en": "Purified cellulose, steam-exploded, acid/alkali-pretreated or mercerized pulps focused on OH hydrogen-bond polymorphism (Iα 3221/750, Iβ 3278/710, II 3491/3447) and crystallinity indices.",
+      "description_tr": "OH hidrojen bağı polimorfizmine (Iα 3221/750, Iβ 3278/710, II 3491/3447) ve kristallik indekslerine odaklanan saflaştırılmış selüloz ve ön işlemli/merserize hamurlar.",
+      "is_opt_in": false,
+      "applicable_index_ids": [
+        "LOI",
+        "TCI",
+        "HBI",
+        "CELL_I_TO_II",
+        "LC1_LIGNIN_CARB_1372",
+        "LC2_LIGNIN_CARB_897"
+      ],
+      "primary_source_ids": [
+        "salem2023",
+        "poletto2014",
+        "auxenfans2017",
+        "hishikawa2017",
+        "cichosz2020",
+        "nelson1964a",
+        "nelson1964b",
+        "sugiyama1991",
+        "oh2005"
+      ]
+    },
+    {
+      "id": "isolated_lignin",
+      "name_en": "Isolated / Technical Lignin (Kraft, Organosolv, MWL)",
+      "name_tr": "İzole / Teknik Lignin (Kraft, Organosolv, MWL)",
+      "description_en": "Extracted lignins (Kraft, Klason, MWL, organosolv) emphasizing phenolic/aliphatic OH, conjugated/unconjugated C=O (1715, 1660), skeletal 1596/1509, and S/G diagnostic windows.",
+      "description_tr": "Fenolik/alifatik OH, konjuge/konjuge olmayan C=O (1715, 1660), 1596/1509 iskelet titreşimleri ve S/G tanısal pencerelerine odaklanan izole ligninler (Kraft, MWL, organosolv).",
+      "is_opt_in": false,
+      "applicable_index_ids": [
+        "CLL_CROSSLINKED_LIGNIN",
+        "SG_RATIO"
+      ],
+      "primary_source_ids": [
+        "faix1991",
+        "mun2021",
+        "lupoi2014",
+        "boeriu2004",
+        "kubo2005",
+        "huang2012"
+      ]
+    },
+    {
+      "id": "thermochemical_torrefied_hydrochar",
+      "name_en": "Torrefied Biomass & HTC Hydrochar (200–320 °C)",
+      "name_tr": "Torrefiye Biyokütle ve HTC Hidrokar (200–320 °C)",
+      "description_en": "Mildly carbonized biomass undergoing hemicellulose deacetylation (1735/1243 loss), pseudo-lignin/carboxyl C=O growth (~1710), dehydration, and incipient aromatization.",
+      "description_tr": "Hemiselüloz deasetilasyonu (1735/1243 kaybı), psödo-lignin/karboksil C=O artışı (~1710), dehidrasyon ve başlangıç aromatizasyonu geçiren torrefiye biyokütle ve HTC hidrokarlar.",
+      "is_opt_in": false,
+      "applicable_index_ids": [
+        "LC1_LIGNIN_CARB_1372",
+        "LC2_LIGNIN_CARB_897",
+        "CLL_CROSSLINKED_LIGNIN",
+        "BIOCHAR_AROM_COND"
+      ],
+      "primary_source_ids": [
+        "kubovsky2020",
+        "shi2018",
+        "sevilla2009",
+        "ilic2022",
+        "keiluweit2010"
+      ]
+    },
+    {
+      "id": "pyrolysis_biochar_ash",
+      "name_en": "Pyrolysis Biochar & Biomass Ash (≥350 °C)",
+      "name_tr": "Piroliz Biyokömür ve Biyokütle Külü (≥350 °C)",
+      "description_en": "Medium-to-high-temperature biochars and ash residues dominated by aromatic C–H (3055, 876/814/750), condensed C=C (1600–1560), calcite (1425/876/712), biogenic silica/quartz (1090/795/468), Ca-oxalate, and phosphate.",
+      "description_tr": "Aromatik C–H (3055, 876/814/750), yoğunlaşmış C=C (1600–1560), kalsit (1425/876/712), biyojenik silika/kuvars (1090/795/468), Ca-okzalat ve fosfatça baskın piroliz biyokömür ve kül kalıntıları.",
+      "is_opt_in": false,
+      "applicable_index_ids": [
+        "BIOCHAR_AROM_COND"
+      ],
+      "primary_source_ids": [
+        "keiluweit2010",
+        "domingues2017",
+        "jindo2014",
+        "singh2016",
+        "wang2018",
+        "ilic2022",
+        "pasieczna2018",
+        "guo1998",
+        "chen2008",
+        "chia2012",
+        "xiao2014",
+        "bekiaris2016"
+      ]
+    },
+    {
+      "id": "microalgae_aquatic",
+      "name_en": "Microalgae & Aquatic Biomass (Opt-In)",
+      "name_tr": "Mikroalg ve Sucul Biyokütle (İsteğe Bağlı)",
+      "description_en": "Opt-in aquatic/microalgal biomass profile featuring protein Amide A/I/II/III (3298, 1650, 1545, 1306 cm⁻¹), lipid =CH/ester (3010, 1740), phospholipid/nucleic PO₂⁻ (1238), and storage polysaccharides.",
+      "description_tr": "Protein Amid A/I/II/III (3298, 1650, 1545, 1306 cm⁻¹), lipit =CH/ester (3010, 1740), fosfolipit/nükleik PO₂⁻ (1238) ve depo polisakkaritlerini içeren isteğe bağlı mikroalg profili.",
+      "is_opt_in": true,
+      "applicable_index_ids": [],
+      "primary_source_ids": [
+        "barone2020",
+        "murdock2009",
+        "dean2010",
+        "baker2014"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "ART01_CO2_ASYM",
+      "trigger_kind": "wavenumber_window",
+      "quarantine_matches": true,
+      "windows_cm1": [
+        [
+          2310.0,
+          2380.0
+        ]
+      ],
+      "center_cm1": 2349.0,
+      "severity": "high",
+      "name_en": "Atmospheric CO₂ asymmetric stretch doublet",
+      "name_tr": "Atmosferik CO₂ asimetrik gerilme çifti",
+      "explanation_en": "Feature in 2380–2310 cm⁻¹ (typically 2360/2340 cm⁻¹ doublet) originates from uncompensated atmospheric CO₂ in the optical path; NOT a biomass functional group. Quarantined from biomass matching.",
+      "explanation_tr": "2380–2310 cm⁻¹ aralığındaki özellik (genellikle 2360/2340 cm⁻¹ çifti) optik yoldaki dengelenmemiş atmosferik CO₂ gazından kaynaklanır; biyokütle fonksiyonel grubu değildir. Biyokütle eşleşmesinden karantinaya alındı.",
+      "remediation_en": "Re-collect background immediately before sample scan or purge spectrometer optical bench with dry N₂.",
+      "remediation_tr": "Numune taramasından hemen önce arka planı yeniden alın veya optik yolu kuru N₂ ile süpürün.",
+      "source_ids": [
+        "tolvaj2022",
+        "pasieczna2018",
+        "ilic2022",
+        "baker2014"
+      ]
+    },
+    {
+      "id": "ART02_DIAMOND_ATR",
+      "trigger_kind": "wavenumber_window_and_sampling",
+      "quarantine_matches": true,
+      "windows_cm1": [
+        [
+          1850.0,
+          2600.0
+        ]
+      ],
+      "center_cm1": 2150.0,
+      "sampling_modes": [
+        "atr_diamond_uncorrected",
+        "unspecified"
+      ],
+      "severity": "high",
+      "name_en": "Diamond ATR two-phonon intrinsic absorption zone",
+      "name_tr": "Elmas ATR iki-fonon içsel soğurma bölgesi",
+      "explanation_en": "Diamond IREs exhibit strong intrinsic two-phonon lattice absorption across 2600–1850 cm⁻¹ (~20× background attenuation extending toward 1600 cm⁻¹), creating residual baseline ripples/false peaks and lowering carbonyl/CO₂ SNR.",
+      "explanation_tr": "Elmas ATR kristalleri 2600–1850 cm⁻¹ aralığında güçlü içsel iki-fonon örgü soğurması (~20× arka plan düşüşü, 1600 cm⁻¹'e uzanan etki) üretir; yapay taban dalgalanmalarına yol açar ve karbonil/CO₂ sinyal-gürültü oranını düşürür.",
+      "remediation_en": "Quarantine peaks in 2300–1850 cm⁻¹ (no native lignocellulosic bands occur here); verify contact pressure and background stability if inspecting 1800–1600 cm⁻¹ on diamond ATR.",
+      "remediation_tr": "2300–1850 cm⁻¹ aralığındaki tepeleri karantinada tutun (doğal lignoselülozik bant yoktur); elmas ATR'de 1800–1600 cm⁻¹ incelerken temas basıncı ve arka plan kararlılığını doğrulayın.",
+      "source_ids": [
+        "tolvaj2022",
+        "remes2013",
+        "baker2014"
+      ]
+    },
+    {
+      "id": "ART03_NEGATIVE_BG",
+      "trigger_kind": "spectral_negative_anomaly",
+      "quarantine_matches": false,
+      "windows_cm1": [
+        [
+          400.0,
+          4000.0
+        ]
+      ],
+      "center_cm1": null,
+      "severity": "medium",
+      "name_en": "Negative absorbance / >100%T background mismatch or crystal contamination",
+      "name_tr": "Negatif absorbans / >%100 T arka plan uyuşmazlığı veya kristal kirliliği",
+      "explanation_en": "Negative absorbance valleys (A < −0.01) or transmittance exceeding 102%T indicate dirty ATR crystal residue during background scan, atmospheric CO₂/H₂O drift, or poor sample-to-crystal optical contact.",
+      "explanation_tr": "Negatif absorbans çukurları (A < −0,01) veya %102 T'yi aşan geçirgenlik, arka plan ölçümünde kirli ATR kristali kalıntısı, atmosferik CO₂/H₂O kayması veya zayıf optik teması gösterir.",
+      "remediation_en": "Clean ATR crystal with isopropanol/water, confirm clean single-beam background, and re-measure before computing quantitative ratios.",
+      "remediation_tr": "ATR kristalini izopropanol/su ile temizleyin, temiz arka planı doğrulayın ve nicel oranlardan önce ölçümü tekrarlayın.",
+      "source_ids": [
+        "tolvaj2022",
+        "pasieczna2018",
+        "baker2014"
+      ]
+    },
+    {
+      "id": "ART04_ATR_CUTOFF",
+      "trigger_kind": "wavenumber_window_and_sampling",
+      "quarantine_matches": false,
+      "windows_cm1": [
+        [
+          400.0,
+          700.0
+        ]
+      ],
+      "center_cm1": 550.0,
+      "sampling_modes": [
+        "atr_znse_ge_uncorrected",
+        "atr_diamond_uncorrected",
+        "unspecified"
+      ],
+      "severity": "medium",
+      "name_en": "Low-wavenumber IRE / MCT detector cutoff & ATR anomalous dispersion",
+      "name_tr": "Düşük dalga sayısı IRE / MCT dedektör kesimi ve ATR anormal dağılımı",
+      "explanation_en": "Below ~700–650 cm⁻¹, ZnSe/Ge ATR crystals and narrow-band MCT detectors lose throughput sharply while uncorrected ATR penetration depth (~1/ν̃) disproportionately amplifies bands and red-shifts strong mineral modes (SiO₂ 468, PO₄³⁻, Ca-oxalate 518).",
+      "explanation_tr": "~700–650 cm⁻¹ altında ZnSe/Ge ATR kristalleri ve dar bantlı MCT dedektörleri geçirgenlik kaybederken, düzeltilmemiş ATR nüfuz derinliği (~1/ν̃) bantları orantısız büyütür ve güçlü mineral modlarını (SiO₂ 468, PO₄³⁻, Ca-okzalat 518) düşük dalga sayısına kaydırır.",
+      "remediation_en": "Confirm IRE crystal & DTGS vs MCT cutoff before interpreting bands <650 cm⁻¹; prefer KBr transmission or DTGS-diamond ATR for 650–400 cm⁻¹ ash minerals.",
+      "remediation_tr": "650 cm⁻¹ altı bantları yorumlamadan önce IRE kristali ve DTGS/MCT kesim sınırını doğrulayın; 650–400 cm⁻¹ kül mineralleri için KBr geçirgenlik veya DTGS-elmas ATR tercih edin.",
+      "source_ids": [
+        "baker2014",
+        "averett2008",
+        "milosevic2013",
+        "mayerhofer2020"
+      ]
+    },
+    {
+      "id": "ART05_H2O_VAPOR",
+      "trigger_kind": "sharp_peaks_in_windows",
+      "quarantine_matches": false,
+      "windows_cm1": [
+        [
+          3550.0,
+          3950.0
+        ],
+        [
+          1350.0,
+          1950.0
+        ]
+      ],
+      "max_fwhm_cm1": 12.0,
+      "center_cm1": 1650.0,
+      "severity": "medium",
+      "name_en": "Sharp atmospheric H₂O vapor rotational-vibrational lines",
+      "name_tr": "Keskin atmosferik H₂O buharı dönme-titreşim çizgileri",
+      "explanation_en": "Narrow spikes (FWHM < 12 cm⁻¹) in 3950–3550 or 1950–1350 cm⁻¹ indicate uncompensated gaseous H₂O vapor lines superimposed on O–H, carbonyl, Amide I, or aromatic skeletal regions.",
+      "explanation_tr": "3950–3550 veya 1950–1350 cm⁻¹ bölgelerindeki dar sivri tepeler (FWHM < 12 cm⁻¹), O–H, karbonil, Amid I veya aromatik iskelet üzerine binen dengelenmemiş gaz fazı H₂O buharı çizgilerini gösterir.",
+      "remediation_en": "Verify ambient humidity stability, dry/purge optical compartment, and avoid attributing narrow rotational spikes to biomass carbonyls or Amide bands.",
+      "remediation_tr": "Ortam nem kararlılığını kontrol edin, optik bölmeyi kurutun/süpürün ve dar dönme çizgilerini biyokütle karbonil veya Amid bantlarına atamayın.",
+      "source_ids": [
+        "baker2014",
+        "pasieczna2018"
+      ]
+    },
+    {
+      "id": "ART06_CO2_BEND",
+      "trigger_kind": "wavenumber_window",
+      "quarantine_matches": false,
+      "windows_cm1": [
+        [
+          658.0,
+          678.0
+        ]
+      ],
+      "center_cm1": 668.0,
+      "severity": "medium",
+      "name_en": "Atmospheric CO₂ bending mode (668 cm⁻¹) overlap",
+      "name_tr": "Atmosferik CO₂ eğilme modu (668 cm⁻¹) çakışması",
+      "explanation_en": "Atmospheric CO₂ ν₂ bending (~667–670 cm⁻¹) directly overlaps the Cellulose I C–OH out-of-plane band (670 cm⁻¹) used in Cellulose I→II (A1370/A670). Check whether CO₂ asymmetric stretch (2360/2340 cm⁻¹) is simultaneously present.",
+      "explanation_tr": "Atmosferik CO₂ ν₂ eğilme bandı (~667–670 cm⁻¹), Selüloz I→II (A1370/A670) oranında kullanılan 670 cm⁻¹ Selüloz I C–OH düzlem dışı eğilme bandıyla doğrudan çakışır. 2360/2340 cm⁻¹ CO₂ bandının eşzamanlı varlığını kontrol edin.",
+      "remediation_en": "If 2360/2340 cm⁻¹ CO₂ is also present, treat 668–670 cm⁻¹ intensity and Cellulose I→II ratio as compromised.",
+      "remediation_tr": "2360/2340 cm⁻¹ CO₂ bandı da mevcutsa, 668–670 cm⁻¹ şiddetini ve Selüloz I→II oranını güvenilmez kabul edin.",
+      "source_ids": [
+        "pasieczna2018",
+        "salem2023",
+        "baker2014"
+      ]
+    }
+  ],
+  "bands": [
+    {
+      "id": "BIO01",
+      "wn_min": 3615.0,
+      "wn_max": 3695.0,
+      "wn_center": 3650.0,
+      "constituent": "mineral_ash",
+      "name_en": "Kaolinite / phyllosilicate structural O–H",
+      "name_tr": "Kaolinit / fillosilikat yapısal O–H",
+      "assignment_en": "Inner-surface and inner O–H stretching of kaolinite/clay minerals (3695, 3668, 3651, 3620 cm⁻¹) in soil-contaminated biomass or biochar ash.",
+      "assignment_tr": "Toprak bulaşmış biyokütle veya biyokömür külündeki kaolinit/kil minerallerinin iç-yüzey ve iç O–H gerilmesi (3695, 3668, 3651, 3620 cm⁻¹).",
+      "overlap_caution_en": "Corroborate with clay Si–O (1108/1033/1011) and Al–OH (937/914 cm⁻¹).",
+      "overlap_caution_tr": "Kil Si–O (1108/1033/1011) ve Al–OH (937/914 cm⁻¹) bantlarıyla birlikte doğrulayın.",
+      "profiles": [
+        "pyrolysis_biochar_ash",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general"
+      ],
+      "source_ids": [
+        "singh2016",
+        "parikh2014",
+        "pasieczna2018"
+      ]
+    },
+    {
+      "id": "BIO02",
+      "wn_min": 3530.0,
+      "wn_max": 3580.0,
+      "wn_center": 3565.0,
+      "constituent": "cellulose_lignin",
+      "name_en": "Weakly H-bonded / free phenolic & cellulose O–H",
+      "name_tr": "Zayıf H-bağlı / serbest fenolik ve selüloz O–H",
+      "assignment_en": "Free phenolic O–H stretching in lignin and weakly H-bonded O(2)H···O(6) intramolecular O–H in cellulose.",
+      "assignment_tr": "Ligninde serbest fenolik O–H gerilmesi ve selülozda zayıf H-bağlı O(2)H···O(6) molekül içi O–H titreşimi.",
+      "overlap_caution_en": "Check for sharp H₂O vapor lines above 3550 cm⁻¹.",
+      "overlap_caution_tr": "3550 cm⁻¹ üzerinde keskin H₂O buharı çizgilerini kontrol edin.",
+      "profiles": [
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS"
+      ],
+      "source_ids": [
+        "poletto2014",
+        "kondo1997",
+        "kubo2005",
+        "mun2021"
+      ]
+    },
+    {
+      "id": "BIO03",
+      "wn_min": 3435.0,
+      "wn_max": 3498.0,
+      "wn_center": 3447.0,
+      "constituent": "cellulose",
+      "name_en": "Cellulose II intramolecular O–H & broad phenolic O–H",
+      "name_tr": "Selüloz II molekül içi O–H ve geniş fenolik O–H",
+      "assignment_en": "Crystalline regenerated/mercerized Cellulose II intramolecular O–H doublet (3491 & 3447 cm⁻¹); also broad O–H in wood/lignin/moisture.",
+      "assignment_tr": "Kristal rejenere/merserize Selüloz II molekül içi O–H çifti (3491 ve 3447 cm⁻¹); ayrıca odun/lignin/nem kaynaklı geniş O–H gerilmesi.",
+      "overlap_caution_en": "Uncorrected ATR strongly suppresses O–H intensity above 3200 cm⁻¹ relative to fingerprint bands (Tolvaj 2022).",
+      "overlap_caution_tr": "Düzeltilmemiş ATR, 3200 cm⁻¹ üzerindeki O–H şiddetini parmak izi bantlarına kıyasla belirgin biçimde bastırır (Tolvaj 2022).",
+      "profiles": [
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "raw_lignocellulosic_general",
+        "wood_hardwood_GS",
+        "wood_softwood_G"
+      ],
+      "source_ids": [
+        "hishikawa2017",
+        "oh2005",
+        "salem2023",
+        "tolvaj2022"
+      ]
+    },
+    {
+      "id": "BIO04",
+      "wn_min": 3310.0,
+      "wn_max": 3430.0,
+      "wn_center": 3342.0,
+      "constituent": "cellulose_lignin",
+      "name_en": "Lignocellulosic H-bonded O–H stretching envelope",
+      "name_tr": "Lignoselülozik H-bağlı O–H gerilme zarfı",
+      "assignment_en": "Broad hydrogen-bonded O–H stretching dominated by Cellulose I intramolecular O(3)H···O(5) (3342–3336 cm⁻¹), hemicellulose, lignin OH, and sorbed water (HBI numerator).",
+      "assignment_tr": "Selüloz I molekül içi O(3)H···O(5) (3342–3336 cm⁻¹), hemiselüloz, lignin OH ve sorbe suyun baskın olduğu geniş H-bağlı O–H gerilme bandı (HBI payı).",
+      "overlap_caution_en": "Strongly inflated by adsorbed moisture (+30% HBI from 0.4 to 8 wt% H₂O, Cichosz 2020); suppressed in uncorrected ATR.",
+      "overlap_caution_tr": "Adsorbe nemle güçlü biçimde şişer (%0,4→8 nemde HBI +%30, Cichosz 2020); düzeltilmemiş ATR'de bastırılır.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "poletto2014",
+        "salem2023",
+        "liang1959",
+        "kubovsky2020",
+        "schwanninger2004",
+        "cichosz2020",
+        "makarem2019",
+        "keiluweit2010",
+        "domingues2017",
+        "jindo2014"
+      ]
+    },
+    {
+      "id": "BIO05",
+      "wn_min": 3265.0,
+      "wn_max": 3305.0,
+      "wn_center": 3278.0,
+      "constituent": "cellulose",
+      "name_en": "Cellulose Iβ intermolecular O–H / Amide A N–H",
+      "name_tr": "Selüloz Iβ moleküller arası O–H / Amid A N–H",
+      "assignment_en": "Cellulose Iβ monoclinic intermolecular O(6)H···O(3') stretching (3278–3270 cm⁻¹); in microalgae/proteinaceous biomass overlaps Amide A N–H stretch (~3298 cm⁻¹).",
+      "assignment_tr": "Selüloz Iβ monoklinik moleküller arası O(6)H···O(3') gerilmesi (3278–3270 cm⁻¹); mikroalg/proteince zengin biyokütlede Amid A N–H (~3298 cm⁻¹) ile çakışır.",
+      "overlap_caution_en": "Use 2nd derivative to separate Iβ (3278) from Iα (3221) and main O–H (3342); corroborate Iβ with 710 cm⁻¹.",
+      "overlap_caution_tr": "Iβ (3278) bandını Iα (3221) ve ana O–H (3342) bandından ayırmak için 2. türev kullanın; Iβ'yı 710 cm⁻¹ ile doğrulayın.",
+      "profiles": [
+        "cellulose_pretreated",
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "sugiyama1991",
+        "poletto2014",
+        "hishikawa2017",
+        "makarem2019",
+        "barone2020",
+        "murdock2009"
+      ]
+    },
+    {
+      "id": "BIO06",
+      "wn_min": 3205.0,
+      "wn_max": 3240.0,
+      "wn_center": 3221.0,
+      "constituent": "cellulose",
+      "name_en": "Cellulose Iα triclinic intermolecular O–H",
+      "name_tr": "Selüloz Iα triklinik moleküller arası O–H",
+      "assignment_en": "Intermolecular H-bonded O–H stretching diagnostic of triclinic Cellulose Iα (3240–3221 cm⁻¹; prominent in algal/bacterial cellulose, minor shoulder in higher plants).",
+      "assignment_tr": "Triklinik Selüloz Iα'ya özgü moleküller arası H-bağlı O–H gerilmesi (3240–3221 cm⁻¹; alg/bakteriyel selülozda belirgin, yüksek bitkilerde zayıf omuz).",
+      "overlap_caution_en": "Corroborate Cellulose Iα with the 750 cm⁻¹ O–H out-of-plane band.",
+      "overlap_caution_tr": "Selüloz Iα'yı 750 cm⁻¹ düzlem dışı O–H bandıyla birlikte doğrulayın.",
+      "profiles": [
+        "cellulose_pretreated",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "sugiyama1991",
+        "poletto2014",
+        "salem2023",
+        "makarem2019"
+      ]
+    },
+    {
+      "id": "BIO07",
+      "wn_min": 3025.0,
+      "wn_max": 3075.0,
+      "wn_center": 3052.0,
+      "constituent": "biochar_aromatic",
+      "name_en": "Condensed aromatic C–H stretching (char)",
+      "name_tr": "Yoğunlaşmış aromatik C–H gerilmesi (kar)",
+      "assignment_en": "Aromatic ring =C–H stretching (3059–3025 cm⁻¹) diagnostic of polycondensed aromatic structures in pyrolysis biochar (typically ≥450–500 °C).",
+      "assignment_tr": "Piroliz biyokömüründeki çoklu yoğunlaşmış aromatik halkalara (genellikle ≥450–500 °C) özgü aromatik =C–H gerilmesi (3059–3025 cm⁻¹).",
+      "overlap_caution_en": "Weak band in uncorrected ATR due to shallow penetration depth at high wavenumber; corroborate with 876/814/750 cm⁻¹ oop aromatic C–H.",
+      "overlap_caution_tr": "Yüksek dalga sayısında sığ ATR nüfuz derinliği nedeniyle düzeltilmemiş ATR'de zayıftır; 876/814/750 cm⁻¹ düzlem dışı aromatik C–H ile doğrulayın.",
+      "profiles": [
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "keiluweit2010",
+        "jindo2014",
+        "singh2016",
+        "ilic2022",
+        "pasieczna2018",
+        "guo1998"
+      ]
+    },
+    {
+      "id": "BIO08",
+      "wn_min": 3000.0,
+      "wn_max": 3020.0,
+      "wn_center": 3010.0,
+      "constituent": "wax_lipid",
+      "name_en": "Unsaturated aliphatic =C–H stretching",
+      "name_tr": "Doymamış alifatik =C–H gerilmesi",
+      "assignment_en": "Cis-olefinic =C–H stretching of unsaturated fatty acids, cuticular waxes, and microalgal storage lipids.",
+      "assignment_tr": "Doymamış yağ asitleri, kütikül mumları ve mikroalg depo lipitlerinin cis-olefinik =C–H gerilmesi.",
+      "overlap_caution_en": "Corroborate with aliphatic CH₂ (2920/2850) and lipid ester C=O (1740 cm⁻¹).",
+      "overlap_caution_tr": "Alifatik CH₂ (2920/2850) ve lipit esteri C=O (1740 cm⁻¹) bantlarıyla birlikte doğrulayın.",
+      "profiles": [
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "tsaousis2025",
+        "dean2010",
+        "murdock2009",
+        "barone2020"
+      ]
+    },
+    {
+      "id": "BIO09",
+      "wn_min": 2945.0,
+      "wn_max": 2975.0,
+      "wn_center": 2958.0,
+      "constituent": "wax_lipid",
+      "name_en": "Asymmetric –CH₃ aliphatic stretching",
+      "name_tr": "Asimetrik –CH₃ alifatik gerilmesi",
+      "assignment_en": "Asymmetric methyl –CH₃ stretching in cuticular waxes, extractives, lignin side-chains, microalgal lipids, and low-T chars.",
+      "assignment_tr": "Kütikül mumları, ekstraktifler, lignin yan zincirleri, mikroalg lipitleri ve düşük sıcaklık karlarındaki asimetrik metil –CH₃ gerilmesi.",
+      "overlap_caution_en": "Distinct from CH₂ asymmetric stretch at 2920 cm⁻¹ (Barone 2020 secondary typo assigning 2959 to CH₂ is explicitly rejected).",
+      "overlap_caution_tr": "2920 cm⁻¹ asimetrik CH₂ gerilmesinden ayrıdır (Barone 2020'deki 2959→CH₂ basım hatası açıkça reddedilmiştir).",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "tsaousis2025",
+        "pasieczna2018",
+        "jindo2014",
+        "largo2014",
+        "barone2020"
+      ]
+    },
+    {
+      "id": "BIO10",
+      "wn_min": 2910.0,
+      "wn_max": 2945.0,
+      "wn_center": 2920.0,
+      "constituent": "wax_lipid",
+      "name_en": "Asymmetric –CH₂– stretching (wax, lignin, aliphatic char)",
+      "name_tr": "Asimetrik –CH₂– gerilmesi (mum, lignin, alifatik kar)",
+      "assignment_en": "Asymmetric methylene –CH₂– stretching in cuticular waxes/suberin/lipids (~2920 cm⁻¹), lignin methoxyl/aliphatic groups (2935–2940 cm⁻¹), and aliphatic biochar chains.",
+      "assignment_tr": "Kütikül mumları/suberin/lipitlerde (~2920 cm⁻¹), lignin metoksil/alifatik gruplarında (2935–2940 cm⁻¹) ve alifatik biyokömür zincirlerinde asimetrik metilen –CH₂– gerilmesi.",
+      "overlap_caution_en": "Extractive/wax 2920 cm⁻¹ overlaps cellulose 2900 cm⁻¹ and artificially depresses TCI (Poletto 2014); corroborate wax with 2850 & 724 cm⁻¹.",
+      "overlap_caution_tr": "Ekstraktif/mum 2920 cm⁻¹ bandı selüloz 2900 cm⁻¹ ile çakışarak TCI'yi yapay düşürür (Poletto 2014); mumu 2850 ve 724 cm⁻¹ ile doğrulayın.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "kristensen2008",
+        "largo2014",
+        "tsaousis2025",
+        "poletto2014",
+        "mun2021",
+        "domingues2017",
+        "chen2008",
+        "kubovsky2020"
+      ]
+    },
+    {
+      "id": "BIO11",
+      "wn_min": 2885.0,
+      "wn_max": 2910.0,
+      "wn_center": 2898.0,
+      "constituent": "cellulose",
+      "name_en": "Cellulose / holocellulose aliphatic C–H stretching",
+      "name_tr": "Selüloz / holoselüloz alifatik C–H gerilmesi",
+      "assignment_en": "Aliphatic C–H stretching of cellulose and hemicellulose pyranose rings (2900–2894 cm⁻¹; TCI denominator).",
+      "assignment_tr": "Selüloz ve hemiselüloz piranoz halkalarının alifatik C–H gerilmesi (2900–2894 cm⁻¹; TCI paydası).",
+      "overlap_caution_en": "Strong wax/extractive 2920 cm⁻¹ peak shifts or overwhelms 2898 cm⁻¹ in unextracted straw/wood.",
+      "overlap_caution_tr": "Ekstrakte edilmemiş saman/odunda güçlü 2920 cm⁻¹ mum/ekstraktif bandı 2898 cm⁻¹ bandını kaydırabilir veya bastırabilir.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "nelson1964b",
+        "salem2023",
+        "poletto2014",
+        "tolvaj2022",
+        "kubovsky2020",
+        "kruer2018",
+        "wang2018"
+      ]
+    },
+    {
+      "id": "BIO12",
+      "wn_min": 2835.0,
+      "wn_max": 2865.0,
+      "wn_center": 2850.0,
+      "constituent": "wax_lipid",
+      "name_en": "Symmetric –CH₂– & lignin methoxyl C–H stretching",
+      "name_tr": "Simetrik –CH₂– ve lignin metoksil C–H gerilmesi",
+      "assignment_en": "Symmetric methylene –CH₂– stretching of cuticular waxes/lipids (~2850–2852 cm⁻¹) and aromatic methoxyl –OCH₃ C–H stretching in lignin (~2840–2844 cm⁻¹).",
+      "assignment_tr": "Kütikül mumları/lipitlerinin simetrik metilen –CH₂– gerilmesi (~2850–2852 cm⁻¹) ve lignindeki aromatik metoksil –OCH₃ C–H gerilmesi (~2840–2844 cm⁻¹).",
+      "overlap_caution_en": "Corroborate wax triplet with 2920 & 724 cm⁻¹; shifts near 2842 cm⁻¹ in isolated lignins.",
+      "overlap_caution_tr": "Mum üçlüsünü 2920 ve 724 cm⁻¹ ile doğrulayın; izole ligninlerde ~2842 cm⁻¹'e kayar.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "kristensen2008",
+        "tsaousis2025",
+        "mun2021",
+        "kubovsky2020",
+        "largo2014",
+        "wang2018",
+        "pasieczna2018"
+      ]
+    },
+    {
+      "id": "BIO13",
+      "wn_min": 1725.0,
+      "wn_max": 1750.0,
+      "wn_center": 1735.0,
+      "constituent": "hemicellulose",
+      "name_en": "Unconjugated ester C=O (xylan acetyl, pectin, lipid)",
+      "name_tr": "Konjuge olmayan ester C=O (ksilan asetil, pektin, lipit)",
+      "assignment_en": "C=O stretching of O-acetyl groups in hemicellulose (glucuronoxylan 1732–1739 cm⁻¹), methyl-esterified pectin (~1740 cm⁻¹), and cuticular/microalgal lipid esters (~1740–1745 cm⁻¹).",
+      "assignment_tr": "Hemiselülozdaki O-asetil grupları (glukuronoksilan 1732–1739 cm⁻¹), metil-esterifiye pektin (~1740 cm⁻¹) ve kütikül/mikroalg lipit esterlerinin (~1740–1745 cm⁻¹) C=O gerilmesi.",
+      "overlap_caution_en": "Disappears rapidly on alkali/acid pretreatment or torrefaction >220 °C (Shi 2018, Kubovský 2020). Barone 2020 misassignment of 1743 to cellulose is rejected.",
+      "overlap_caution_tr": "Alkali/asit ön işleminde veya >220 °C torrefaksiyonda hızla kaybolur (Shi 2018, Kubovský 2020). Barone 2020'deki 1743→selüloz hatası reddedilmiştir.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "faix1991",
+        "schwanninger2004",
+        "tolvaj2022",
+        "traore2018",
+        "kubovsky2020",
+        "kristensen2008",
+        "shi2018",
+        "szymanska2013",
+        "largo2014",
+        "tsaousis2025",
+        "kacurakova2000",
+        "liu2021",
+        "dean2010"
+      ]
+    },
+    {
+      "id": "BIO14",
+      "wn_min": 1695.0,
+      "wn_max": 1724.0,
+      "wn_center": 1712.0,
+      "constituent": "lignin_carbonyl",
+      "name_en": "Unconjugated ketone / carboxylic acid / pseudo-lignin C=O",
+      "name_tr": "Konjuge olmayan keton / karboksilik asit / psödo-lignin C=O",
+      "assignment_en": "Unconjugated β-ketone and carboxylic acid –COOH C=O stretching in isolated/oxidized lignin (1709–1723 cm⁻¹), acid-induced pseudo-lignin (1714 cm⁻¹), hydrochar, and oxidized biochar (1705–1715 cm⁻¹).",
+      "assignment_tr": "İzole/oksitlenmiş ligninde (1709–1723 cm⁻¹), asit kaynaklı psödo-ligninde (1714 cm⁻¹), hidrokarda ve oksitlenmiş biyokömürde (1705–1715 cm⁻¹) konjuge olmayan keton ve –COOH C=O gerilmesi.",
+      "overlap_caution_en": "Thermal/acid cleavage shifts 1735 cm⁻¹ ester downward toward 1714–1708 cm⁻¹.",
+      "overlap_caution_tr": "Isıl/asidik parçalanma 1735 cm⁻¹ ester bandını 1714–1708 cm⁻¹ yönüne kaydırır.",
+      "profiles": [
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "wood_hardwood_GS",
+        "wood_softwood_G",
+        "raw_lignocellulosic_general",
+        "herbaceous_grass_HGS"
+      ],
+      "source_ids": [
+        "faix1991",
+        "kubovsky2020",
+        "shi2018",
+        "mun2021",
+        "ilic2022",
+        "sevilla2009",
+        "pasieczna2018",
+        "colom2003",
+        "boeriu2004"
+      ]
+    },
+    {
+      "id": "BIO15",
+      "wn_min": 1675.0,
+      "wn_max": 1695.0,
+      "wn_center": 1688.0,
+      "constituent": "extractive_char",
+      "name_en": "Resin acid / conjugated carboxyl C=O",
+      "name_tr": "Reçine asidi / konjuge karboksil C=O",
+      "assignment_en": "Carboxylic C=O stretching of softwood resin acids (pine ~1690 cm⁻¹) and conjugated carboxyl/quinone carbonyls in biochars (1685–1690 cm⁻¹).",
+      "assignment_tr": "İğne yapraklı reçine asitlerinin (çam ~1690 cm⁻¹) ve biyokömürdeki konjuge karboksil/kinon karbonillerinin (1685–1690 cm⁻¹) C=O gerilmesi.",
+      "overlap_caution_en": "Can overlap 1712 and 1660 cm⁻¹ shoulders; check 2nd derivative.",
+      "overlap_caution_tr": "1712 ve 1660 cm⁻¹ omuzlarıyla çakışabilir; 2. türev ile kontrol edin.",
+      "profiles": [
+        "wood_softwood_G",
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar",
+        "raw_lignocellulosic_general"
+      ],
+      "source_ids": [
+        "traore2018",
+        "pasieczna2018",
+        "ilic2022",
+        "faix1991"
+      ]
+    },
+    {
+      "id": "BIO16",
+      "wn_min": 1650.0,
+      "wn_max": 1675.0,
+      "wn_center": 1660.0,
+      "constituent": "lignin_protein",
+      "name_en": "Conjugated lignin C=O (coniferaldehyde) / Protein Amide I",
+      "name_tr": "Konjuge lignin C=O (koniferaldehit) / Protein Amid I",
+      "assignment_en": "Conjugated p-substituted aryl ketone & coniferaldehyde C=O in lignin (1655–1675 cm⁻¹); overlaps Protein Amide I C=O stretch (~1650–1655 cm⁻¹) in microalgae and proteinaceous biomass.",
+      "assignment_tr": "Ligninde konjuge p-sübstitüe aril keton ve koniferaldehit C=O gerilmesi (1655–1675 cm⁻¹); mikroalg ve proteinli biyokütlede Protein Amid I (~1650–1655 cm⁻¹) ile çakışır.",
+      "overlap_caution_en": "If Protein Amide I, Amide II (~1545 cm⁻¹) should co-occur.",
+      "overlap_caution_tr": "Protein Amid I ise Amid II (~1545 cm⁻¹) bandının eşzamanlı gözlenmesi beklenir.",
+      "profiles": [
+        "isolated_lignin",
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "faix1991",
+        "mun2021",
+        "largo2014",
+        "szymanska2013",
+        "murdock2009",
+        "dean2010",
+        "barone2020"
+      ]
+    },
+    {
+      "id": "BIO17",
+      "wn_min": 1625.0,
+      "wn_max": 1650.0,
+      "wn_center": 1638.0,
+      "constituent": "moisture_protein",
+      "name_en": "Adsorbed H₂O bending (δ H–O–H) / Amide I",
+      "name_tr": "Adsorbe H₂O eğilmesi (δ H–O–H) / Amid I",
+      "assignment_en": "O–H bending of adsorbed water in cellulose and plant cell walls (1633–1645 cm⁻¹); in microalgae/proteinaceous biomass dominated by Protein Amide I (1640–1650 cm⁻¹).",
+      "assignment_tr": "Selüloz ve bitki hücre duvarlarında adsorbe suyun O–H eğilmesi (1633–1645 cm⁻¹); mikroalg/proteinli biyokütlede Protein Amid I (1640–1650 cm⁻¹) baskındır.",
+      "overlap_caution_en": "Unobservable in dry cellulose below 1 wt% moisture (Cichosz 2020); overlaps phenolic ring/pectin COO⁻ near 1630 cm⁻¹.",
+      "overlap_caution_tr": "%1 nem altındaki kuru selülozda gözlenmez (Cichosz 2020); ~1630 cm⁻¹ civarında fenolik halka/pektin COO⁻ ile çakışabilir.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "cichosz2020",
+        "szymanska2013",
+        "kubovsky2020",
+        "largo2014",
+        "barone2020",
+        "schwanninger2004"
+      ]
+    },
+    {
+      "id": "BIO18",
+      "wn_min": 1608.0,
+      "wn_max": 1625.0,
+      "wn_center": 1618.0,
+      "constituent": "mineral_pectin",
+      "name_en": "Calcium oxalate (whewellite) & pectin COO⁻ asymmetric",
+      "name_tr": "Kalsiyum okzalat (whewellit) ve pektin COO⁻ asimetrik",
+      "assignment_en": "Asymmetric COO⁻ stretching of biomineral calcium oxalate monohydrate (whewellite ~1618 cm⁻¹) and de-esterified homogalacturonan pectin carboxylate (1605–1630 cm⁻¹).",
+      "assignment_tr": "Biyomineral kalsiyum okzalat monohidrat (whewellit ~1618 cm⁻¹) ve de-esterifiye pektin karboksilatının (1605–1630 cm⁻¹) asimetrik COO⁻ gerilmesi.",
+      "overlap_caution_en": "Corroborate Ca-oxalate with 1317, 781, and 518 cm⁻¹; corroborate pectin COO⁻ with symmetric COO⁻ at ~1408 cm⁻¹.",
+      "overlap_caution_tr": "Ca-okzalatı 1317, 781 ve 518 cm⁻¹ ile; pektin COO⁻ grubunu ~1408 cm⁻¹ simetrik COO⁻ ile doğrulayın.",
+      "profiles": [
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar",
+        "wood_hardwood_GS"
+      ],
+      "source_ids": [
+        "monje2002",
+        "szymanska2013",
+        "largo2014",
+        "wang2018"
+      ]
+    },
+    {
+      "id": "BIO19",
+      "wn_min": 1582.0,
+      "wn_max": 1612.0,
+      "wn_center": 1596.0,
+      "constituent": "lignin_aromatic",
+      "name_en": "Aromatic skeletal C=C + C=O (lignin & biochar)",
+      "name_tr": "Aromatik iskelet C=C + C=O (lignin ve biyokömür)",
+      "assignment_en": "Aromatic ring skeletal vibration + C=O stretching in lignin (1593–1609 cm⁻¹, relatively stronger in S-lignin; CLL denominator) and conjugated aromatic C=C in hydrochar/biochar (1600–1580 cm⁻¹).",
+      "assignment_tr": "Ligninde aromatik halka iskelet titreşimi + C=O gerilmesi (1593–1609 cm⁻¹, S-ligninde görece daha güçlü; CLL paydası) ve hidrokar/biyokömürde konjuge aromatik C=C (1600–1580 cm⁻¹).",
+      "overlap_caution_en": "Overlaps de-esterified pectin/carboxylate COO⁻ (~1605 cm⁻¹); shifts downward toward ~1580–1560 cm⁻¹ in high-T biochars or uncorrected ATR (Pasieczna-Patkowska 2018).",
+      "overlap_caution_tr": "De-esterifiye pektin/karboksilat COO⁻ (~1605 cm⁻¹) ile çakışır; yüksek sıcaklık biyokömürde veya düzeltilmemiş ATR'de ~1580–1560 cm⁻¹ yönüne kayar (Pasieczna-Patkowska 2018).",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "faix1991",
+        "pandey1999",
+        "lupoi2014",
+        "mun2021",
+        "shi2018",
+        "auxenfans2017",
+        "keiluweit2010",
+        "domingues2017",
+        "jindo2014",
+        "singh2016",
+        "ilic2022",
+        "pasieczna2018",
+        "rodrigues1998",
+        "huang2012",
+        "xu2013"
+      ]
+    },
+    {
+      "id": "BIO20",
+      "wn_min": 1550.0,
+      "wn_max": 1575.0,
+      "wn_center": 1560.0,
+      "constituent": "biochar_aromatic",
+      "name_en": "Condensed aromatic C=C (high-T biochar / ATR-shifted)",
+      "name_tr": "Yoğunlaşmış aromatik C=C (yüksek-T biyokömür / ATR kaymış)",
+      "assignment_en": "Ring C=C stretching of condensed polyaromatic domains in high-temperature biochar (≥500 °C) and ATR-red-shifted aromatic skeletal band (1580→1556 cm⁻¹).",
+      "assignment_tr": "Yüksek sıcaklık biyokömüründeki (≥500 °C) yoğunlaşmış poliaromatik bölgelerin C=C gerilmesi ve ATR kaynaklı kırmızıya kaymış aromatik iskelet bandı (1580→1556 cm⁻¹).",
+      "overlap_caution_en": "Distinct from protein Amide II (~1545 cm⁻¹) by absence of Amide I (~1650) and co-occurrence of 876/814/750 cm⁻¹ aromatic C–H oop.",
+      "overlap_caution_tr": "Amid I (~1650) yokluğu ve 876/814/750 cm⁻¹ aromatik C–H oop varlığı ile protein Amid II (~1545 cm⁻¹) bandından ayrılır.",
+      "profiles": [
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "pasieczna2018",
+        "ilic2022",
+        "keiluweit2010",
+        "guo1998"
+      ]
+    },
+    {
+      "id": "BIO21",
+      "wn_min": 1530.0,
+      "wn_max": 1555.0,
+      "wn_center": 1545.0,
+      "constituent": "protein",
+      "name_en": "Protein Amide II (N–H bend + C–N stretch)",
+      "name_tr": "Protein Amid II (N–H eğilme + C–N gerilme)",
+      "assignment_en": "Coupled N–H in-plane bending and C–N stretching of peptide bonds in microalgae (1537–1545 cm⁻¹) and protein-containing plant cell walls/agricultural residues (~1545–1550 cm⁻¹).",
+      "assignment_tr": "Mikroalg (1537–1545 cm⁻¹) ve protein içeren bitki hücre duvarları/tarımsal atıklardaki (~1545–1550 cm⁻¹) peptit bağlarının eşleşmiş N–H eğilmesi ve C–N gerilmesi.",
+      "overlap_caution_en": "Corroborate with Amide I (~1645–1655 cm⁻¹); absent in pure wood cellulose/lignin.",
+      "overlap_caution_tr": "Amid I (~1645–1655 cm⁻¹) ile birlikte doğrulayın; saf odun selülozu/lignininde bulunmaz.",
+      "profiles": [
+        "microalgae_aquatic",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general"
+      ],
+      "source_ids": [
+        "szymanska2013",
+        "largo2014",
+        "tsaousis2025",
+        "barone2020",
+        "murdock2009",
+        "dean2010",
+        "sene1994"
+      ]
+    },
+    {
+      "id": "BIO22",
+      "wn_min": 1498.0,
+      "wn_max": 1520.0,
+      "wn_center": 1509.0,
+      "constituent": "lignin",
+      "name_en": "Diagnostic lignin aromatic skeletal vibration",
+      "name_tr": "Tanısal lignin aromatik iskelet titreşimi",
+      "assignment_en": "Purest aromatic skeletal C=C vibration of lignin (G-rich softwood ~1510–1515 cm⁻¹, S-rich hardwood ~1504–1508 cm⁻¹; numerator for L/C₁, L/C₂, CLL).",
+      "assignment_tr": "Ligninin en temiz aromatik iskelet C=C titreşimi (G-baskın iğne yapraklı ~1510–1515 cm⁻¹, S-baskın geniş yapraklı ~1504–1508 cm⁻¹; L/C₁, L/C₂, CLL payı).",
+      "overlap_caution_en": "Minimal carbohydrate interference; shifts 1504→1512 cm⁻¹ on S-unit cleavage/condensation (Shi 2018, Kubovský 2020); fades in biochar ≥500 °C. Traoré 2018 row 23 extractive C=O error is rejected.",
+      "overlap_caution_tr": "Karbonhidrat girişimi en düşüktür; S-birimi parçalanması/yoğunlaşmasında 1504→1512 cm⁻¹ kayar (Shi 2018, Kubovský 2020); ≥500 °C biyokömürde zayıflar. Traoré 2018 satır 23 hatası reddedilmiştir.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "faix1991",
+        "pandey1999",
+        "pandey2003",
+        "popescu2007",
+        "rodrigues1998",
+        "tolvaj2022",
+        "lupoi2014",
+        "mun2021",
+        "shi2018",
+        "kubovsky2020",
+        "kristensen2008",
+        "auxenfans2017",
+        "tsaousis2025",
+        "huang2012",
+        "xu2013",
+        "colom2003"
+      ]
+    },
+    {
+      "id": "BIO23",
+      "wn_min": 1450.0,
+      "wn_max": 1475.0,
+      "wn_center": 1462.0,
+      "constituent": "lignin_aliphatic",
+      "name_en": "Asymmetric C–H deformation (lignin –OCH₃, CH₂/CH₃, wax)",
+      "name_tr": "Asimetrik C–H deformasyonu (lignin –OCH₃, CH₂/CH₃, mum)",
+      "assignment_en": "Asymmetric C–H deformation in lignin methoxyl –OCH₃ and aliphatic –CH₂–/–CH₃ groups (1460–1465 cm⁻¹); cuticular wax CH₂ scissoring (~1470 cm⁻¹).",
+      "assignment_tr": "Lignin metoksil –OCH₃ ve alifatik –CH₂–/–CH₃ gruplarında asimetrik C–H deformasyonu (1460–1465 cm⁻¹); kütikül mumu CH₂ makaslaması (~1470 cm⁻¹).",
+      "overlap_caution_en": "Overlaps cellulose/hemicellulose CH₂ bending shoulder and biochar aliphatic CH₂.",
+      "overlap_caution_tr": "Selüloz/hemiselüloz CH₂ eğilme omzu ve biyokömür alifatik CH₂ ile çakışır.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "faix1991",
+        "tolvaj2022",
+        "lupoi2014",
+        "mun2021",
+        "kubovsky2020",
+        "largo2014",
+        "jindo2014",
+        "schwanninger2004"
+      ]
+    },
+    {
+      "id": "BIO24",
+      "wn_min": 1415.0,
+      "wn_max": 1445.0,
+      "wn_center": 1428.0,
+      "constituent": "cellulose_lignin",
+      "name_en": "Cellulose I crystalline CH₂ scissoring / lignin aromatic + C–H",
+      "name_tr": "Selüloz I kristal CH₂ makaslaması / lignin aromatik + C–H",
+      "assignment_en": "Crystalline Cellulose I CH₂ symmetric bending/scissoring at C6 (1428–1430 cm⁻¹, LOI numerator; shifts to ~1420 cm⁻¹ in Cellulose II/amorphous) overlapped with lignin aromatic + C–H in-plane deformation (~1425 cm⁻¹).",
+      "assignment_tr": "Kristal Selüloz I C6 CH₂ simetrik eğilme/makaslaması (1428–1430 cm⁻¹, LOI payı; Selüloz II/amorf yapıda ~1420 cm⁻¹'e kayar); lignin aromatik + C–H düzlem içi deformasyonu (~1425 cm⁻¹) ile çakışır.",
+      "overlap_caution_en": "In whole lignocellulosic biomass or ash-rich samples, lignin (~1425) and calcite CO₃²⁻ (~1425) inflate LOI numerator.",
+      "overlap_caution_tr": "Bütün lignoselülozik biyokütlede veya külce zengin numunelerde lignin (~1425) ve kalsit CO₃²⁻ (~1425) LOI payını şişirir.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "nelson1964a",
+        "salem2023",
+        "poletto2014",
+        "auxenfans2017",
+        "cichosz2020",
+        "kristensen2008",
+        "kubovsky2020",
+        "szymanska2013",
+        "lupoi2014",
+        "mun2021",
+        "oh2005",
+        "kruer2018",
+        "agarwal2021"
+      ]
+    },
+    {
+      "id": "BIO25",
+      "wn_min": 1405.0,
+      "wn_max": 1455.0,
+      "wn_center": 1425.0,
+      "constituent": "mineral_ash",
+      "name_en": "Calcite / carbonate CO₃²⁻ asymmetric stretch (ν₃)",
+      "name_tr": "Kalsit / karbonat CO₃²⁻ asimetrik gerilme (ν₃)",
+      "assignment_en": "Broad intense asymmetric C–O stretching (ν₃) of calcite (CaCO₃) and alkali carbonates (1418–1445 cm⁻¹) in pyrolysis biochar and biomass ash; vanishes after dilute HCl washing (Ilić 2022).",
+      "assignment_tr": "Piroliz biyokömürü ve biyokütle külündeki kalsit (CaCO₃) ve alkali karbonatların geniş yoğun asimetrik C–O gerilmesi (ν₃, 1418–1445 cm⁻¹); seyreltik HCl yıkamasıyla kaybolur (Ilić 2022).",
+      "overlap_caution_en": "MUST corroborate calcite with sharp ν₂ at 875–876 cm⁻¹ and ν₄ at ~712 cm⁻¹ to distinguish from organic CH₂/lignin.",
+      "overlap_caution_tr": "Organik CH₂/ligninden ayırmak için kalsiti mutlaka 875–876 cm⁻¹ keskin ν₂ ve ~712 cm⁻¹ ν₄ bantlarıyla birlikte doğrulayın.",
+      "profiles": [
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar",
+        "herbaceous_grass_HGS"
+      ],
+      "source_ids": [
+        "singh2016",
+        "ilic2022",
+        "domingues2017",
+        "chia2012",
+        "parikh2014"
+      ]
+    },
+    {
+      "id": "BIO26",
+      "wn_min": 1395.0,
+      "wn_max": 1415.0,
+      "wn_center": 1408.0,
+      "constituent": "pectin_carboxylate",
+      "name_en": "Symmetric COO⁻ stretch (pectin / carboxylate)",
+      "name_tr": "Simetrik COO⁻ gerilmesi (pektin / karboksilat)",
+      "assignment_en": "Symmetric carboxylate COO⁻ stretching of de-esterified pectin in plant cell walls (~1410 cm⁻¹) and surface carboxylate salts in biochars.",
+      "assignment_tr": "Bitki hücre duvarlarındaki de-esterifiye pektinin (~1410 cm⁻¹) ve biyokömür yüzey karboksilat tuzlarının simetrik COO⁻ gerilmesi.",
+      "overlap_caution_en": "Corroborate with asymmetric COO⁻ near 1615–1605 cm⁻¹.",
+      "overlap_caution_tr": "1615–1605 cm⁻¹ civarındaki asimetrik COO⁻ bandıyla birlikte doğrulayın.",
+      "profiles": [
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "szymanska2013",
+        "largo2014",
+        "wang2018",
+        "kacurakova2000",
+        "himmelsbach2002"
+      ]
+    },
+    {
+      "id": "BIO27",
+      "wn_min": 1362.0,
+      "wn_max": 1382.0,
+      "wn_center": 1372.0,
+      "constituent": "cellulose_hemicellulose",
+      "name_en": "Cellulose / hemicellulose C–H bending (internal wood standard)",
+      "name_tr": "Selüloz / hemiselüloz C–H eğilmesi (odun iç standardı)",
+      "assignment_en": "C–H deformation in cellulose and hemicellulose (1372–1376 cm⁻¹; TCI & Cellulose I→II numerator; stable internal standard in wood per Tolvaj 2022; minor phenolic OH / aliphatic CH₃ in isolated lignin).",
+      "assignment_tr": "Selüloz ve hemiselülozda C–H deformasyonu (1372–1376 cm⁻¹; TCI ve Selüloz I→II payı; Tolvaj 2022'ye göre kararlı odun iç standardı; izole ligninde zayıf fenolik OH/CH₃ katkısı).",
+      "overlap_caution_en": "Relatively insensitive to crystallinity changes alone (paired with 2900 in TCI); Traoré 2018 row 19 misassigning 1385 to C–O is rejected.",
+      "overlap_caution_tr": "Tek başına kristallik değişimine görece duyarsızdır (TCI'de 2900 ile eşleştirilir); Traoré 2018 satır 19'daki 1385→C–O hatası reddedilmiştir.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "nelson1964b",
+        "salem2023",
+        "poletto2014",
+        "tolvaj2022",
+        "kubovsky2020",
+        "szymanska2013",
+        "largo2014",
+        "pandey2003",
+        "mun2021",
+        "keiluweit2010",
+        "kruer2018"
+      ]
+    },
+    {
+      "id": "BIO28",
+      "wn_min": 1328.0,
+      "wn_max": 1342.0,
+      "wn_center": 1335.0,
+      "constituent": "cellulose",
+      "name_en": "Cellulose C–O–H in-plane bending (HBI denominator)",
+      "name_tr": "Selüloz C–O–H düzlem içi eğilmesi (HBI paydası)",
+      "assignment_en": "C–O–H in-plane bending of cellulose (1335–1336 cm⁻¹; denominator of Salem 2023 HBI A3336/A1336).",
+      "assignment_tr": "Selülozun C–O–H düzlem içi eğilmesi (1335–1336 cm⁻¹; Salem 2023 HBI A3336/A1336 paydası).",
+      "overlap_caution_en": "Salem (2023) warns 1336 cm⁻¹ is NOT reliably amorphous-specific; overlaps Syringyl ring (1327–1330 cm⁻¹) in hardwoods. Traoré 2018 row 17 'methoxy-cellulose' error is rejected.",
+      "overlap_caution_tr": "Salem (2023), 1336 cm⁻¹ bandının amorf-özgü olmadığı konusunda uyarır; geniş yapraklı odunlarda Siringil halkası (1327–1330 cm⁻¹) ile çakışır. Traoré 2018 satır 17 hatası reddedilmiştir.",
+      "profiles": [
+        "cellulose_pretreated",
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS"
+      ],
+      "source_ids": [
+        "salem2023",
+        "tolvaj2022",
+        "oh2005",
+        "schwanninger2004",
+        "agarwal2021"
+      ]
+    },
+    {
+      "id": "BIO29",
+      "wn_min": 1320.0,
+      "wn_max": 1335.0,
+      "wn_center": 1327.0,
+      "constituent": "lignin_S",
+      "name_en": "Syringyl (S) ring breathing + C–O stretch",
+      "name_tr": "Siringil (S) halka solunumu + C–O gerilmesi",
+      "assignment_en": "Syringyl ring breathing with C–O stretching & condensed guaiacyl structures (1325–1330 cm⁻¹; S/G ratio numerator in hardwoods & isolated lignins).",
+      "assignment_tr": "C–O gerilmeli siringil halka solunumu ve yoğunlaşmış guaiasil yapıları (1325–1330 cm⁻¹; geniş yapraklı odun ve izole ligninlerde S/G oranı payı).",
+      "overlap_caution_en": "Closely adjacent to cellulose 1335 and CH₂ wag 1317 cm⁻¹; corroborate S-lignin with 1126 and 834 cm⁻¹.",
+      "overlap_caution_tr": "Selüloz 1335 ve CH₂ sallanması 1317 cm⁻¹ bantlarına çok yakındır; S-lignini 1126 ve 834 cm⁻¹ ile doğrulayın.",
+      "profiles": [
+        "wood_hardwood_GS",
+        "isolated_lignin",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "faix1991",
+        "pandey1999",
+        "lupoi2014",
+        "mun2021",
+        "largo2014",
+        "popescu2007",
+        "boeriu2004",
+        "huang2012"
+      ]
+    },
+    {
+      "id": "BIO30",
+      "wn_min": 1310.0,
+      "wn_max": 1325.0,
+      "wn_center": 1317.0,
+      "constituent": "cellulose_oxalate",
+      "name_en": "Cellulose CH₂ wagging / Ca-oxalate symmetric COO⁻",
+      "name_tr": "Selüloz CH₂ sallanması / Ca-okzalat simetrik COO⁻",
+      "assignment_en": "CH₂ wagging vibration in crystalline cellulose (1315–1318 cm⁻¹; alternate HBI denominator 1320/1323 cm⁻¹ in Poletto/Auxenfans); sharp peak at 1317 cm⁻¹ in bark/ash indicates whewellite Ca-oxalate.",
+      "assignment_tr": "Kristal selülozda CH₂ sallanma titreşimi (1315–1318 cm⁻¹; Poletto/Auxenfans alternatif HBI paydası 1320/1323 cm⁻¹); kabuk/külde 1317 cm⁻¹ keskin tepe whewellit Ca-okzalat göstergesidir.",
+      "overlap_caution_en": "Distinguish Ca-oxalate from cellulose CH₂ by sharp peak shape and co-occurrence of 1618, 781, and 518 cm⁻¹.",
+      "overlap_caution_tr": "Ca-okzalatı selüloz CH₂'den keskin tepe biçimi ve 1618, 781, 518 cm⁻¹ eşzamanlı varlığıyla ayırın.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "szymanska2013",
+        "traore2018",
+        "singh2016",
+        "monje2002",
+        "poletto2014",
+        "auxenfans2017"
+      ]
+    },
+    {
+      "id": "BIO31",
+      "wn_min": 1298.0,
+      "wn_max": 1312.0,
+      "wn_center": 1306.0,
+      "constituent": "protein",
+      "name_en": "Protein Amide III (microalgae / proteinaceous biomass)",
+      "name_tr": "Protein Amid III (mikroalg / proteinli biyokütle)",
+      "assignment_en": "Amide III coupled C–N stretch / N–H bend in microalgal and protein-rich biomass (~1305–1308 cm⁻¹).",
+      "assignment_tr": "Mikroalg ve proteince zengin biyokütlede Amid III eşleşmiş C–N gerilme / N–H eğilmesi (~1305–1308 cm⁻¹).",
+      "overlap_caution_en": "Opt-in microalgae band; corroborate with Amide I (1645–1655) and Amide II (1545 cm⁻¹).",
+      "overlap_caution_tr": "İsteğe bağlı mikroalg bandı; Amid I (1645–1655) ve Amid II (1545 cm⁻¹) ile doğrulayın.",
+      "profiles": [
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "barone2020",
+        "murdock2009",
+        "baker2014"
+      ]
+    },
+    {
+      "id": "BIO32",
+      "wn_min": 1260.0,
+      "wn_max": 1282.0,
+      "wn_center": 1268.0,
+      "constituent": "lignin_G",
+      "name_en": "Guaiacyl (G) ring breathing + C–O / C=O stretch",
+      "name_tr": "Guaiasil (G) halka solunumu + C–O / C=O gerilmesi",
+      "assignment_en": "Diagnostic guaiacyl (G) ring breathing with C–O stretching (1265–1277 cm⁻¹; strong in softwoods, S/G denominator; also phenolic C–O in low/mid-T biochars).",
+      "assignment_tr": "C–O gerilmeli tanısal guaiasil (G) halka solunumu (1265–1277 cm⁻¹; iğne yapraklılarda güçlü, S/G paydası; ayrıca düşük/orta sıcaklık biyokömürde fenolik C–O).",
+      "overlap_caution_en": "Corroborate G-lignin with 1142 and 856 cm⁻¹; shifts to ~1270–1280 cm⁻¹ in charred phenolic structures.",
+      "overlap_caution_tr": "G-lignini 1142 ve 856 cm⁻¹ ile doğrulayın; kömürleşmiş fenolik yapılarda ~1270–1280 cm⁻¹'e kayar.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "faix1991",
+        "pandey1999",
+        "lupoi2014",
+        "mun2021",
+        "kubovsky2020",
+        "traore2018",
+        "largo2014",
+        "tolvaj2022",
+        "domingues2017",
+        "jindo2014",
+        "pasieczna2018"
+      ]
+    },
+    {
+      "id": "BIO33",
+      "wn_min": 1232.0,
+      "wn_max": 1255.0,
+      "wn_center": 1243.0,
+      "constituent": "hemicellulose_lignin",
+      "name_en": "Xylan acetyl C–O / Syringyl C–O / PO₂⁻ asymmetric",
+      "name_tr": "Ksilan asetil C–O / Siringil C–O / PO₂⁻ asimetrik",
+      "assignment_en": "C–O stretching of hemicellulose xylan acetyl groups & pectin (1240–1250 cm⁻¹) and syringyl lignin C–O; in microalgae reflects asymmetric PO₂⁻ stretching of phospholipids/nucleic acids (1236–1240 cm⁻¹).",
+      "assignment_tr": "Hemiselüloz ksilan asetil grupları ve pektinin C–O gerilmesi (1240–1250 cm⁻¹) ile siringil lignin C–O; mikroalgde fosfolipit/nükleik asit asimetrik PO₂⁻ gerilmesidir (1236–1240 cm⁻¹).",
+      "overlap_caution_en": "Weakens strongly together with 1735 cm⁻¹ during deacetylation / hydrothermal or alkali pretreatment.",
+      "overlap_caution_tr": "Deasetilasyon / hidrotermal veya alkali ön işleminde 1735 cm⁻¹ ile birlikte belirgin biçimde zayıflar.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "szymanska2013",
+        "kubovsky2020",
+        "shi2018",
+        "tsaousis2025",
+        "pasieczna2018",
+        "barone2020",
+        "liu2021",
+        "kacurakova2000"
+      ]
+    },
+    {
+      "id": "BIO34",
+      "wn_min": 1212.0,
+      "wn_max": 1232.0,
+      "wn_center": 1222.0,
+      "constituent": "lignin",
+      "name_en": "Lignin C–C + C–O + C=O stretch (phenolic / G-S)",
+      "name_tr": "Lignin C–C + C–O + C=O gerilmesi (fenolik / G-S)",
+      "assignment_en": "Coupled C–C, C–O, and C=O stretching in lignin (1219–1230 cm⁻¹, sensitive to G-condensed & phenolic C–O linkages).",
+      "assignment_tr": "Ligninde eşleşmiş C–C, C–O ve C=O gerilmesi (1219–1230 cm⁻¹, yoğunlaşmış G ve fenolik C–O bağlarına duyarlı).",
+      "overlap_caution_en": "Overlaps broad C–O–C / C–OH envelope of holocellulose in whole biomass.",
+      "overlap_caution_tr": "Bütün biyokütlede holoselülozun geniş C–O–C / C–OH zarfıyla çakışır.",
+      "profiles": [
+        "isolated_lignin",
+        "wood_hardwood_GS",
+        "wood_softwood_G",
+        "raw_lignocellulosic_general",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "faix1991",
+        "kubovsky2020",
+        "mun2021",
+        "lupoi2014",
+        "boeriu2004",
+        "kubo2005"
+      ]
+    },
+    {
+      "id": "BIO35",
+      "wn_min": 1150.0,
+      "wn_max": 1176.0,
+      "wn_center": 1160.0,
+      "constituent": "cellulose_hemicellulose",
+      "name_en": "Asymmetric C–O–C glycosidic bridge / HGS ester C=O",
+      "name_tr": "Asimetrik C–O–C glikozidik köprü / HGS ester C=O",
+      "assignment_en": "Asymmetric C–O–C stretching of β-(1→4)-glycosidic bridges in cellulose and hemicellulose (1155–1162 cm⁻¹); in grass/herbaceous HGS lignins also includes conjugated ester C=O (~1162–1166 cm⁻¹).",
+      "assignment_tr": "Selüloz ve hemiselülozdaki β-(1→4)-glikozidik köprülerin asimetrik C–O–C gerilmesi (1155–1162 cm⁻¹); otsu HGS ligninlerde konjuge ester C=O (~1162–1166 cm⁻¹) katkısı içerir.",
+      "overlap_caution_en": "Mun 2021 row 13 typo '1116' for Faix's '1166' HGS band is explicitly rejected.",
+      "overlap_caution_tr": "Mun 2021 satır 13'te Faix'in '1166' HGS bandı için yapılan '1116' basım hatası açıkça reddedilmiştir.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "faix1991",
+        "tolvaj2022",
+        "kubovsky2020",
+        "szymanska2013",
+        "largo2014",
+        "traore2018",
+        "wang2018",
+        "ilic2022",
+        "schwanninger2004",
+        "kacurakova2000"
+      ]
+    },
+    {
+      "id": "BIO36",
+      "wn_min": 1135.0,
+      "wn_max": 1150.0,
+      "wn_center": 1142.0,
+      "constituent": "lignin_G",
+      "name_en": "Guaiacyl C–H in-plane / pectin & arabinogalactan ring",
+      "name_tr": "Guaiasil C–H düzlem içi / pektin ve arabinogalaktan halkası",
+      "assignment_en": "Aromatic C–H in-plane deformation typical of guaiacyl (G) lignin (~1140–1142 cm⁻¹); in pectin/hemicellulose-rich herbaceous biomass overlaps pectin (1146) and arabinogalactan/xyloglucan (~1139–1147 cm⁻¹).",
+      "assignment_tr": "Guaiasil (G) lignine özgü aromatik C–H düzlem içi deformasyonu (~1140–1142 cm⁻¹); pektin/hemiselülozca zengin otsu biyokütlede pektin (1146) ve arabinogalaktan/ksiloglukan (~1139–1147 cm⁻¹) ile çakışır.",
+      "overlap_caution_en": "Often appears as a shoulder between 1160 and 1126 cm⁻¹; resolve with 2nd derivative and corroborate G-lignin with 1268 & 856 cm⁻¹.",
+      "overlap_caution_tr": "Genellikle 1160 ile 1126 cm⁻¹ arasında omuz olarak görünür; 2. türev ile çözün ve G-lignini 1268 ve 856 cm⁻¹ ile doğrulayın.",
+      "profiles": [
+        "wood_softwood_G",
+        "isolated_lignin",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "wood_hardwood_GS"
+      ],
+      "source_ids": [
+        "faix1991",
+        "lupoi2014",
+        "szymanska2013",
+        "largo2014"
+      ]
+    },
+    {
+      "id": "BIO37",
+      "wn_min": 1118.0,
+      "wn_max": 1135.0,
+      "wn_center": 1126.0,
+      "constituent": "lignin_S",
+      "name_en": "Syringyl (S) aromatic C–H in-plane deformation",
+      "name_tr": "Siringil (S) aromatik C–H düzlem içi deformasyonu",
+      "assignment_en": "Strong diagnostic aromatic C–H in-plane deformation of syringyl (S) lignin units (1125–1134 cm⁻¹) in hardwoods and GS/HGS technical lignins.",
+      "assignment_tr": "Geniş yapraklı odun ve GS/HGS teknik ligninlerde siringil (S) lignin birimlerinin güçlü tanısal aromatik C–H düzlem içi deformasyonu (1125–1134 cm⁻¹).",
+      "overlap_caution_en": "Corroborate S-lignin with 1327 and 834 cm⁻¹; weak or absent in pure softwood G-lignin.",
+      "overlap_caution_tr": "S-lignini 1327 ve 834 cm⁻¹ ile doğrulayın; saf iğne yapraklı G-lignininde zayıf veya yoktur.",
+      "profiles": [
+        "wood_hardwood_GS",
+        "isolated_lignin",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general"
+      ],
+      "source_ids": [
+        "faix1991",
+        "pandey1999",
+        "tolvaj2022",
+        "boeriu2004",
+        "popescu2007"
+      ]
+    },
+    {
+      "id": "BIO38",
+      "wn_min": 1095.0,
+      "wn_max": 1118.0,
+      "wn_center": 1106.0,
+      "constituent": "cellulose",
+      "name_en": "Cellulose asymmetric in-phase ring stretch / kaolinite Si–O",
+      "name_tr": "Selüloz asimetrik eş-fazlı halka gerilmesi / kaolinit Si–O",
+      "assignment_en": "Asymmetric in-phase pyranose ring stretching of crystalline cellulose (1103–1115 cm⁻¹); overlaps kaolinite apical Si–O (1108 cm⁻¹) in soil-bearing ash.",
+      "assignment_tr": "Kristal selülozun asimetrik eş-fazlı piranoz halka gerilmesi (1103–1115 cm⁻¹); toprak içeren külde kaolinit Si–O (1108 cm⁻¹) ile çakışır.",
+      "overlap_caution_en": "In cellulose-depleted biochar, a peak near 1108–1090 cm⁻¹ points to silicate/ash rather than cellulose.",
+      "overlap_caution_tr": "Selülozu tükenmiş biyokömürde 1108–1090 cm⁻¹ civarındaki tepe selülozdan çok silikat/kül varlığına işaret eder.",
+      "profiles": [
+        "cellulose_pretreated",
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "szymanska2013",
+        "largo2014",
+        "traore2018",
+        "singh2016",
+        "liang1959"
+      ]
+    },
+    {
+      "id": "BIO39",
+      "wn_min": 1068.0,
+      "wn_max": 1100.0,
+      "wn_center": 1086.0,
+      "constituent": "mineral_ash",
+      "name_en": "Biogenic SiO₂ (Si–O–Si) / Phosphate PO₄³⁻ / secondary C–O",
+      "name_tr": "Biyojenik SiO₂ (Si–O–Si) / Fosfat PO₄³⁻ / ikincil C–O",
+      "assignment_en": "Asymmetric Si–O–Si stretching of biogenic amorphous silica/quartz in rice husk/straw & biochar (1080–1095 cm⁻¹), phosphate PO₄³⁻ ν₃ (1081–1040 cm⁻¹), and secondary alcohol C–O in lignin/polysaccharides.",
+      "assignment_tr": "Pirinç kavuzu/samanı ve biyokömürde biyojenik amorf silika/kuvars asimetrik Si–O–Si gerilmesi (1080–1095 cm⁻¹), fosfat PO₄³⁻ ν₃ (1081–1040 cm⁻¹) ve lignin/polisakkarit ikincil alkol C–O gerilmesi.",
+      "overlap_caution_en": "MUST corroborate biogenic silica with symmetric Si–O–Si (~795 cm⁻¹) and Si–O–Si rock (~468 cm⁻¹) to separate from polysaccharide C–O.",
+      "overlap_caution_tr": "Polisakkarit C–O'dan ayırmak için biyojenik silikayı mutlaka ~795 cm⁻¹ simetrik Si–O–Si ve ~468 cm⁻¹ Si–O–Si eğilmesiyle doğrulayın.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "jindo2014",
+        "wang2018",
+        "xiao2014",
+        "ilic2022",
+        "bekiaris2016",
+        "parikh2014",
+        "mun2021",
+        "pasieczna2018"
+      ]
+    },
+    {
+      "id": "BIO40",
+      "wn_min": 1048.0,
+      "wn_max": 1068.0,
+      "wn_center": 1056.0,
+      "constituent": "cellulose_hemicellulose",
+      "name_en": "Cellulose / hemicellulose C–O stretching (C3–O3H)",
+      "name_tr": "Selüloz / hemiselüloz C–O gerilmesi (C3–O3H)",
+      "assignment_en": "C–O stretching of secondary alcohol groups (C3–O3H) in cellulose and ring C–O in xylan/xyloglucan/arabinogalactan (1050–1065 cm⁻¹).",
+      "assignment_tr": "Selülozda ikincil alkol gruplarının (C3–O3H) ve ksilan/ksiloglukan/arabinogalaktanda halka C–O gerilmesi (1050–1065 cm⁻¹).",
+      "overlap_caution_en": "Part of the intense composite 1060–1030 cm⁻¹ carbohydrate band; resolves cleanly in 2nd derivative.",
+      "overlap_caution_tr": "Yoğun bileşik 1060–1030 cm⁻¹ karbonhidrat bandının parçasıdır; 2. türevde net çözünür.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "traore2018",
+        "largo2014",
+        "szymanska2013",
+        "kacurakova2000",
+        "liu2021",
+        "schwanninger2004"
+      ]
+    },
+    {
+      "id": "BIO41",
+      "wn_min": 1020.0,
+      "wn_max": 1045.0,
+      "wn_center": 1032.0,
+      "constituent": "cellulose_lignin",
+      "name_en": "Dominant carbohydrate C–O / lignin G-ring C–H + C–O",
+      "name_tr": "Baskın karbonhidrat C–O / lignin G-halkası C–H + C–O",
+      "assignment_en": "Strongest mid-IR absorption in raw lignocellulose: C–O / C–C / C–O–C stretching (cellulose C6–O6H ~1030–1034 cm⁻¹), lignin G-ring C–H in-plane + primary alcohol C–O (~1030 cm⁻¹), and kaolinite Si–O (~1033 cm⁻¹).",
+      "assignment_tr": "Ham lignoselülozda en güçlü orta-IR soğurması: C–O / C–C / C–O–C gerilmesi (selüloz C6–O6H ~1030–1034 cm⁻¹), lignin G-halkası C–H + birincil alkol C–O (~1030 cm⁻¹) ve kaolinit Si–O (~1033 cm⁻¹).",
+      "overlap_caution_en": "Frequently exceeds A > 1.2–1.5 (Beer–Lambert saturation risk per Baker 2014) and undergoes anomalous dispersion red-shift in ATR; diminishes sharply in biochar ≥400 °C.",
+      "overlap_caution_tr": "Sıklıkla A > 1,2–1,5 değerini aşar (Baker 2014 Beer–Lambert doygunluk riski) ve ATR'de kırmızıya kayabilir; ≥400 °C biyokömürde keskin biçimde azalır.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "kubovsky2020",
+        "szymanska2013",
+        "traore2018",
+        "mun2021",
+        "keiluweit2010",
+        "domingues2017",
+        "singh2016",
+        "faix1991",
+        "kacurakova2000"
+      ]
+    },
+    {
+      "id": "BIO42",
+      "wn_min": 980.0,
+      "wn_max": 1018.0,
+      "wn_center": 1000.0,
+      "constituent": "pectin_cellulose",
+      "name_en": "Pectin backbone C–O/C–C, cellulose C–O & kaolinite Si–O",
+      "name_tr": "Pektin omurga C–O/C–C, selüloz C–O ve kaolinit Si–O",
+      "assignment_en": "Pectic homogalacturonan C–O/C–C backbone (~1014 cm⁻¹), cellulose C–O (~1000–985 cm⁻¹), and kaolinite Si–O (~1011 cm⁻¹).",
+      "assignment_tr": "Pektik homogalakturonan C–O/C–C omurgası (~1014 cm⁻¹), selüloz C–O (~1000–985 cm⁻¹) ve kaolinit Si–O (~1011 cm⁻¹).",
+      "overlap_caution_en": "Composite low-wavenumber shoulder of the 1032 cm⁻¹ carbohydrate envelope.",
+      "overlap_caution_tr": "1032 cm⁻¹ karbonhidrat zarfının düşük dalga sayılı bileşik omzudur.",
+      "profiles": [
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "cellulose_pretreated",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "szymanska2013",
+        "largo2014",
+        "traore2018",
+        "singh2016",
+        "kacurakova2000"
+      ]
+    },
+    {
+      "id": "BIO43",
+      "wn_min": 935.0,
+      "wn_max": 960.0,
+      "wn_center": 952.0,
+      "constituent": "pectin_hemicellulose",
+      "name_en": "Pectin C–O bending, xyloglucan & kaolinite Al–OH",
+      "name_tr": "Pektin C–O eğilmesi, ksiloglukan ve kaolinit Al–OH",
+      "assignment_en": "Pectin C–O bending (~954 cm⁻¹), xyloglucan (~941 cm⁻¹), and kaolinite Al–OH libration (~937 cm⁻¹).",
+      "assignment_tr": "Pektin C–O eğilmesi (~954 cm⁻¹), ksiloglukan (~941 cm⁻¹) ve kaolinit Al–OH eğilmesi (~937 cm⁻¹).",
+      "overlap_caution_en": "Distinguish kaolinite (937 + 914 + 3695–3620 cm⁻¹) from pectin/xyloglucan.",
+      "overlap_caution_tr": "Kaoliniti (937 + 914 + 3695–3620 cm⁻¹) pektin/ksiloglukandan ayırın.",
+      "profiles": [
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "szymanska2013",
+        "singh2016",
+        "kacurakova2000"
+      ]
+    },
+    {
+      "id": "BIO44",
+      "wn_min": 910.0,
+      "wn_max": 925.0,
+      "wn_center": 915.0,
+      "constituent": "lignin_mineral",
+      "name_en": "Lignin aromatic C–H oop / pectin / clay Al–OH",
+      "name_tr": "Lignin aromatik C–H düzlem dışı / pektin / kil Al–OH",
+      "assignment_en": "Aromatic C–H out-of-plane deformation in lignin (914–925 cm⁻¹), pectic ring vibration (~915 cm⁻¹), and kaolinite/smectite Al–OH bending (914–913 cm⁻¹).",
+      "assignment_tr": "Ligninde aromatik C–H düzlem dışı deformasyonu (914–925 cm⁻¹), pektik halka titreşimi (~915 cm⁻¹) ve kaolinit/smektit Al–OH eğilmesi (914–913 cm⁻¹).",
+      "overlap_caution_en": "Weak band in raw biomass; stronger in clay-rich biochar ash.",
+      "overlap_caution_tr": "Ham biyokütlede zayıftır; kilce zengin biyokömür külünde daha belirgindir.",
+      "profiles": [
+        "isolated_lignin",
+        "wood_hardwood_GS",
+        "wood_softwood_G",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "lupoi2014",
+        "mun2021",
+        "tsaousis2025",
+        "singh2016",
+        "faix1991"
+      ]
+    },
+    {
+      "id": "BIO45",
+      "wn_min": 888.0,
+      "wn_max": 905.0,
+      "wn_center": 897.0,
+      "constituent": "cellulose_hemicellulose",
+      "name_en": "β-(1→4)-glycosidic linkage C1–H deformation (LOI denominator)",
+      "name_tr": "β-(1→4)-glikozidik bağ C1–H deformasyonu (LOI paydası)",
+      "assignment_en": "Anomeric C1–H deformation and ring vibration of β-(1→4)-glycosidic linkages in cellulose and hemicellulose (893–900 cm⁻¹; LOI & L/C₂ denominator).",
+      "assignment_tr": "Selüloz ve hemiselülozdaki β-(1→4)-glikozidik bağların anomerik C1–H deformasyonu ve halka titreşimi (893–900 cm⁻¹; LOI ve L/C₂ paydası).",
+      "overlap_caution_en": "Shifts 897→893 cm⁻¹ upon Cellulose I→II / amorphous conversion; vanishes under severe acid hydrolysis or pyrolysis ≥350 °C.",
+      "overlap_caution_tr": "Selüloz I→II / amorf dönüşümünde 897→893 cm⁻¹ kayar; şiddetli asit hidrolizinde veya ≥350 °C pirolizde kaybolur.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "nelson1964a",
+        "salem2023",
+        "poletto2014",
+        "auxenfans2017",
+        "cichosz2020",
+        "kristensen2008",
+        "kubovsky2020",
+        "shi2018",
+        "traore2018",
+        "szymanska2013",
+        "largo2014",
+        "tsaousis2025",
+        "kacurakova2000",
+        "liu2021",
+        "oh2005",
+        "kruer2018"
+      ]
+    },
+    {
+      "id": "BIO46",
+      "wn_min": 868.0,
+      "wn_max": 888.0,
+      "wn_center": 876.0,
+      "constituent": "mineral_biochar",
+      "name_en": "Calcite CO₃²⁻ oop bend (ν₂) / Biochar 1-adj aromatic C–H oop",
+      "name_tr": "Kalsit CO₃²⁻ düzlem dışı (ν₂) / Biyokömür 1-komşu aromatik C–H oop",
+      "assignment_en": "Sharp out-of-plane CO₃²⁻ bending (ν₂) of calcite CaCO₃ (875–876 cm⁻¹) and isolated (1-adjacent) aromatic C–H out-of-plane deformation in condensed biochar (885–872 cm⁻¹).",
+      "assignment_tr": "Kalsit CaCO₃'ın keskin düzlem dışı CO₃²⁻ eğilmesi (ν₂, 875–876 cm⁻¹) ve yoğunlaşmış biyokömürde tekil (1-komşu) aromatik C–H düzlem dışı deformasyonu (885–872 cm⁻¹).",
+      "overlap_caution_en": "Distinguish sharp calcite (corroborate with 1425 + 712 cm⁻¹; removed by HCl) from broader biochar aromatic CH (corroborate with 814 + 750 cm⁻¹).",
+      "overlap_caution_tr": "Keskin kalsit bandını (1425 + 712 cm⁻¹ ile doğrulayın; HCl ile gider) daha geniş biyokömür aromatik CH bandından (814 + 750 cm⁻¹ ile doğrulayın) ayırın.",
+      "profiles": [
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general"
+      ],
+      "source_ids": [
+        "singh2016",
+        "ilic2022",
+        "keiluweit2010",
+        "domingues2017",
+        "pasieczna2018",
+        "chia2012",
+        "guo1998"
+      ]
+    },
+    {
+      "id": "BIO47",
+      "wn_min": 848.0,
+      "wn_max": 868.0,
+      "wn_center": 856.0,
+      "constituent": "lignin_G",
+      "name_en": "Guaiacyl (G) lignin aromatic C–H out-of-plane (2,5,6)",
+      "name_tr": "Guaiasil (G) lignin aromatik C–H düzlem dışı (2,5,6)",
+      "assignment_en": "Out-of-plane C–H deformation at positions 2, 5, and 6 of guaiacyl (G) lignin rings (855–863 cm⁻¹; softwood diagnostic).",
+      "assignment_tr": "Guaiasil (G) lignin halkalarının 2, 5 ve 6 konumlarında düzlem dışı C–H deformasyonu (855–863 cm⁻¹; iğne yapraklı tanısal bandı).",
+      "overlap_caution_en": "Corroborate G-lignin triad with 1268 and 1142 cm⁻¹.",
+      "overlap_caution_tr": "G-lignin üçlüsünü 1268 ve 1142 cm⁻¹ ile doğrulayın.",
+      "profiles": [
+        "wood_softwood_G",
+        "isolated_lignin",
+        "raw_lignocellulosic_general",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS"
+      ],
+      "source_ids": [
+        "faix1991",
+        "lupoi2014",
+        "traore2018",
+        "tsaousis2025",
+        "pandey1999"
+      ]
+    },
+    {
+      "id": "BIO48",
+      "wn_min": 824.0,
+      "wn_max": 842.0,
+      "wn_center": 834.0,
+      "constituent": "lignin_S",
+      "name_en": "Syringyl (S) & H-lignin C–H oop / biochar aromatic C–H",
+      "name_tr": "Siringil (S) ve H-lignin C–H oop / biyokömür aromatik C–H",
+      "assignment_en": "Out-of-plane C–H deformation at positions 2 and 6 of syringyl (S) units and all positions of H units (834–835 cm⁻¹); overlaps biochar 2-adjacent aromatic C–H (~830 cm⁻¹).",
+      "assignment_tr": "Siringil (S) birimlerinin 2 ve 6 konumları ile H birimlerinin tüm konumlarında düzlem dışı C–H deformasyonu (834–835 cm⁻¹); biyokömür 2-komşu aromatik C–H (~830 cm⁻¹) ile çakışır.",
+      "overlap_caution_en": "Corroborate S-lignin with 1327 and 1126 cm⁻¹; Mun 2021 row 15 'C–H stretching' typo in this region is rejected.",
+      "overlap_caution_tr": "S-lignini 1327 ve 1126 cm⁻¹ ile doğrulayın; Mun 2021 satır 15'teki 'C–H gerilmesi' hatası reddedilmiştir.",
+      "profiles": [
+        "wood_hardwood_GS",
+        "isolated_lignin",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "faix1991",
+        "lupoi2014",
+        "mun2021",
+        "pasieczna2018",
+        "keiluweit2010",
+        "xu2013"
+      ]
+    },
+    {
+      "id": "BIO49",
+      "wn_min": 802.0,
+      "wn_max": 824.0,
+      "wn_center": 814.0,
+      "constituent": "lignin_G_biochar",
+      "name_en": "G-lignin C–H oop / softwood mannan / biochar 2-adj aromatic C–H",
+      "name_tr": "G-lignin C–H oop / iğne yapraklı mannan / biyokömür 2-komşu aromatik C–H",
+      "assignment_en": "Guaiacyl C–H out-of-plane (813–817 cm⁻¹), softwood glucomannan (~805–808 cm⁻¹), and condensed biochar 2-adjacent aromatic C–H out-of-plane (824–802 cm⁻¹).",
+      "assignment_tr": "Guaiasil C–H düzlem dışı (813–817 cm⁻¹), iğne yapraklı glukomannan (~805–808 cm⁻¹) ve yoğunlaşmış biyokömür 2-komşu aromatik C–H düzlem dışı deformasyonu (824–802 cm⁻¹).",
+      "overlap_caution_en": "Separate softwood mannan (805) and G-lignin (815) from biochar aromatic triplet (876 + 814 + 750 cm⁻¹) using profile context.",
+      "overlap_caution_tr": "İğne yapraklı mannan (805) ve G-lignin (815) bantlarını profil bağlamıyla biyokömür aromatik üçlüsünden (876 + 814 + 750 cm⁻¹) ayırın.",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "source_ids": [
+        "faix1991",
+        "lupoi2014",
+        "mun2021",
+        "traore2018",
+        "tsaousis2025",
+        "ilic2022",
+        "kacurakova2000"
+      ]
+    },
+    {
+      "id": "BIO50",
+      "wn_min": 775.0,
+      "wn_max": 804.0,
+      "wn_center": 795.0,
+      "constituent": "mineral_ash",
+      "name_en": "Biogenic SiO₂ / quartz symmetric Si–O–Si & Ca-oxalate",
+      "name_tr": "Biyojenik SiO₂ / kuvars simetrik Si–O–Si ve Ca-okzalat",
+      "assignment_en": "Symmetric Si–O–Si stretching of amorphous biogenic silica (~798–782 cm⁻¹; crystalline quartz shows doublet 798 + 780 cm⁻¹) and whewellite Ca-oxalate O–C=O bending (780–781 cm⁻¹).",
+      "assignment_tr": "Amorf biyojenik silikanın simetrik Si–O–Si gerilmesi (~798–782 cm⁻¹; kristal kuvars 798 + 780 cm⁻¹ çifti verir) ve whewellit Ca-okzalat O–C=O eğilmesi (780–781 cm⁻¹).",
+      "overlap_caution_en": "Corroborate silica with 1086 + 468 cm⁻¹; corroborate Ca-oxalate with 1618 + 1317 + 518 cm⁻¹.",
+      "overlap_caution_tr": "Silikayı 1086 + 468 cm⁻¹ ile; Ca-okzalatı 1618 + 1317 + 518 cm⁻¹ ile doğrulayın.",
+      "profiles": [
+        "pyrolysis_biochar_ash",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "jindo2014",
+        "wang2018",
+        "xiao2014",
+        "singh2016",
+        "monje2002",
+        "parikh2014"
+      ]
+    },
+    {
+      "id": "BIO51",
+      "wn_min": 740.0,
+      "wn_max": 765.0,
+      "wn_center": 750.0,
+      "constituent": "biochar_cellulose",
+      "name_en": "Biochar 4-adj aromatic C–H oop / Cellulose Iα (750 cm⁻¹)",
+      "name_tr": "Biyokömür 4-komşu aromatik C–H oop / Selüloz Iα (750 cm⁻¹)",
+      "assignment_en": "4-adjacent aromatic ring C–H out-of-plane deformation in condensed biochar (760–744 cm⁻¹); in purified cellulose marks triclinic Cellulose Iα O–H out-of-plane bending (~750 cm⁻¹).",
+      "assignment_tr": "Yoğunlaşmış biyokömürde 4-komşu aromatik halka C–H düzlem dışı deformasyonu (760–744 cm⁻¹); saflaştırılmış selülozda triklinik Selüloz Iα düzlem dışı O–H eğilmesini (~750 cm⁻¹) işaretler.",
+      "overlap_caution_en": "In biochar corroborate with 876 & 814 cm⁻¹; in cellulose corroborate Iα with 3221 cm⁻¹.",
+      "overlap_caution_tr": "Biyokömürde 876 ve 814 cm⁻¹ ile; selülozda Iα'yı 3221 cm⁻¹ ile doğrulayın.",
+      "profiles": [
+        "pyrolysis_biochar_ash",
+        "thermochemical_torrefied_hydrochar",
+        "cellulose_pretreated",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "keiluweit2010",
+        "domingues2017",
+        "jindo2014",
+        "ilic2022",
+        "pasieczna2018",
+        "sugiyama1991",
+        "salem2023",
+        "makarem2019"
+      ]
+    },
+    {
+      "id": "BIO52",
+      "wn_min": 705.0,
+      "wn_max": 732.0,
+      "wn_center": 720.0,
+      "constituent": "wax_mineral",
+      "name_en": "Wax –(CH₂)n– rock (724) / Cellulose Iβ (710) / Calcite ν₄ (712)",
+      "name_tr": "Mum –(CH₂)n– sallanması (724) / Selüloz Iβ (710) / Kalsit ν₄ (712)",
+      "assignment_en": "Long-chain aliphatic –(CH₂)n– rocking of cuticular waxes/lipids (720–728 cm⁻¹), monoclinic Cellulose Iβ O–H out-of-plane (~710 cm⁻¹), and sharp calcite CaCO₃ in-plane bend ν₄ (~712 cm⁻¹).",
+      "assignment_tr": "Kütikül mumları/lipitlerinin uzun zincirli alifatik –(CH₂)n– sallanması (720–728 cm⁻¹), monoklinik Selüloz Iβ düzlem dışı O–H (~710 cm⁻¹) ve keskin kalsit CaCO₃ düzlem içi eğilmesi ν₄ (~712 cm⁻¹).",
+      "overlap_caution_en": "Disambiguate via co-occurrence: wax (2920 + 2850 + 724), calcite (1425 + 876 + 712), or Cellulose Iβ (3278 + 710).",
+      "overlap_caution_tr": "Eşzamanlı bantlarla ayırın: mum (2920 + 2850 + 724), kalsit (1425 + 876 + 712) veya Selüloz Iβ (3278 + 710).",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash",
+        "microalgae_aquatic"
+      ],
+      "source_ids": [
+        "tsaousis2025",
+        "pasieczna2018",
+        "sugiyama1991",
+        "salem2023",
+        "chia2012",
+        "parikh2014",
+        "himmelsbach2002",
+        "sene1994"
+      ]
+    },
+    {
+      "id": "BIO53",
+      "wn_min": 655.0,
+      "wn_max": 680.0,
+      "wn_center": 670.0,
+      "constituent": "cellulose",
+      "name_en": "Cellulose I C–OH out-of-plane bend (I→II denominator)",
+      "name_tr": "Selüloz I C–OH düzlem dışı eğilmesi (I→II paydası)",
+      "assignment_en": "C–OH out-of-plane bending of Cellulose I (~670 cm⁻¹, denominator of Salem 2023 Eq. 13 A1370/A670 Cellulose I→II index).",
+      "assignment_tr": "Selüloz I'in C–OH düzlem dışı eğilmesi (~670 cm⁻¹, Salem 2023 Eş. 13 A1370/A670 Selüloz I→II indeksi paydası).",
+      "overlap_caution_en": "CRITICAL OVERLAP: Atmospheric CO₂ bend (668 cm⁻¹) overlaps 670 cm⁻¹; also near ZnSe/Ge/MCT low-wavenumber ATR cutoff.",
+      "overlap_caution_tr": "KRİTİK ÇAKIŞMA: Atmosferik CO₂ eğilmesi (668 cm⁻¹) 670 cm⁻¹ ile çakışır; ayrıca ZnSe/Ge/MCT düşük dalga sayısı ATR kesimine yakındır.",
+      "profiles": [
+        "cellulose_pretreated",
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS"
+      ],
+      "source_ids": [
+        "salem2023",
+        "oh2005",
+        "liang1959",
+        "pasieczna2018",
+        "agarwal2021"
+      ]
+    },
+    {
+      "id": "BIO54",
+      "wn_min": 445.0,
+      "wn_max": 535.0,
+      "wn_center": 468.0,
+      "constituent": "mineral_ash",
+      "name_en": "Biogenic SiO₂ Si–O–Si rock (468) / PO₄³⁻ ν₄ (494–535) / Ca-oxalate (518)",
+      "name_tr": "Biyojenik SiO₂ Si–O–Si eğilmesi (468) / PO₄³⁻ ν₄ (494–535) / Ca-okzalat (518)",
+      "assignment_en": "Si–O–Si rocking/bending of biogenic amorphous silica and quartz (460–471 cm⁻¹), phosphate O–P–O bending ν₄ (~494–535 cm⁻¹ in ash/H₃PO₄-activated char), and Ca-oxalate (~518 cm⁻¹).",
+      "assignment_tr": "Biyojenik amorf silika ve kuvarsın Si–O–Si eğilmesi (460–471 cm⁻¹), fosfat O–P–O eğilmesi ν₄ (kül/H₃PO₄-aktif karda ~494–535 cm⁻¹) ve Ca-okzalat (~518 cm⁻¹).",
+      "overlap_caution_en": "Subject to ZnSe/Ge/MCT cutoff (<650 cm⁻¹) and strong ATR penetration-depth amplification (~1/ν̃); corroborate silica with 1086 + 795 cm⁻¹.",
+      "overlap_caution_tr": "ZnSe/Ge/MCT kesimine (<650 cm⁻¹) ve güçlü ATR nüfuz derinliği büyümesine (~1/ν̃) tabidir; silikayı 1086 + 795 cm⁻¹ ile doğrulayın.",
+      "profiles": [
+        "pyrolysis_biochar_ash",
+        "herbaceous_grass_HGS",
+        "raw_lignocellulosic_general",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "source_ids": [
+        "jindo2014",
+        "wang2018",
+        "xiao2014",
+        "ilic2022",
+        "bekiaris2016",
+        "monje2002",
+        "parikh2014"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "LOI",
+      "code": "LOI",
+      "name_en": "Lateral Order Index (Cellulose Ordering)",
+      "name_tr": "Yanal Düzen İndeksi (LOI · Selüloz Düzeni)",
+      "formula_display": "A1429 / A897",
+      "num_center_cm1": 1429.0,
+      "den_center_cm1": 897.0,
+      "num_window_cm1": [
+        1412.0,
+        1445.0
+      ],
+      "num_base_cm1": [
+        1402.0,
+        1448.0
+      ],
+      "den_window_cm1": [
+        885.0,
+        910.0
+      ],
+      "den_base_cm1": [
+        870.0,
+        922.0
+      ],
+      "transform": "ratio",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated"
+      ],
+      "method_caveat_en": "Empirical/relative cellulose ordering metric only (never absolute XRD/NMR CI, Salem 2023). Lignin (~1425) and calcite (~1425) interfere in unbleached or ash-rich biomass; relatively moisture-insensitive (Cichosz 2020). Uncorrected ATR suppresses ratio (~0.63×).",
+      "method_caveat_tr": "Yalnızca ampirik/göreli selüloz düzen ölçütüdür (kesinlikle mutlak XRD/NMR kristallik % değildir, Salem 2023). Ağartılmamış veya külce zengin biyokütlede lignin (~1425) ve kalsit (~1425) girişim yapar; neme görece duyarsızdır (Cichosz 2020). Düzeltilmemiş ATR oranı ~0,63× bastırır.",
+      "source_ids": [
+        "nelson1964a",
+        "salem2023",
+        "poletto2014",
+        "auxenfans2017",
+        "cichosz2020",
+        "kristensen2008",
+        "kruer2018"
+      ]
+    },
+    {
+      "id": "TCI",
+      "code": "TCI",
+      "name_en": "Total Crystallinity Index",
+      "name_tr": "Toplam Kristallik İndeksi (TCI)",
+      "formula_display": "A1372 / A2900",
+      "num_center_cm1": 1372.0,
+      "den_center_cm1": 2900.0,
+      "num_window_cm1": [
+        1360.0,
+        1384.0
+      ],
+      "num_base_cm1": [
+        1348.0,
+        1395.0
+      ],
+      "den_window_cm1": [
+        2880.0,
+        2930.0
+      ],
+      "den_base_cm1": [
+        2800.0,
+        2985.0
+      ],
+      "transform": "ratio",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated"
+      ],
+      "method_caveat_en": "Relative index only (Salem 2023). Cuticular waxes/extractives (2920/2850) inflate denominator and depress TCI (Poletto 2014); moisture slightly reduces TCI (Cichosz 2020). Uncorrected ATR strongly INFLATES TCI (~2.11×) because dp ∝ 1/ν̃.",
+      "method_caveat_tr": "Yalnızca göreli indekstir (Salem 2023). Kütikül mumları/ekstraktifler (2920/2850) paydayı şişirip TCI'yi düşürür (Poletto 2014); nem TCI'yi hafifçe azaltır (Cichosz 2020). Düzeltilmemiş ATR dp ∝ 1/ν̃ nedeniyle TCI'yi ~2,11× şişirir.",
+      "source_ids": [
+        "nelson1964b",
+        "salem2023",
+        "poletto2014",
+        "cichosz2020",
+        "kruer2018",
+        "averett2008",
+        "mayerhofer2020"
+      ]
+    },
+    {
+      "id": "HBI",
+      "code": "HBI",
+      "name_en": "Hydrogen Bond Intensity",
+      "name_tr": "Hidrojen Bağı Şiddeti (HBI)",
+      "formula_display": "A3336 / A1336",
+      "num_center_cm1": 3336.0,
+      "den_center_cm1": 1336.0,
+      "num_window_cm1": [
+        3280.0,
+        3420.0
+      ],
+      "num_base_cm1": [
+        3000.0,
+        3680.0
+      ],
+      "den_window_cm1": [
+        1315.0,
+        1345.0
+      ],
+      "den_base_cm1": [
+        1298.0,
+        1358.0
+      ],
+      "transform": "ratio",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated"
+      ],
+      "method_caveat_en": "Height vs area conventions differ by ~10× (Poletto 2014 ~1.1–2.2 vs Auxenfans 2017 ~10.7–25.5); NEVER compare across conventions. Adsorbed moisture inflates HBI +30% (Cichosz 2020); 1336 cm⁻¹ is not amorphous-specific (Salem 2023). Uncorrected ATR strongly SUPPRESSES HBI (~0.40×, Tolvaj 2022).",
+      "method_caveat_tr": "Yükseklik ve alan yaklaşımları ~10× farklı ölçek verir (Poletto 2014 ~1,1–2,2; Auxenfans 2017 ~10,7–25,5); asla birbirleriyle kıyaslamayın. Adsorbe nem HBI'yi +%30 şişirir (Cichosz 2020); 1336 cm⁻¹ amorf-özgü değildir (Salem 2023). Düzeltilmemiş ATR HBI'yi ~0,40× bastırır (Tolvaj 2022).",
+      "source_ids": [
+        "salem2023",
+        "poletto2014",
+        "auxenfans2017",
+        "cichosz2020",
+        "oh2005",
+        "tolvaj2022"
+      ]
+    },
+    {
+      "id": "CELL_I_TO_II",
+      "code": "Cell I→II",
+      "name_en": "Cellulose I → II Polymorph Conversion Index",
+      "name_tr": "Selüloz I → II Polimorf Dönüşüm İndeksi",
+      "formula_display": "A1370 / A670",
+      "num_center_cm1": 1370.0,
+      "den_center_cm1": 670.0,
+      "num_window_cm1": [
+        1360.0,
+        1384.0
+      ],
+      "num_base_cm1": [
+        1348.0,
+        1395.0
+      ],
+      "den_window_cm1": [
+        658.0,
+        682.0
+      ],
+      "den_base_cm1": [
+        642.0,
+        696.0
+      ],
+      "transform": "ratio",
+      "profiles": [
+        "cellulose_pretreated"
+      ],
+      "method_caveat_en": "Salem (2023) Eq. 13 polymorph indicator. CAUTION: 670 cm⁻¹ directly overlaps atmospheric CO₂ bending (668 cm⁻¹) and sits near ZnSe/Ge/MCT low-wavenumber cutoffs; uncorrected ATR strongly suppresses ratio (~0.49×).",
+      "method_caveat_tr": "Salem (2023) Eş. 13 polimorf göstergesi. UYARI: 670 cm⁻¹ doğrudan atmosferik CO₂ eğilmesiyle (668 cm⁻¹) çakışır ve ZnSe/Ge/MCT kesimine yakındır; düzeltilmemiş ATR oranı ~0,49× bastırır.",
+      "source_ids": [
+        "salem2023",
+        "oh2005",
+        "liang1959",
+        "agarwal2021",
+        "pasieczna2018"
+      ]
+    },
+    {
+      "id": "LC1_LIGNIN_CARB_1372",
+      "code": "L/C₁",
+      "name_en": "Lignin / Carbohydrate Index (1510 / 1372)",
+      "name_tr": "Lignin / Karbonhidrat İndeksi L/C₁ (1510 / 1372)",
+      "formula_display": "A1510 / A1372",
+      "num_center_cm1": 1510.0,
+      "den_center_cm1": 1372.0,
+      "num_window_cm1": [
+        1498.0,
+        1522.0
+      ],
+      "num_base_cm1": [
+        1484.0,
+        1536.0
+      ],
+      "den_window_cm1": [
+        1360.0,
+        1384.0
+      ],
+      "den_base_cm1": [
+        1348.0,
+        1395.0
+      ],
+      "transform": "ratio",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "method_caveat_en": "Tracks relative lignin enrichment vs holocellulose using Tolvaj (2022) stable 1376/1372 cm⁻¹ wood standard. Nearly ATR-invariant (~0.91× depth factor); relative comparison within matched species/sampling mode only.",
+      "method_caveat_tr": "Tolvaj (2022) kararlı 1376/1372 cm⁻¹ odun standardıyla göreli lignin/holoselüloz değişimini izler. Neredeyse ATR-değişmezdir (~0,91× derinlik faktörü); yalnızca eşleşmiş tür ve ölçüm kipinde göreli karşılaştırma içindir.",
+      "source_ids": [
+        "pandey2003",
+        "tolvaj2022",
+        "colom2003",
+        "popescu2007",
+        "xu2013"
+      ]
+    },
+    {
+      "id": "LC2_LIGNIN_CARB_897",
+      "code": "L/C₂",
+      "name_en": "Lignin / Carbohydrate Index (1510 / 897)",
+      "name_tr": "Lignin / Karbonhidrat İndeksi L/C₂ (1510 / 897)",
+      "formula_display": "A1510 / A897",
+      "num_center_cm1": 1510.0,
+      "den_center_cm1": 897.0,
+      "num_window_cm1": [
+        1498.0,
+        1522.0
+      ],
+      "num_base_cm1": [
+        1484.0,
+        1536.0
+      ],
+      "den_window_cm1": [
+        885.0,
+        910.0
+      ],
+      "den_base_cm1": [
+        870.0,
+        922.0
+      ],
+      "transform": "ratio",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "cellulose_pretreated",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "method_caveat_en": "Sensitive to delignification or carbohydrate hydrolysis via β-glycosidic 897 cm⁻¹. Uncorrected ATR suppresses L/C₂ (~0.59×) because 897 cm⁻¹ penetrates ~1.68× deeper than 1510 cm⁻¹.",
+      "method_caveat_tr": "β-glikozidik 897 cm⁻¹ üzerinden delignifikasyon veya karbonhidrat hidrolizine duyarlıdır. Düzeltilmemiş ATR'de 897 cm⁻¹, 1510 cm⁻¹'e göre ~1,68× derine işlediğinden L/C₂ ~0,59× bastırılır.",
+      "source_ids": [
+        "pandey2003",
+        "kristensen2008",
+        "shi2018",
+        "kubovsky2020"
+      ]
+    },
+    {
+      "id": "CLL_CROSSLINKED_LIGNIN",
+      "code": "CLL",
+      "name_en": "Cross-Linked / Condensed Lignin Ratio",
+      "name_tr": "Çapraz Bağlı / Yoğunlaşmış Lignin Oranı (CLL)",
+      "formula_display": "A1508 / A1600",
+      "num_center_cm1": 1508.0,
+      "den_center_cm1": 1600.0,
+      "num_window_cm1": [
+        1498.0,
+        1522.0
+      ],
+      "num_base_cm1": [
+        1484.0,
+        1536.0
+      ],
+      "den_window_cm1": [
+        1582.0,
+        1615.0
+      ],
+      "den_base_cm1": [
+        1565.0,
+        1628.0
+      ],
+      "transform": "ratio",
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "isolated_lignin",
+        "thermochemical_torrefied_hydrochar"
+      ],
+      "method_caveat_en": "Auxenfans (2017) Table 3 lignin condensation/cross-linking index (nearly ATR-invariant: ~1.06×). Sensitive to pectin COO⁻ or adsorbed water overlapping 1600–1630 cm⁻¹.",
+      "method_caveat_tr": "Auxenfans (2017) Tablo 3 lignin yoğunlaşma/çapraz bağlanma indeksi (neredeyse ATR-değişmez: ~1,06×). 1600–1630 cm⁻¹ bölgesinde çakışan pektin COO⁻ veya adsorbe suya duyarlıdır.",
+      "source_ids": [
+        "auxenfans2017",
+        "rodrigues1998",
+        "huang2012",
+        "faix1991"
+      ]
+    },
+    {
+      "id": "SG_RATIO",
+      "code": "S/G",
+      "name_en": "Syringyl / Guaiacyl Lignin Ratio (+ log₁₀ A1595/A1509)",
+      "name_tr": "Siringil / Guaiasil Lignin Oranı (+ log₁₀ A1595/A1509)",
+      "formula_display": "A1327 / A1270  [companion: log₁₀(A1595 / A1509)]",
+      "num_center_cm1": 1327.0,
+      "den_center_cm1": 1270.0,
+      "num_window_cm1": [
+        1318.0,
+        1336.0
+      ],
+      "num_base_cm1": [
+        1304.0,
+        1348.0
+      ],
+      "den_window_cm1": [
+        1258.0,
+        1280.0
+      ],
+      "den_base_cm1": [
+        1254.0,
+        1292.0
+      ],
+      "transform": "ratio",
+      "companion": {
+        "label": "log10(A1595 / A1509)",
+        "num_center_cm1": 1595.0,
+        "den_center_cm1": 1509.0,
+        "num_window_cm1": [
+          1584.0,
+          1612.0
+        ],
+        "num_base_cm1": [
+          1566.0,
+          1626.0
+        ],
+        "den_window_cm1": [
+          1498.0,
+          1522.0
+        ],
+        "den_base_cm1": [
+          1484.0,
+          1536.0
+        ],
+        "transform": "log10_ratio"
+      },
+      "profiles": [
+        "raw_lignocellulosic_general",
+        "wood_softwood_G",
+        "wood_hardwood_GS",
+        "herbaceous_grass_HGS",
+        "isolated_lignin"
+      ],
+      "method_caveat_en": "Primary Lupoi (2014) I1327/I1270 is nearly ATR-invariant (~0.96×) but can overlap cellulose 1335/1317 cm⁻¹ in whole wood; companion Faix (1991)/Rodrigues (1998) log₁₀(A1595/A1509) tracks S vs G skeletal shift.",
+      "method_caveat_tr": "Birincil Lupoi (2014) I1327/I1270 neredeyse ATR-değişmezdir (~0,96×), ancak bütün odunda selüloz 1335/1317 cm⁻¹ ile çakışabilir; eşlik eden Faix (1991)/Rodrigues (1998) log₁₀(A1595/A1509) S/G iskelet kaymasını izler.",
+      "source_ids": [
+        "lupoi2014",
+        "faix1991",
+        "rodrigues1998",
+        "pandey1999",
+        "mun2021",
+        "huang2012"
+      ]
+    },
+    {
+      "id": "BIOCHAR_AROM_COND",
+      "code": "Char Arom/Cond",
+      "name_en": "Biochar Aromaticity & Condensation Index",
+      "name_tr": "Biyokömür Aromatiklik ve Yoğunlaşma İndeksi",
+      "formula_display": "A1600 / A2920  [companion: Area(885–750) / Area(1650–1500)]",
+      "num_center_cm1": 1600.0,
+      "den_center_cm1": 2920.0,
+      "num_window_cm1": [
+        1555.0,
+        1625.0
+      ],
+      "num_base_cm1": [
+        1515.0,
+        1665.0
+      ],
+      "den_window_cm1": [
+        2885.0,
+        2955.0
+      ],
+      "den_base_cm1": [
+        2810.0,
+        2995.0
+      ],
+      "transform": "ratio",
+      "companion": {
+        "label": "Area(885–750) / Area(1650–1500)",
+        "num_center_cm1": 818.0,
+        "den_center_cm1": 1575.0,
+        "num_window_cm1": [
+          750.0,
+          885.0
+        ],
+        "num_base_cm1": [
+          735.0,
+          900.0
+        ],
+        "den_window_cm1": [
+          1500.0,
+          1650.0
+        ],
+        "den_base_cm1": [
+          1485.0,
+          1675.0
+        ],
+        "transform": "area_only_ratio"
+      },
+      "profiles": [
+        "thermochemical_torrefied_hydrochar",
+        "pyrolysis_biochar_ash"
+      ],
+      "method_caveat_en": "Primary A1600/A2920 tracks aromatic-to-aliphatic evolution (high ATR bias ~1.83×; undefined when 2920 vanishes >600 °C). Companion Keiluweit (2010) Area(885–750)/Area(1650–1500) tracks ring condensation (high ATR bias ~1.93×; watch calcite 876 & SiO₂ 795 interference).",
+      "method_caveat_tr": "Birincil A1600/A2920 aromatik/alifatik dönüşümü izler (yüksek ATR sapması ~1,83×; >600 °C'de 2920 kaybolunca tanımsızlaşır). Eşlik eden Keiluweit (2010) Alan(885–750)/Alan(1650–1500) halka yoğunlaşmasını izler (yüksek ATR sapması ~1,93×; kalsit 876 ve SiO₂ 795 girişimine dikkat).",
+      "source_ids": [
+        "keiluweit2010",
+        "chen2008",
+        "guo1998",
+        "jindo2014",
+        "ilic2022",
+        "domingues2017",
+        "sevilla2009"
+      ]
+    }
+  ],
+  "corroboration_rules": [
+    {
+      "id": "CORR_CALCITE",
+      "name_en": "Calcite (CaCO₃) Mineral Triad",
+      "name_tr": "Kalsit (CaCO₃) Mineral Üçlüsü",
+      "required_min": 3,
+      "band_ids": [
+        "BIO25",
+        "BIO46",
+        "BIO52"
+      ],
+      "target_wns_cm1": [
+        1425,
+        876,
+        712
+      ],
+      "corroborated_en": "All 3 diagnostic calcite bands (ν₃ ~1425, ν₂ ~876, ν₄ ~712 cm⁻¹) co-occur; supports carbonate ash presence (confirm with HCl wash or XRD).",
+      "corroborated_tr": "3 tanısal kalsit bandının tamamı (ν₃ ~1425, ν₂ ~876, ν₄ ~712 cm⁻¹) birlikte gözleniyor; karbonat külü varlığını destekler (HCl yıkaması veya XRD ile doğrulayın).",
+      "partial_en": "Only subset of calcite triad observed; single-band overlap with lignin/CH₂ (~1425), biochar C–H (~876), or wax (~720) does NOT confirm calcite.",
+      "partial_tr": "Kalsit üçlüsünün yalnızca bir kısmı gözlendi; lignin/CH₂ (~1425), biyokömür C–H (~876) veya mum (~720) ile tek-bant çakışması kalsiti doğrulamaz.",
+      "source_ids": [
+        "singh2016",
+        "ilic2022",
+        "chia2012",
+        "parikh2014"
+      ],
+      "target_windows_cm1": [
+        [
+          1405.0,
+          1455.0
+        ],
+        [
+          868.0,
+          886.0
+        ],
+        [
+          706.0,
+          718.0
+        ]
+      ]
+    },
+    {
+      "id": "CORR_SILICA",
+      "name_en": "Biogenic Silica / Quartz (SiO₂) Triad",
+      "name_tr": "Biyojenik Silika / Kuvars (SiO₂) Üçlüsü",
+      "required_min": 3,
+      "band_ids": [
+        "BIO39",
+        "BIO50",
+        "BIO54"
+      ],
+      "target_wns_cm1": [
+        1086,
+        795,
+        468
+      ],
+      "corroborated_en": "All 3 diagnostic Si–O–Si modes (~1086 asym., ~795 sym., ~468 rock) co-occur; supports biogenic phytolith silica or quartz ash.",
+      "corroborated_tr": "3 tanısal Si–O–Si modunun tamamı (~1086 asim., ~795 sim., ~468 eğilme) birlikte gözleniyor; biyojenik fitolit silika veya kuvars külünü destekler.",
+      "partial_en": "Partial silica triad observed; 1086 cm⁻¹ alone frequently reflects polysaccharide C–O rather than SiO₂ (also check <650 cm⁻¹ ATR cutoff for 468 cm⁻¹).",
+      "partial_tr": "Kısmi silika üçlüsü gözlendi; 1086 cm⁻¹ tek başına SiO₂ yerine polisakkarit C–O olabilir (468 cm⁻¹ için <650 cm⁻¹ ATR kesimini de kontrol edin).",
+      "source_ids": [
+        "jindo2014",
+        "wang2018",
+        "xiao2014",
+        "singh2016",
+        "parikh2014"
+      ],
+      "target_windows_cm1": [
+        [
+          1065.0,
+          1110.0
+        ],
+        [
+          780.0,
+          808.0
+        ],
+        [
+          445.0,
+          485.0
+        ]
+      ]
+    },
+    {
+      "id": "CORR_OXALATE",
+      "name_en": "Calcium Oxalate (Whewellite) Quartet",
+      "name_tr": "Kalsiyum Okzalat (Whewellit) Dörtlüsü",
+      "required_min": 3,
+      "band_ids": [
+        "BIO18",
+        "BIO30",
+        "BIO50",
+        "BIO54"
+      ],
+      "target_wns_cm1": [
+        1618,
+        1317,
+        781,
+        518
+      ],
+      "corroborated_en": "≥3 of 4 whewellite calcium oxalate bands (1618, 1317, 781, 518 cm⁻¹) co-occur; supports biomineral Ca-oxalate in bark/wood/char.",
+      "corroborated_tr": "4 whewellit kalsiyum okzalat bandından ≥3 tanesi (1618, 1317, 781, 518 cm⁻¹) birlikte gözleniyor; kabuk/odun/karda biyomineral Ca-okzalat varlığını destekler.",
+      "partial_en": "Partial oxalate bands observed; 1317 cm⁻¹ alone overlaps cellulose CH₂ wagging and 1618 overlaps pectin COO⁻.",
+      "partial_tr": "Kısmi okzalat bantları gözlendi; 1317 cm⁻¹ tek başına selüloz CH₂ sallanmasıyla, 1618 ise pektin COO⁻ ile çakışır.",
+      "source_ids": [
+        "monje2002",
+        "singh2016"
+      ],
+      "target_windows_cm1": [
+        [
+          1608.0,
+          1628.0
+        ],
+        [
+          1310.0,
+          1326.0
+        ],
+        [
+          774.0,
+          786.0
+        ],
+        [
+          505.0,
+          530.0
+        ]
+      ]
+    },
+    {
+      "id": "CORR_WAX",
+      "name_en": "Cuticular Wax / Aliphatic Lipid Triplet",
+      "name_tr": "Kütikül Mumu / Alifatik Lipit Üçlüsü",
+      "required_min": 3,
+      "band_ids": [
+        "BIO10",
+        "BIO12",
+        "BIO52"
+      ],
+      "target_wns_cm1": [
+        2920,
+        2850,
+        724
+      ],
+      "corroborated_en": "Aliphatic methylene triplet (2920, 2850, and 724 cm⁻¹) co-occurs; supports long-chain cuticular waxes/lipids (caution: can depress cellulose TCI).",
+      "corroborated_tr": "Alifatik metilen üçlüsü (2920, 2850 ve 724 cm⁻¹) birlikte gözleniyor; uzun zincirli kütikül mumları/lipitleri destekler (uyarı: selüloz TCI'sini düşürebilir).",
+      "partial_en": "Partial aliphatic CH bands observed; 2920/2850 without 724 cm⁻¹ may reflect short aliphatic chains or lignin methoxyls.",
+      "partial_tr": "Kısmi alifatik CH bantları gözlendi; 724 cm⁻¹ olmadan 2920/2850 kısa alifatik zincirler veya lignin metoksillerinden kaynaklanabilir.",
+      "source_ids": [
+        "tsaousis2025",
+        "kristensen2008",
+        "largo2014",
+        "poletto2014",
+        "himmelsbach2002"
+      ],
+      "target_windows_cm1": [
+        [
+          2910.0,
+          2935.0
+        ],
+        [
+          2840.0,
+          2862.0
+        ],
+        [
+          718.0,
+          734.0
+        ]
+      ]
+    },
+    {
+      "id": "CORR_BIOCHAR_AROM",
+      "name_en": "Biochar Condensed Aromatic C–H oop Triplet",
+      "name_tr": "Biyokömür Yoğunlaşmış Aromatik C–H oop Üçlüsü",
+      "required_min": 3,
+      "band_ids": [
+        "BIO46",
+        "BIO49",
+        "BIO51"
+      ],
+      "target_wns_cm1": [
+        876,
+        814,
+        750
+      ],
+      "corroborated_en": "All 3 condensed aromatic C–H out-of-plane bands (876, 814, 750 cm⁻¹) co-occur; supports polyaromatic biochar ring condensation (typically ≥450–500 °C).",
+      "corroborated_tr": "3 yoğunlaşmış aromatik C–H düzlem dışı bandının tamamı (876, 814, 750 cm⁻¹) birlikte gözleniyor; poliaromatik biyokömür halka yoğunlaşmasını (genellikle ≥450–500 °C) destekler.",
+      "partial_en": "Partial aromatic oop bands observed; check for calcite (876) or lignin (814) overlap before inferring biochar condensation.",
+      "partial_tr": "Kısmi aromatik oop bantları gözlendi; biyokömür yoğunlaşması yorumundan önce kalsit (876) veya lignin (814) çakışmasını kontrol edin.",
+      "source_ids": [
+        "keiluweit2010",
+        "domingues2017",
+        "ilic2022",
+        "pasieczna2018",
+        "guo1998"
+      ],
+      "target_windows_cm1": [
+        [
+          868.0,
+          890.0
+        ],
+        [
+          802.0,
+          832.0
+        ],
+        [
+          740.0,
+          765.0
+        ]
+      ]
+    },
+    {
+      "id": "CORR_G_LIGNIN",
+      "name_en": "Guaiacyl (G) Lignin Diagnostic Triad",
+      "name_tr": "Guaiasil (G) Lignin Tanısal Üçlüsü",
+      "required_min": 3,
+      "band_ids": [
+        "BIO32",
+        "BIO36",
+        "BIO47"
+      ],
+      "target_wns_cm1": [
+        1268,
+        1142,
+        856
+      ],
+      "corroborated_en": "All 3 G-lignin markers (1268, 1142, 856 cm⁻¹) co-occur; strongly supports guaiacyl-rich (softwood or G/S) lignin.",
+      "corroborated_tr": "3 G-lignin işaretçisinin tamamı (1268, 1142, 856 cm⁻¹) birlikte gözleniyor; guaiasilce zengin (iğne yapraklı veya G/S) lignini güçlü biçimde destekler.",
+      "partial_en": "Partial G-lignin markers observed; 1142 cm⁻¹ often appears as a shoulder requiring 2nd-derivative resolution.",
+      "partial_tr": "Kısmi G-lignin işaretçileri gözlendi; 1142 cm⁻¹ çoğunlukla 2. türev çözünürlüğü gerektiren bir omuz olarak görünür.",
+      "source_ids": [
+        "faix1991",
+        "lupoi2014",
+        "traore2018",
+        "pandey1999"
+      ],
+      "target_windows_cm1": [
+        [
+          1260.0,
+          1282.0
+        ],
+        [
+          1135.0,
+          1150.0
+        ],
+        [
+          848.0,
+          868.0
+        ]
+      ]
+    },
+    {
+      "id": "CORR_S_LIGNIN",
+      "name_en": "Syringyl (S) Lignin Diagnostic Triad",
+      "name_tr": "Siringil (S) Lignin Tanısal Üçlüsü",
+      "required_min": 3,
+      "band_ids": [
+        "BIO29",
+        "BIO37",
+        "BIO48"
+      ],
+      "target_wns_cm1": [
+        1327,
+        1126,
+        834
+      ],
+      "corroborated_en": "All 3 S-lignin markers (1327, 1126, 834 cm⁻¹) co-occur; strongly supports syringyl-bearing hardwood or HGS lignin.",
+      "corroborated_tr": "3 S-lignin işaretçisinin tamamı (1327, 1126, 834 cm⁻¹) birlikte gözleniyor; siringil içeren geniş yapraklı odun veya HGS lignini güçlü biçimde destekler.",
+      "partial_en": "Partial S-lignin markers observed; 1327 cm⁻¹ alone can overlap cellulose 1335/1317 cm⁻¹.",
+      "partial_tr": "Kısmi S-lignin işaretçileri gözlendi; 1327 cm⁻¹ tek başına selüloz 1335/1317 cm⁻¹ ile çakışabilir.",
+      "source_ids": [
+        "faix1991",
+        "lupoi2014",
+        "mun2021",
+        "pandey1999",
+        "popescu2007"
+      ],
+      "target_windows_cm1": [
+        [
+          1320.0,
+          1336.0
+        ],
+        [
+          1118.0,
+          1135.0
+        ],
+        [
+          824.0,
+          842.0
+        ]
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "baker2014",
+      "cite_key": "Bak14",
+      "entry_type": "article",
+      "authors": [
+        "Baker, Matthew J",
+        "Trevisan, Júlio",
+        "Bassan, Paul",
+        "Bhargava, Rohit",
+        "Butler, Holly J",
+        "Dorling, Konrad M",
+        "Fielden, Peter R",
+        "Fogarty, Simon W",
+        "Fullwood, Nigel J",
+        "Heys, Kelly A",
+        "Hughes, Caryn",
+        "Lasch, Peter",
+        "Martin-Hirsch, Pierre L",
+        "Obinaju, Blessing",
+        "Sockalingum, Ganesh D",
+        "Sulé-Suso, Josep",
+        "Strong, Rebecca J",
+        "Walsh, Michael J",
+        "Wood, Bayden R",
+        "Gardner, Peter",
+        "Martin, Francis L"
+      ],
+      "short_authors": "Baker et al.",
+      "year": 2014,
+      "title": "Using Fourier transform IR spectroscopy to analyze biological materials",
+      "journal": "Nature Protocols",
+      "volume": "9",
+      "issue": "8",
+      "pages": "1771-1791",
+      "issn": "1754-2189",
+      "doi": "10.1038/nprot.2014.110",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "optics",
+        "atr",
+        "artifact",
+        "protocol",
+        "biological"
+      ],
+      "verified_scope_en": "Nature Protocols biological FTIR standard: ATR 1–2 µm penetration depth (1800–900 cm⁻¹), diamond/ZnSe/Ge/Si IRE cutoffs, H₂O vapor 3900–3600 & 1950–1350 cm⁻¹, CO₂ 2350/668 cm⁻¹, Beer–Lambert nonlinearity A>1.2 (MCT) / >1.5 (DTGS), 2nd-derivative & rubberband baseline.",
+      "verified_scope_tr": "Nature Protocols biyolojik FTIR standardı: ATR 1–2 µm nüfuz derinliği (1800–900 cm⁻¹), elmas/ZnSe/Ge/Si IRE kesimleri, H₂O buharı 3900–3600 ve 1950–1350 cm⁻¹, CO₂ 2350/668 cm⁻¹, Beer–Lambert doğrusalsızlık sınırı A>1,2 (MCT) / >1,5 (DTGS), 2. türev ve rubberband taban çizgisi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "mayerhofer2020",
+      "cite_key": "May20",
+      "entry_type": "article",
+      "authors": [
+        "Mayerhöfer, Thomas G.",
+        "Pahlow, Susanne",
+        "Popp, Jürgen"
+      ],
+      "short_authors": "Mayerhöfer et al.",
+      "year": 2020,
+      "title": "The Bouguer-Beer-Lambert Law: Shining Light on the Obscure",
+      "journal": "ChemPhysChem",
+      "volume": "21",
+      "issue": "18",
+      "pages": "2029-2046",
+      "issn": "1439-4235",
+      "doi": "10.1002/cphc.202000464",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "optics",
+        "beer-lambert",
+        "atr",
+        "theory"
+      ],
+      "verified_scope_en": "Exact Bouguer–Beer–Lambert limiting conditions; ATR A=log10(R0/R) linear only for weak absorbers (k<0.1); effective penetration thickness scales with wavelength (~1/ν̃); anomalous dispersion red-shifts strong bands.",
+      "verified_scope_tr": "Kesin Bouguer–Beer–Lambert sınır koşulları; ATR A=log10(R0/R) yalnızca zayıf soğurucularda (k<0,1) doğrusaldır; etkin nüfuz kalınlığı dalga boyuyla (~1/ν̃) büyür; anormal dağılım güçlü bantları düşük dalga sayısına kaydırır.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "tolvaj2022",
+      "cite_key": "Tol22",
+      "entry_type": "article",
+      "authors": [
+        "Tolvaj, Laszlo"
+      ],
+      "short_authors": "Tolvaj",
+      "year": 2022,
+      "title": "Traditions, anomalies, mistakes and recommendations in infrared spectrum measurement for wood",
+      "journal": "Wood Science and Technology",
+      "volume": "56",
+      "issue": "6",
+      "pages": "1819-1834",
+      "issn": "0043-7719",
+      "doi": "10.1007/s00226-022-01425-7",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "wood",
+        "atr",
+        "artifact",
+        "lignin",
+        "cellulose"
+      ],
+      "verified_scope_en": "Diamond ATR intrinsic attenuation 2600–1600 cm⁻¹ (~20× background drop affecting 1800–1600 carbonyl & CO₂ 2360); uncorrected ATR suppresses OH ~3461; dirty-crystal negative peaks; stable internal wood standard 1376 cm⁻¹; poplar Table 1 bands.",
+      "verified_scope_tr": "Elmas ATR içsel zayıflaması 2600–1600 cm⁻¹ (~20× arka plan düşüşü, 1800–1600 karbonil ve CO₂ 2360 etkilenir); düzeltilmemiş ATR ~3461 OH bandını bastırır; kirli kristal negatif pikleri; kararlı odun iç standardı 1376 cm⁻¹; kavak Tablo 1 bantları.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "pasieczna2018",
+      "cite_key": "Pas18",
+      "entry_type": "article",
+      "authors": [
+        "Pasieczna-Patkowska, Sylwia",
+        "Madej, Jarosław"
+      ],
+      "short_authors": "Pasieczna-Patkowska & Madej",
+      "year": 2018,
+      "title": "Comparison of photoacoustic, diffuse reflectance, attenuated total reflectance and transmission infrared spectroscopy for the study of biochars",
+      "journal": "Polish Journal of Chemical Technology",
+      "volume": "20",
+      "issue": "4",
+      "pages": "75-83",
+      "issn": "1899-4741",
+      "doi": "10.2478/pjct-2018-0057",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "biochar",
+        "atr",
+        "drifts",
+        "kbr",
+        "artifact"
+      ],
+      "verified_scope_en": "Biochar PAS vs DRIFTS vs ATR vs KBr comparison: ATR strengthens long-wavelength bands and shifts ~1580→1556 cm⁻¹; negative ATR peaks from crystal contamination/CO₂/H₂O; biochar aromatic/aliphatic & CO₂ 670 cm⁻¹ bands.",
+      "verified_scope_tr": "Biyokömür PAS, DRIFTS, ATR ve KBr karşılaştırması: ATR uzun dalga boylu bantları güçlendirir ve ~1580→1556 cm⁻¹ kaydırır; kristal kirliliği/CO₂/H₂O kaynaklı negatif ATR pikleri; biyokömür aromatik/alifatik ve 670 cm⁻¹ CO₂ bantları.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "gogna2018",
+      "cite_key": "Gog17",
+      "entry_type": "article",
+      "authors": [
+        "Gogna, Mohit",
+        "Goacher, Robyn E."
+      ],
+      "short_authors": "Gogna & Goacher",
+      "year": 2018,
+      "title": "Comparison of Three Fourier Transform Infrared Spectroscopy Sampling Techniques for Distinction between Lignocellulose Samples",
+      "journal": "BioResources",
+      "volume": "13",
+      "issue": "1",
+      "pages": "846-860",
+      "issn": "1930-2126",
+      "doi": "10.15376/biores.13.1.846-860",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "wood",
+        "sampling",
+        "atr",
+        "kbr",
+        "drifts"
+      ],
+      "verified_scope_en": "Sampling-mode SNR comparison on birch/spruce lignocellulose (ATR ~1700, KBr ~350, DRIFTS ~78) and particle-size dependence.",
+      "verified_scope_tr": "Huş ve ladin lignoselülozunda ölçüm kipi SNR karşılaştırması (ATR ~1700, KBr ~350, DRIFTS ~78) ve parçacık boyutu bağımlılığı.",
+      "curator_exclusions": [
+        "Curator scope rule: cited strictly for sampling-mode SNR and particle-size effects; NOT cited for diamond 2-phonon absorption or ZnSe low-wavenumber cutoff."
+      ]
+    },
+    {
+      "id": "salem2023",
+      "cite_key": "Sal23",
+      "entry_type": "article",
+      "authors": [
+        "Salem, Khandoker Samaher",
+        "Kasera, Nitesh Kumar",
+        "Rahman, Md. Ashiqur",
+        "Jameel, Hasan",
+        "Habibi, Youssef",
+        "Eichhorn, Stephen J.",
+        "French, Alfred D.",
+        "Pal, Lokendra",
+        "Lucia, Lucian A."
+      ],
+      "short_authors": "Salem et al.",
+      "year": 2023,
+      "title": "Comparison and assessment of methods for cellulose crystallinity determination",
+      "journal": "Chemical Society Reviews",
+      "volume": "52",
+      "issue": "18",
+      "pages": "6417-6446",
+      "issn": "0306-0012",
+      "doi": "10.1039/d2cs00569g",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "cellulose",
+        "crystallinity",
+        "indices",
+        "polymorph"
+      ],
+      "verified_scope_en": "Chemical Society Reviews assessment of cellulose crystallinity: LOI A1429/A893 (ATR 1428/897), TCI A1372/A2900 (ATR 1372/2898), HBI A3336/A1336, Cellulose I→II A1370/A670 (Eq. 13); empirical/relative indices only; warns 1336 cm⁻¹ is not reliably amorphous-specific.",
+      "verified_scope_tr": "Selüloz kristallik yöntemlerinin Chemical Society Reviews değerlendirmesi: LOI A1429/A893 (ATR 1428/897), TCI A1372/A2900 (ATR 1372/2898), HBI A3336/A1336, Selüloz I→II A1370/A670 (Eş. 13); yalnızca göreli/ampirik indekslerdir; 1336 cm⁻¹ bandının amorf-özgü olmadığı uyarısı.",
+      "curator_exclusions": [
+        "Curator caution: FTIR crystallinity indices (LOI/TCI/HBI) are empirical/relative ordering metrics only, never absolute XRD/NMR crystallinity percentages; 1336 cm⁻¹ is not purely amorphous."
+      ]
+    },
+    {
+      "id": "poletto2014",
+      "cite_key": "Pol14",
+      "entry_type": "article",
+      "authors": [
+        "Poletto, Matheus",
+        "Ornaghi, Heitor",
+        "Zattera, Ademir"
+      ],
+      "short_authors": "Poletto et al.",
+      "year": 2014,
+      "title": "Native Cellulose: Structure, Characterization and Thermal Properties",
+      "journal": "Materials",
+      "volume": "7",
+      "issue": "9",
+      "pages": "6105-6119",
+      "issn": "1996-1944",
+      "doi": "10.3390/ma7096105",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "cellulose",
+        "crystallinity",
+        "indices",
+        "h-bond"
+      ],
+      "verified_scope_en": "Native cellulose FTIR indices (TCI H1372/H2900, LOI H1429/H897, HBI A3400/A1320: 1.12–2.24) and OH sub-bands (3567, 3423, 3342, 3278 Iβ, 3221 Iα); warns extractives (2920/2850) depress TCI and bound water inflates HBI.",
+      "verified_scope_tr": "Doğal selüloz FTIR indeksleri (TCI H1372/H2900, LOI H1429/H897, HBI A3400/A1320: 1,12–2,24) ve OH alt bantları (3567, 3423, 3342, 3278 Iβ, 3221 Iα); ekstraktiflerin (2920/2850) TCI'yi düşürdüğü ve bağlı suyun HBI'yi şişirdiği uyarısı.",
+      "curator_exclusions": [
+        "Curator note: peak-height vs integrated-area convention and local baseline anchor points are not fully specified in the original paper; EZFTIR computes both conventions explicitly."
+      ]
+    },
+    {
+      "id": "auxenfans2017",
+      "cite_key": "Aux17",
+      "entry_type": "article",
+      "authors": [
+        "Auxenfans, Thomas",
+        "Crônier, David",
+        "Chabbert, Brigitte",
+        "Paës, Gabriel"
+      ],
+      "short_authors": "Auxenfans et al.",
+      "year": 2017,
+      "title": "Understanding the structural and chemical changes of plant biomass following steam explosion pretreatment",
+      "journal": "Biotechnology for Biofuels",
+      "volume": "10",
+      "issue": "1",
+      "pages": "36",
+      "issn": "1754-6834",
+      "doi": "10.1186/s13068-017-0718-z",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "pretreatment",
+        "biomass",
+        "indices",
+        "lignin",
+        "cellulose"
+      ],
+      "verified_scope_en": "Steam-explosion plant biomass FTIR Table 3: LOI A1423/A897 (0.74–1.77), HBI A3400/A1323 (10.7–25.5 on area scale vs ~1–2 on height scale), CLL A1508/A1600 (0.91–2.94).",
+      "verified_scope_tr": "Buhar patlatmalı bitki biyokütlesi FTIR Tablo 3: LOI A1423/A897 (0,74–1,77), HBI A3400/A1323 (alan ölçeğinde 10,7–25,5; yükseklik ölçeğindeki ~1–2 ile kıyaslanamaz), CLL A1508/A1600 (0,91–2,94).",
+      "curator_exclusions": [
+        "Curator exclusion: rejected swapped prose description of 1508 vs 1463 cm⁻¹ in original text; normative assignments use Table 3 and Faix (1991) verified values."
+      ]
+    },
+    {
+      "id": "hishikawa2017",
+      "cite_key": "His17",
+      "entry_type": "article",
+      "authors": [
+        "Hishikawa, Yukako",
+        "Togawa, Eiji",
+        "Kondo, Tetsuo"
+      ],
+      "short_authors": "Hishikawa et al.",
+      "year": 2017,
+      "title": "Characterization of Individual Hydrogen Bonds in Crystalline Regenerated Cellulose Using Resolved Polarized FTIR Spectra",
+      "journal": "ACS Omega",
+      "volume": "2",
+      "issue": "4",
+      "pages": "1469-1476",
+      "issn": "2470-1343",
+      "doi": "10.1021/acsomega.6b00364",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "cellulose",
+        "polymorph",
+        "h-bond"
+      ],
+      "verified_scope_en": "Polarized FTIR of crystalline regenerated Cellulose II OH stretching bands (Table 1): 3491 & 3447 cm⁻¹ (intramolecular //) and 3353, 3276, 3162 cm⁻¹ (intermolecular ⊥).",
+      "verified_scope_tr": "Kristal rejenere Selüloz II'nin polarize FTIR OH gerilme bantları (Tablo 1): 3491 ve 3447 cm⁻¹ (molekül içi //) ile 3353, 3276, 3162 cm⁻¹ (moleküller arası ⊥).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "cichosz2020",
+      "cite_key": "Cic20",
+      "entry_type": "article",
+      "authors": [
+        "Cichosz, Stefan",
+        "Masek, Anna"
+      ],
+      "short_authors": "Cichosz & Masek",
+      "year": 2020,
+      "title": "IR Study on Cellulose with the Varied Moisture Contents: Insight into the Supramolecular Structure",
+      "journal": "Materials",
+      "volume": "13",
+      "issue": "20",
+      "pages": "4573",
+      "issn": "1996-1944",
+      "doi": "10.3390/ma13204573",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "cellulose",
+        "moisture",
+        "indices"
+      ],
+      "verified_scope_en": "Moisture dependence (0.4→8.0 wt%) of cellulose FTIR: HBI rises 1.31→1.70 (+30%), TCI drops 1.39→1.31, LOI remains stable 0.56→0.57; adsorbed water bend at 1640 cm⁻¹ unobservable below 1 wt% moisture.",
+      "verified_scope_tr": "Selüloz FTIR'nin nem bağımlılığı (%0,4→8,0 ağırlıkça): HBI 1,31→1,70 (%+30) artar, TCI 1,39→1,31 düşer, LOI 0,56→0,57 kararlı kalır; 1640 cm⁻¹ adsorbe su eğilmesi %1 nem altında gözlenmez.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "traore2018",
+      "cite_key": "Tra17",
+      "entry_type": "article",
+      "authors": [
+        "Traoré, Mohamed",
+        "Kaal, Joeri",
+        "Martínez Cortizas, Antonio"
+      ],
+      "short_authors": "Traoré et al.",
+      "year": 2018,
+      "title": "Differentiation between pine woods according to species and growing location using FTIR-ATR",
+      "journal": "Wood Science and Technology",
+      "volume": "52",
+      "issue": "2",
+      "pages": "487-504",
+      "issn": "0043-7719",
+      "doi": "10.1007/s00226-017-0967-9",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "wood",
+        "softwood",
+        "atr",
+        "lignin",
+        "hemicellulose"
+      ],
+      "verified_scope_en": "Pine wood ATR-FTIR Table 2: mannan 805, G-lignin 825/860/1265, β-glycosidic 900, cellulose 985–1155 & 1315, lignin 1425/1465/1510/1590, pine resin acid C=O 1690, xylan acetyl 1730 cm⁻¹.",
+      "verified_scope_tr": "Çam odunu ATR-FTIR Tablo 2: mannan 805, G-lignin 825/860/1265, β-glikozidik 900, selüloz 985–1155 ve 1315, lignin 1425/1465/1510/1590, reçine asidi C=O 1690, ksilan asetil 1730 cm⁻¹.",
+      "curator_exclusions": [
+        "Curator exclusions: rejected Table 2 row 17 (1335 cm⁻¹ misassigned as methoxy-cellulose), row 19 (1385 cm⁻¹ misassigned as C–O), row 23 (1510 cm⁻¹ misassigned as extractive C=O), and inverted Fig. 7 caption."
+      ]
+    },
+    {
+      "id": "kubovsky2020",
+      "cite_key": "Kub20",
+      "entry_type": "article",
+      "authors": [
+        "Kubovský, Ivan",
+        "Kačíková, Danica",
+        "Kačík, František"
+      ],
+      "short_authors": "Kubovský et al.",
+      "year": 2020,
+      "title": "Structural Changes of Oak Wood Main Components Caused by Thermal Modification",
+      "journal": "Polymers",
+      "volume": "12",
+      "issue": "2",
+      "pages": "485",
+      "issn": "2073-4360",
+      "doi": "10.3390/polym12020485",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "wood",
+        "hardwood",
+        "thermal",
+        "lignin",
+        "cellulose",
+        "hemicellulose"
+      ],
+      "verified_scope_en": "Thermal modification of oak wood (160–210 °C) separated into lignin, holocellulose, and cellulose fractions: carbonyl shift 1723→1708, xylan loss 1732/1241, lignin skeletal shift 1505→1512, G 1267 vs S 1219, cellulose 1429/1368/1160/1030/897.",
+      "verified_scope_tr": "Meşe odununun ısıl modifikasyonu (160–210 °C) lignin, holoselüloz ve selüloz fraksiyonlarında: karbonil kayması 1723→1708, ksilan kaybı 1732/1241, lignin iskelet kayması 1505→1512, G 1267 / S 1219, selüloz 1429/1368/1160/1030/897.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "kristensen2008",
+      "cite_key": "Kri08",
+      "entry_type": "article",
+      "authors": [
+        "Kristensen, Jan B",
+        "Thygesen, Lisbeth G",
+        "Felby, Claus",
+        "Jorgensen, Henning",
+        "Elder, Thomas"
+      ],
+      "short_authors": "Kristensen et al.",
+      "year": 2008,
+      "title": "Cell wall structural changes in wheat straw pretreated for bioethanol production",
+      "journal": "Biotechnology for Biofuels",
+      "volume": "1",
+      "issue": "1",
+      "pages": "5",
+      "issn": "1754-6834",
+      "doi": "10.1186/1754-6834-1-5",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "herbaceous",
+        "straw",
+        "pretreatment",
+        "atr",
+        "wax"
+      ],
+      "verified_scope_en": "Wheat straw ATR-FTIR (4000–700 cm⁻¹) across bioethanol pretreatment: cuticular wax 2920/2850, hemicellulose ester 1735, lignin 1595/1510, cellulose LOI 1429/893.",
+      "verified_scope_tr": "Biyoetanol ön işlemi boyunca buğday samanı ATR-FTIR (4000–700 cm⁻¹): kütikül mumu 2920/2850, hemiselüloz esteri 1735, lignin 1595/1510, selüloz LOI 1429/893.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "shi2018",
+      "cite_key": "Shi18",
+      "entry_type": "article",
+      "authors": [
+        "Shi, Jiangtao",
+        "Lu, Yu",
+        "Zhang, Yaoli",
+        "Cai, Liping",
+        "Shi, Sheldon Q."
+      ],
+      "short_authors": "Shi et al.",
+      "year": 2018,
+      "title": "Effect of thermal treatment with water, H2SO4 and NaOH aqueous solution on color, cell wall and chemical structure of poplar wood",
+      "journal": "Scientific Reports",
+      "volume": "8",
+      "issue": "1",
+      "pages": "17735",
+      "issn": "2045-2322",
+      "doi": "10.1038/s41598-018-36086-9",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "wood",
+        "hardwood",
+        "pretreatment",
+        "lignin",
+        "pseudo-lignin"
+      ],
+      "verified_scope_en": "Poplar wood water/H₂SO₄/NaOH thermal treatment: xylan 1739/1740 & 1246 vanish, unconjugated ketone/pseudo-lignin 1714 appears, G 1595 vs S 1609, 1504→1512 shift, β-glycosidic 897 loss under acid.",
+      "verified_scope_tr": "Kavak odunu su/H₂SO₄/NaOH ısıl işlemi: ksilan 1739/1740 ve 1246 kaybolur, konjuge olmayan keton/psödo-lignin 1714 belirir, G 1595 / S 1609, 1504→1512 kayması, asitte 897 β-glikozidik kaybı.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "szymanska2013",
+      "cite_key": "Szy12",
+      "entry_type": "article",
+      "authors": [
+        "Szymańska-Chargot, Monika",
+        "Zdunek, Artur"
+      ],
+      "short_authors": "Szymańska-Chargot & Zdunek",
+      "year": 2013,
+      "title": "Use of FT-IR Spectra and PCA to the Bulk Characterization of Cell Wall Residues of Fruits and Vegetables Along a Fraction Process",
+      "journal": "Food Biophysics",
+      "volume": "8",
+      "issue": "1",
+      "pages": "29-42",
+      "issn": "1557-1858",
+      "doi": "10.1007/s11483-012-9279-7",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "cell-wall",
+        "pectin",
+        "hemicellulose",
+        "cellulose",
+        "protein"
+      ],
+      "verified_scope_en": "Plant cell wall fractionation Table 1 (cellulose, pectin, xyloglucan): pectin 1740–1730, COO⁻ 1630–1600 & 1410, 1243, 1146, 1093, 1014, 954; xyloglucan 1147, 1071, 1042, 941, 893; protein 1650/1550; water 1640.",
+      "verified_scope_tr": "Bitki hücre duvarı fraksiyonlaması Tablo 1 (selüloz, pektin, ksiloglukan): pektin 1740–1730, COO⁻ 1630–1600 ve 1410, 1243, 1146, 1093, 1014, 954; ksiloglukan 1147, 1071, 1042, 941, 893; protein 1650/1550; su 1640.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "largo2014",
+      "cite_key": "Lar14",
+      "entry_type": "article",
+      "authors": [
+        "Largo-Gosens, Asier",
+        "Hernández-Altamirano, Mabel",
+        "García-Calvo, Laura",
+        "Alonso-Simón, Ana",
+        "Álvarez, Jesús",
+        "Acebes, José L."
+      ],
+      "short_authors": "Largo-Gosens et al.",
+      "year": 2014,
+      "title": "Fourier transform mid infrared spectroscopy applications for monitoring the structural plasticity of plant cell walls",
+      "journal": "Frontiers in Plant Science",
+      "volume": "5",
+      "issue": "",
+      "pages": "303",
+      "issn": "1664-462X",
+      "doi": "10.3389/fpls.2014.00303",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "cell-wall",
+        "pectin",
+        "lignin",
+        "wax",
+        "cellulose"
+      ],
+      "verified_scope_en": "Plant cell-wall MIR synthesis Table 1: uronic ester 1740, phenolic ester 1720, de-esterified pectin 1600–1630/1420, protein 1650/1550, lignin 1595/1510/1330 S/1270 G, cellulose 1367–900, arabinogalactan 1139/1078/1043, wax/suberin 2920/2850/1470.",
+      "verified_scope_tr": "Bitki hücre duvarı MIR sentezi Tablo 1: üronik ester 1740, fenolik ester 1720, de-esterifiye pektin 1600–1630/1420, protein 1650/1550, lignin 1595/1510/1330 S/1270 G, selüloz 1367–900, arabinogalaktan 1139/1078/1043, mum/suberin 2920/2850/1470.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "tsaousis2025",
+      "cite_key": "Tsa25",
+      "entry_type": "article",
+      "authors": [
+        "Tsaousis, Panagiotis C.",
+        "Sarafidou, Mirva",
+        "Soto Beobide, Amaia",
+        "Mathioudakis, Georgios N.",
+        "Filippi, Katiana",
+        "Bartzialis, Dimitrios",
+        "Andrikopoulos, Konstantinos S.",
+        "Giannoulis, Kyriakos D.",
+        "Danalatos, Nicholaos G.",
+        "Koutinas, Apostolos A.",
+        "Voyiatzis, George A."
+      ],
+      "short_authors": "Tsaousis et al.",
+      "year": 2025,
+      "title": "Quantification of plant biomass composition via a single FTIR absorption spectrum supported by reference component extraction/isolation protocols",
+      "journal": "Biomass Conversion and Biorefinery",
+      "volume": "15",
+      "issue": "18",
+      "pages": "25273-25288",
+      "issn": "2190-6815",
+      "doi": "10.1007/s13399-025-06858-1",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "biomass",
+        "kbr",
+        "wax",
+        "protein",
+        "lignin",
+        "pectin"
+      ],
+      "verified_scope_en": "Single-spectrum KBr plant biomass component Table 2: cellulose 895, hemicellulose 1740/1245–1250, lignin 1508/855/815, pectin 915, fats/waxes 3010/2950/2919/2849/720/728, protein 1545.",
+      "verified_scope_tr": "Tek spektrumlu KBr bitki biyokütlesi bileşen Tablo 2: selüloz 895, hemiselüloz 1740/1245–1250, lignin 1508/855/815, pektin 915, yağ/mumlar 3010/2950/2919/2849/720/728, protein 1545.",
+      "curator_exclusions": [
+        "Curator audit note: Table 3 hemicellulose quantification divergence is 27.4% (prose states <25%); used strictly for Table 2 KBr band assignments, not absolute composition prediction."
+      ]
+    },
+    {
+      "id": "lupoi2014",
+      "cite_key": "Lup14b",
+      "entry_type": "article",
+      "authors": [
+        "Lupoi, Jason S",
+        "Singh, Seema",
+        "Davis, Mark",
+        "Lee, David J",
+        "Shepherd, Merv",
+        "Simmons, Blake A",
+        "Henry, Robert J"
+      ],
+      "short_authors": "Lupoi et al.",
+      "year": 2014,
+      "title": "High-throughput prediction of eucalypt lignin syringyl/guaiacyl content using multivariate analysis: a comparison between mid-infrared, near-infrared, and Raman spectroscopies for model development",
+      "journal": "Biotechnology for Biofuels",
+      "volume": "7",
+      "issue": "1",
+      "pages": "93",
+      "issn": "1754-6834",
+      "doi": "10.1186/1754-6834-7-93",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "lignin",
+        "wood",
+        "hardwood",
+        "sg-ratio"
+      ],
+      "verified_scope_en": "Eucalypt lignin S/G MIR band windows (Table 4): 1589 S / 1596–1600, 1506–1514, 1462, 1425 S, 1330/1327 S, 1269–1270 G, 1226 G, 1142 G, 914 G, 863/878 G, 827 S, 813 G; S/G ratio I1327/I1271.",
+      "verified_scope_tr": "Okaliptüs lignini S/G MIR bant pencereleri (Tablo 4): 1589 S / 1596–1600, 1506–1514, 1462, 1425 S, 1330/1327 S, 1269–1270 G, 1226 G, 1142 G, 914 G, 863/878 G, 827 S, 813 G; S/G oranı I1327/I1271.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "mun2021",
+      "cite_key": "Mun21",
+      "entry_type": "article",
+      "authors": [
+        "Mun, Ji-Sun",
+        "Pe, Justin Alfred",
+        "Mun, Sung-Phil"
+      ],
+      "short_authors": "Mun et al.",
+      "year": 2021,
+      "title": "Chemical Characterization of Kraft Lignin Prepared from Mixed Hardwoods",
+      "journal": "Molecules",
+      "volume": "26",
+      "issue": "16",
+      "pages": "4861",
+      "issn": "1420-3049",
+      "doi": "10.3390/molecules26164861",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "lignin",
+        "kraft",
+        "hardwood"
+      ],
+      "verified_scope_en": "Mixed hardwood Kraft Lignin & MWL Table 5: OH 3412–3460, CH 2939/2844, C=O 1709–1738 & 1655–1675, aromatic 1593–1605 & 1505–1515, 1460–1470, 1422–1430, 1365–1370, S 1325–1330, G 1266–1270, 1221–1230, 1086, 915–925, S 834–835, G 817–832.",
+      "verified_scope_tr": "Karışık geniş yapraklı Kraft Lignin ve MWL Tablo 5: OH 3412–3460, CH 2939/2844, C=O 1709–1738 ve 1655–1675, aromatik 1593–1605 ve 1505–1515, 1460–1470, 1422–1430, 1365–1370, S 1325–1330, G 1266–1270, 1221–1230, 1086, 915–925, S 834–835, G 817–832.",
+      "curator_exclusions": [
+        "Curator exclusions: rejected Table 5 row 13 '1116' (secondary typo for Faix 1991 '1166' HGS ester) and row 15 'C–H stretching' typo in the 800–900 cm⁻¹ out-of-plane deformation region."
+      ]
+    },
+    {
+      "id": "keiluweit2010",
+      "cite_key": "Kei10",
+      "entry_type": "article",
+      "authors": [
+        "Keiluweit, Marco",
+        "Nico, Peter S.",
+        "Johnson, Mark G.",
+        "Kleber, Markus"
+      ],
+      "short_authors": "Keiluweit et al.",
+      "year": 2010,
+      "title": "Dynamic Molecular Structure of Plant Biomass-Derived Black Carbon (Biochar)",
+      "journal": "Environmental Science & Technology",
+      "volume": "44",
+      "issue": "4",
+      "pages": "1247-1253",
+      "issn": "0013-936X",
+      "doi": "10.1021/es9031419",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "biochar",
+        "pyrolysis",
+        "aromaticity",
+        "condensation"
+      ],
+      "verified_scope_en": "Foundational biochar molecular trajectory (100–700 °C): dehydration 3500–3200 (≥300 °C), carbohydrate C–O loss 1030, transient lignin retention 1510/1440/1375, aromatic condensation shift 1650–1500 vs 885–752 cm⁻¹ (≥500 °C).",
+      "verified_scope_tr": "Temel biyokömür moleküler evrimi (100–700 °C): dehidrasyon 3500–3200 (≥300 °C), karbonhidrat C–O kaybı 1030, ara lignin korunumu 1510/1440/1375, aromatik yoğunlaşma kayması 1650–1500 karşısında 885–752 cm⁻¹ (≥500 °C).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "domingues2017",
+      "cite_key": "Dom17",
+      "entry_type": "article",
+      "authors": [
+        "Domingues, Rimena R.",
+        "Trugilho, Paulo F.",
+        "Silva, Carlos A.",
+        "Melo, Isabel Cristina N. A. de",
+        "Melo, Leônidas C. A.",
+        "Magriotis, Zuy M.",
+        "Sánchez-Monedero, Miguel A."
+      ],
+      "short_authors": "Domingues et al.",
+      "year": 2017,
+      "title": "Properties of biochar derived from wood and high-nutrient biomasses with the aim of agronomic and environmental benefits",
+      "journal": "PLOS ONE",
+      "volume": "12",
+      "issue": "5",
+      "pages": "e0176884",
+      "issn": "1932-6203",
+      "doi": "10.1371/journal.pone.0176884",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "biochar",
+        "ash",
+        "atr",
+        "minerals"
+      ],
+      "verified_scope_en": "Wood and high-nutrient biomass biochars (ATR-FTIR 4000–500 cm⁻¹ + XRD): OH 3200–3400, aliphatic CH 2920/2885, aromatic C=C/C=O ~1600, CH₂ ~1400, phenolic 1270, C–O 1030, aromatic CH oop 885–750, XRD-confirmed calcite/quartz.",
+      "verified_scope_tr": "Odun ve yüksek besinli biyokütle biyokömürleri (ATR-FTIR 4000–500 cm⁻¹ + XRD): OH 3200–3400, alifatik CH 2920/2885, aromatik C=C/C=O ~1600, CH₂ ~1400, fenolik 1270, C–O 1030, aromatik CH oop 885–750, XRD onaylı kalsit/kuvars.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "jindo2014",
+      "cite_key": "Jin14",
+      "entry_type": "article",
+      "authors": [
+        "Jindo, K.",
+        "Mizumoto, H.",
+        "Sawada, Y.",
+        "Sanchez-Monedero, M. A.",
+        "Sonoki, T."
+      ],
+      "short_authors": "Jindo et al.",
+      "year": 2014,
+      "title": "Physical and chemical characterization of biochars derived from different agricultural residues",
+      "journal": "Biogeosciences",
+      "volume": "11",
+      "issue": "23",
+      "pages": "6613-6621",
+      "issn": "1726-4189",
+      "doi": "10.5194/bg-11-6613-2014",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "biochar",
+        "herbaceous",
+        "silica",
+        "ash"
+      ],
+      "verified_scope_en": "Agricultural-residue biochars (400–800 °C): aromatic CH 3050–3000, aliphatic 2950–2850, C=C/C=O 1650–1580, 1460/1450–1380, phenolic 1280–1270, aromatic CH oop 900–750, rice husk/straw biogenic SiO₂ triad 1100–1040, 800, 460 cm⁻¹.",
+      "verified_scope_tr": "Tarımsal atık biyokömürleri (400–800 °C): aromatik CH 3050–3000, alifatik 2950–2850, C=C/C=O 1650–1580, 1460/1450–1380, fenolik 1280–1270, aromatik CH oop 900–750, pirinç kavuzu/samanı biyojenik SiO₂ üçlüsü 1100–1040, 800, 460 cm⁻¹.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "singh2016",
+      "cite_key": "Sin16",
+      "entry_type": "article",
+      "authors": [
+        "Singh, B.",
+        "Fang, Y.",
+        "Johnston, C.T."
+      ],
+      "short_authors": "Singh et al.",
+      "year": 2016,
+      "title": "A Fourier-Transform Infrared Study of Biochar Aging in Soils",
+      "journal": "Soil Science Society of America Journal",
+      "volume": "80",
+      "issue": "3",
+      "pages": "613-622",
+      "issn": "0361-5995",
+      "doi": "10.2136/sssaj2015.11.0414",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "biochar",
+        "minerals",
+        "calcite",
+        "oxalate",
+        "silica",
+        "kaolinite"
+      ],
+      "verified_scope_en": "XRD-corroborated biochar & mineral bands: aromatic CH 3055, C=C 1594, calcite 1442 & 876, whewellite Ca-oxalate 1317 & 781, kaolinite 3695/3668/3651/3620 & 1108/1033/1011 & 937/914, quartz doublet 798/780, smectite 3621/1091/913/875.",
+      "verified_scope_tr": "XRD destekli biyokömür ve mineral bantları: aromatik CH 3055, C=C 1594, kalsit 1442 ve 876, whewellit Ca-okzalat 1317 ve 781, kaolinit 3695/3668/3651/3620 ve 1108/1033/1011 ve 937/914, kuvars çifti 798/780, smektit 3621/1091/913/875.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "wang2018",
+      "cite_key": "Wan18b",
+      "entry_type": "article",
+      "authors": [
+        "Wang, Yaofeng",
+        "Xiao, Xin",
+        "Chen, Baoliang"
+      ],
+      "short_authors": "Wang et al.",
+      "year": 2018,
+      "title": "Biochar Impacts on Soil Silicon Dissolution Kinetics and their Interaction Mechanisms",
+      "journal": "Scientific Reports",
+      "volume": "8",
+      "issue": "1",
+      "pages": "8040",
+      "issn": "2045-2322",
+      "doi": "10.1038/s41598-018-26396-3",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "biochar",
+        "silica",
+        "ash",
+        "herbaceous"
+      ],
+      "verified_scope_en": "Rice straw/husk biochar biogenic Si–O–Si triad at 1092, 782, 471 cm⁻¹ alongside organic bands 3404, 2909/2853, 1732, 1615/1592, 1410, 1343, 1159 cm⁻¹.",
+      "verified_scope_tr": "Pirinç samanı/kavuzu biyokömüründe 1092, 782, 471 cm⁻¹ biyojenik Si–O–Si üçlüsü ve 3404, 2909/2853, 1732, 1615/1592, 1410, 1343, 1159 cm⁻¹ organik bantları.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "ilic2022",
+      "cite_key": "Ili22",
+      "entry_type": "article",
+      "authors": [
+        "Ilić, Marija",
+        "Haegel, Franz-Hubert",
+        "Lolić, Aleksandar",
+        "Nedić, Zoran",
+        "Tosti, Tomislav",
+        "Ignjatović, Ivana Sredović",
+        "Linden, Andreas",
+        "Jablonowski, Nicolai D.",
+        "Hartmann, Heinrich"
+      ],
+      "short_authors": "Ilić et al.",
+      "year": 2022,
+      "title": "Surface functional groups and degree of carbonization of selected chars from different processes and feedstock",
+      "journal": "PLOS ONE",
+      "volume": "17",
+      "issue": "11",
+      "pages": "e0277365",
+      "issn": "1932-6203",
+      "doi": "10.1371/journal.pone.0277365",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "biochar",
+        "hydrochar",
+        "calcite",
+        "phosphate",
+        "artifact"
+      ],
+      "verified_scope_en": "Pyrochar, gasification char, HTC hydrochar & AC: aromatic CH 3059–3025, carboxyl 1705–1686, aromatic C=C 1609–1539, CaCO₃ 1419–1418 (vanishes on HCl wash), HGS 1162–1160, phosphate 1081/494, aromatic CH oop 877–872/827–801/750–744; warns of CO₂ ~2300.",
+      "verified_scope_tr": "Pirokar, gazlaştırma karı, HTC hidrokar ve aktif karbon: aromatik CH 3059–3025, karboksil 1705–1686, aromatik C=C 1609–1539, CaCO₃ 1419–1418 (HCl yıkamasıyla kaybolur), HGS 1162–1160, fosfat 1081/494, aromatik CH oop 877–872/827–801/750–744; ~2300 CO₂ uyarısı.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "barone2020",
+      "cite_key": "Bar20",
+      "entry_type": "article",
+      "authors": [
+        "Barone, Roberto",
+        "De Napoli, Lorenzo",
+        "Mayol, Luciano",
+        "Paolucci, Marina",
+        "Volpe, Maria Grazia",
+        "D'Elia, Luigi",
+        "Pollio, Antonino",
+        "Guida, Marco",
+        "Gambino, Edvige",
+        "Carraturo, Federica",
+        "Marra, Roberta",
+        "Vinale, Francesco",
+        "Woo, Sheridan Lois",
+        "Lorito, Matteo"
+      ],
+      "short_authors": "Barone et al.",
+      "year": 2020,
+      "title": "Autotrophic and Heterotrophic Growth Conditions Modify Biomolecole Production in the Microalga Galdieria sulphuraria (Cyanidiophyceae, Rhodophyta)",
+      "journal": "Marine Drugs",
+      "volume": "18",
+      "issue": "3",
+      "pages": "169",
+      "issn": "1660-3397",
+      "doi": "10.3390/md18030169",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "full_text_verified",
+      "topic_tags": [
+        "microalgae",
+        "protein",
+        "lipid",
+        "phosphate"
+      ],
+      "verified_scope_en": "Microalga Galdieria sulphuraria FTIR: Amide A 3298, Amide I 1646–1640, Amide II 1541–1537, Amide III 1308, PO₂⁻ 1240–1236, carbohydrates 1148–1018 cm⁻¹.",
+      "verified_scope_tr": "Galdieria sulphuraria mikroalg FTIR: Amid A 3298, Amid I 1646–1640, Amid II 1541–1537, Amid III 1308, PO₂⁻ 1240–1236, karbonhidratlar 1148–1018 cm⁻¹.",
+      "curator_exclusions": [
+        "Curator exclusions: rejected published misassignments '2959 cm⁻¹ -> CH₂' (actually asymmetric CH₃) and '1743 cm⁻¹ -> cellulose' (actually lipid/ester C=O)."
+      ]
+    },
+    {
+      "id": "faix1991",
+      "cite_key": "Fai91",
+      "entry_type": "article",
+      "authors": [
+        "Faix, O."
+      ],
+      "short_authors": "Faix",
+      "year": 1991,
+      "title": "Classification of Lignins from Different Botanical Origins by FT-IR Spectroscopy",
+      "journal": "Holzforschung",
+      "volume": "45",
+      "issue": "s1",
+      "pages": "21-28",
+      "issn": "0018-3830",
+      "doi": "10.1515/hfsg.1991.45.s1.21",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "lignin",
+        "wood",
+        "sg-ratio",
+        "classic"
+      ],
+      "verified_scope_en": "Foundational botanical classification of G, GS, and HGS lignins by FTIR (bands 1738–815 cm⁻¹, S/G diagnostic ratios).",
+      "verified_scope_tr": "G, GS ve HGS ligninlerinin FTIR ile temel botanik sınıflandırması (1738–815 cm⁻¹ bantları, S/G tanısal oranları).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "schwanninger2004",
+      "cite_key": "Sch04",
+      "entry_type": "article",
+      "authors": [
+        "Schwanninger, M.",
+        "Rodrigues, J.C.",
+        "Pereira, H.",
+        "Hinterstoisser, B."
+      ],
+      "short_authors": "Schwanninger et al.",
+      "year": 2004,
+      "title": "Effects of short-time vibratory ball milling on the shape of FT-IR spectra of wood and cellulose",
+      "journal": "Vibrational Spectroscopy",
+      "volume": "36",
+      "issue": "1",
+      "pages": "23-40",
+      "issn": "0924-2031",
+      "doi": "10.1016/j.vibspec.2004.02.003",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "wood",
+        "cellulose",
+        "lignin",
+        "classic"
+      ],
+      "verified_scope_en": "Comprehensive wood FTIR band reference (4000–400 cm⁻¹) and short-time ball-milling structural effects.",
+      "verified_scope_tr": "Kapsamlı odun FTIR bant referansı (4000–400 cm⁻¹) ve kısa süreli bilyalı öğütme yapısal etkileri.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "pandey1999",
+      "cite_key": "Pan99",
+      "entry_type": "article",
+      "authors": [
+        "Pandey, K. K."
+      ],
+      "short_authors": "Pandey",
+      "year": 1999,
+      "title": "A study of chemical structure of soft and hardwood and wood polymers by FTIR spectroscopy",
+      "journal": "Journal of Applied Polymer Science",
+      "volume": "71",
+      "issue": "12",
+      "pages": "1969-1975",
+      "issn": "0021-8995",
+      "doi": "10.1002/(SICI)1097-4628(19990321)71:12<1969::AID-APP6>3.0.CO;2-D",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "wood",
+        "softwood",
+        "hardwood",
+        "lignin",
+        "classic"
+      ],
+      "verified_scope_en": "Softwood vs hardwood FTIR differentiation via G (1268, 855, 815) vs S (1327, 1126, 834) and 1595/1509 bands.",
+      "verified_scope_tr": "G (1268, 855, 815) ve S (1327, 1126, 834) ile 1595/1509 bantları üzerinden iğne/geniş yapraklı odun FTIR ayrımı.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "pandey2003",
+      "cite_key": "Pan03",
+      "entry_type": "article",
+      "authors": [
+        "Pandey, K.K",
+        "Pitman, A.J"
+      ],
+      "short_authors": "Pandey & Pitman",
+      "year": 2003,
+      "title": "FTIR studies of the changes in wood chemistry following decay by brown-rot and white-rot fungi",
+      "journal": "International Biodeterioration & Biodegradation",
+      "volume": "52",
+      "issue": "3",
+      "pages": "151-160",
+      "issn": "0964-8305",
+      "doi": "10.1016/s0964-8305(03)00052-0",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "wood",
+        "lignin",
+        "indices",
+        "classic"
+      ],
+      "verified_scope_en": "Wood decay lignin/carbohydrate FTIR indices (A1505/A1375, A1505/A895) tracking selective carbohydrate loss.",
+      "verified_scope_tr": "Seçici karbonhidrat kaybını izleyen odun bozunması lignin/karbonhidrat FTIR indeksleri (A1505/A1375, A1505/A895).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "popescu2007",
+      "cite_key": "Pop07",
+      "entry_type": "article",
+      "authors": [
+        "Popescu, Carmen-Mihaela",
+        "Popescu, Maria-Cristina",
+        "Singurel, Ghita",
+        "Vasile, Cornelia",
+        "Argyropoulos, Dimitris S.",
+        "Willfor, Stefan"
+      ],
+      "short_authors": "Popescu et al.",
+      "year": 2007,
+      "title": "Spectral Characterization of Eucalyptus Wood",
+      "journal": "Applied Spectroscopy",
+      "volume": "61",
+      "issue": "11",
+      "pages": "1168-1177",
+      "issn": "0003-7028",
+      "doi": "10.1366/000370207782597076",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "wood",
+        "hardwood",
+        "lignin",
+        "classic"
+      ],
+      "verified_scope_en": "Hardwood lime-wood FTIR spectral decomposition and S/G/carbohydrate band assignments.",
+      "verified_scope_tr": "Geniş yapraklı ıhlamur odunu FTIR spektral ayrıştırması ve S/G/karbonhidrat bant atamaları.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "rodrigues1998",
+      "cite_key": "Rod98",
+      "entry_type": "article",
+      "authors": [
+        "Rodrigues, José",
+        "Faix, Oskar",
+        "Pereira, Helena"
+      ],
+      "short_authors": "Rodrigues et al.",
+      "year": 1998,
+      "title": "Determination of Lignin Content ofEucalyptus globulusWood Using FTIR Spectroscopy",
+      "journal": "Holzforschung",
+      "volume": "52",
+      "issue": "1",
+      "pages": "46-50",
+      "issn": "0018-3830",
+      "doi": "10.1515/hfsg.1998.52.1.46",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "lignin",
+        "sg-ratio",
+        "wood",
+        "classic"
+      ],
+      "verified_scope_en": "Eucalyptus lignin FTIR S/G quantification and aromatic skeletal 1595/1509 relationships.",
+      "verified_scope_tr": "Okaliptüs lignini FTIR S/G nicellemesi ve 1595/1509 aromatik iskelet ilişkileri.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "boeriu2004",
+      "cite_key": "Boe04",
+      "entry_type": "article",
+      "authors": [
+        "Boeriu, Carmen G.",
+        "Bravo, Dominique",
+        "Gosselink, Richard J.A.",
+        "van Dam, Jan E.G."
+      ],
+      "short_authors": "Boeriu et al.",
+      "year": 2004,
+      "title": "Characterisation of structure-dependent functional properties of lignin with infrared spectroscopy",
+      "journal": "Industrial Crops and Products",
+      "volume": "20",
+      "issue": "2",
+      "pages": "205-218",
+      "issn": "0926-6690",
+      "doi": "10.1016/j.indcrop.2004.04.022",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "lignin",
+        "isolated",
+        "classic"
+      ],
+      "verified_scope_en": "Technical/isolated lignins FTIR characterization: phenolic OH, carbonyl 1715, S 1327/1126, G 1268/1220.",
+      "verified_scope_tr": "Teknik/izole ligninlerin FTIR karakterizasyonu: fenolik OH, karbonil 1715, S 1327/1126, G 1268/1220.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "kubo2005",
+      "cite_key": "Kub05",
+      "entry_type": "article",
+      "authors": [
+        "Kubo, Satoshi",
+        "Kadla, John F."
+      ],
+      "short_authors": "Kubo & Kadla",
+      "year": 2005,
+      "title": "Hydrogen Bonding in Lignin: A Fourier Transform Infrared Model Compound Study",
+      "journal": "Biomacromolecules",
+      "volume": "6",
+      "issue": "5",
+      "pages": "2815-2821",
+      "issn": "1525-7797",
+      "doi": "10.1021/bm050288q",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "lignin",
+        "h-bond",
+        "classic"
+      ],
+      "verified_scope_en": "Hydrogen-bonding FTIR analysis of free/phenolic/aliphatic OH stretching (3565–3200 cm⁻¹) and C–O in lignin.",
+      "verified_scope_tr": "Ligninde serbest/fenolik/alifatik OH gerilme (3565–3200 cm⁻¹) ve C–O hidrojen bağı FTIR analizi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "huang2012",
+      "cite_key": "Hua12",
+      "entry_type": "article",
+      "authors": [
+        "Huang, Yu",
+        "Wang, Linshan",
+        "Chao, Yuesheng",
+        "Nawawi, Deded Sarip",
+        "Akiyama, Takuya",
+        "Yokoyama, Tomoya",
+        "Matsumoto, Yuji"
+      ],
+      "short_authors": "Huang et al.",
+      "year": 2012,
+      "title": "Analysis of Lignin Aromatic Structure in Wood Based on the IR Spectrum",
+      "journal": "Journal of Wood Chemistry and Technology",
+      "volume": "32",
+      "issue": "4",
+      "pages": "294-303",
+      "issn": "0277-3813",
+      "doi": "10.1080/02773813.2012.666316",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "wood",
+        "lignin",
+        "sg-ratio",
+        "classic"
+      ],
+      "verified_scope_en": "Wood lignin aromatic structure analysis using 1595/1509, 1327/1268, and 1508/1600 FTIR ratios.",
+      "verified_scope_tr": "1595/1509, 1327/1268 ve 1508/1600 FTIR oranlarıyla odun lignini aromatik yapı analizi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "xu2013",
+      "cite_key": "Xu13",
+      "entry_type": "article",
+      "authors": [
+        "Xu, Feng",
+        "Yu, Jianming",
+        "Tesso, Tesfaye",
+        "Dowell, Floyd",
+        "Wang, Donghai"
+      ],
+      "short_authors": "Xu et al.",
+      "year": 2013,
+      "title": "Qualitative and quantitative analysis of lignocellulosic biomass using infrared techniques: A mini-review",
+      "journal": "Applied Energy",
+      "volume": "104",
+      "issue": "",
+      "pages": "801-809",
+      "issn": "0306-2619",
+      "doi": "10.1016/j.apenergy.2012.12.019",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "biomass",
+        "lignin",
+        "herbaceous",
+        "classic"
+      ],
+      "verified_scope_en": "Qualitative and quantitative FTIR analysis of lignocellulosic feedstocks (wood, grasses, agricultural residues).",
+      "verified_scope_tr": "Lignoselülozik hammaddelerin (odun, otlar, tarımsal atıklar) nitel ve nicel FTIR analizi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "colom2003",
+      "cite_key": "Col03",
+      "entry_type": "article",
+      "authors": [
+        "Colom, X",
+        "Carrillo, F",
+        "Nogués, F",
+        "Garriga, P"
+      ],
+      "short_authors": "Colom et al.",
+      "year": 2003,
+      "title": "Structural analysis of photodegraded wood by means of FTIR spectroscopy",
+      "journal": "Polymer Degradation and Stability",
+      "volume": "80",
+      "issue": "3",
+      "pages": "543-549",
+      "issn": "0141-3910",
+      "doi": "10.1016/s0141-3910(03)00051-x",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "wood",
+        "photodegradation",
+        "lignin",
+        "indices"
+      ],
+      "verified_scope_en": "Wood photodegradation FTIR tracking carbonyl formation (1715–1735) and lignin/carbohydrate ratio drop (1510/1372).",
+      "verified_scope_tr": "Odun fotobozunmasında karbonil oluşumunu (1715–1735) ve lignin/karbonhidrat oranı düşüşünü (1510/1372) izleyen FTIR.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "liang1959",
+      "cite_key": "Lia59",
+      "entry_type": "article",
+      "authors": [
+        "Liang, C. Y.",
+        "Marchessault, R. H."
+      ],
+      "short_authors": "Liang & Marchessault",
+      "year": 1959,
+      "title": "Infrared spectra of crystalline polysaccharides. I. Hydrogen bonds in native celluloses",
+      "journal": "Journal of Polymer Science",
+      "volume": "37",
+      "issue": "132",
+      "pages": "385-395",
+      "issn": "0022-3832",
+      "doi": "10.1002/pol.1959.1203713209",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "polymorph",
+        "classic"
+      ],
+      "verified_scope_en": "Classical polarized IR normal-mode assignments of crystalline Cellulose I (3342, 1429, 1372, 1106, 897, 670 cm⁻¹).",
+      "verified_scope_tr": "Kristal Selüloz I'in klasik polarize IR normal-mod atamaları (3342, 1429, 1372, 1106, 897, 670 cm⁻¹).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "nelson1964a",
+      "cite_key": "Nel64",
+      "entry_type": "article",
+      "authors": [
+        "Nelson, Mary L.",
+        "O'Connor, Robert T."
+      ],
+      "short_authors": "Nelson & O'Connor",
+      "year": 1964,
+      "title": "Relation of certain infrared bands to cellulose crystallinity and crystal latticed type. Part I. Spectra of lattice types I, II, III and of amorphous cellulose",
+      "journal": "Journal of Applied Polymer Science",
+      "volume": "8",
+      "issue": "3",
+      "pages": "1311-1324",
+      "issn": "0021-8995",
+      "doi": "10.1002/app.1964.070080322",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "crystallinity",
+        "indices",
+        "classic"
+      ],
+      "verified_scope_en": "Origin of the Lateral Order Index (LOI = A1429/A893–897) for cellulose crystallinity ordering.",
+      "verified_scope_tr": "Selüloz kristallik düzeni için Yanal Düzen İndeksinin (LOI = A1429/A893–897) kökeni.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "nelson1964b",
+      "cite_key": "Nel64b",
+      "entry_type": "article",
+      "authors": [
+        "Nelson, Mary L.",
+        "O'Connor, Robert T."
+      ],
+      "short_authors": "Nelson & O'Connor",
+      "year": 1964,
+      "title": "Relation of certain infrared bands to cellulose crystallinity and crystal lattice type. Part II. A new infrared ratio for estimation of crystallinity in celluloses I and II",
+      "journal": "Journal of Applied Polymer Science",
+      "volume": "8",
+      "issue": "3",
+      "pages": "1325-1341",
+      "issn": "0021-8995",
+      "doi": "10.1002/app.1964.070080323",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "crystallinity",
+        "indices",
+        "classic"
+      ],
+      "verified_scope_en": "Origin of the Total Crystallinity Index (TCI = A1372/A2900) for Cellulose I and II.",
+      "verified_scope_tr": "Selüloz I ve II için Toplam Kristallik İndeksinin (TCI = A1372/A2900) kökeni.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "sugiyama1991",
+      "cite_key": "Sug91",
+      "entry_type": "article",
+      "authors": [
+        "Sugiyama, Junji",
+        "Persson, Jan",
+        "Chanzy, Henri"
+      ],
+      "short_authors": "Sugiyama et al.",
+      "year": 1991,
+      "title": "Combined infrared and electron diffraction study of the polymorphism of native celluloses",
+      "journal": "Macromolecules",
+      "volume": "24",
+      "issue": "9",
+      "pages": "2461-2466",
+      "issn": "0024-9297",
+      "doi": "10.1021/ma00009a050",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "polymorph",
+        "classic"
+      ],
+      "verified_scope_en": "Definitive IR/electron-diffraction discrimination of Cellulose Iα (3240/3221, 750 cm⁻¹) vs Iβ (3270, 710 cm⁻¹).",
+      "verified_scope_tr": "Selüloz Iα (3240/3221, 750 cm⁻¹) ve Iβ (3270, 710 cm⁻¹) polimorflarının kesin IR/elektron kırınımı ayrımı.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "kondo1997",
+      "cite_key": "Kon97",
+      "entry_type": "article",
+      "authors": [
+        "Kondo, Tetsuo"
+      ],
+      "short_authors": "Kondo",
+      "year": 1997,
+      "title": "The assignment of IR absorption bands due to free hydroxyl groups in cellulose",
+      "journal": "Cellulose",
+      "volume": "4",
+      "issue": "4",
+      "pages": "281-292",
+      "issn": "0969-0239",
+      "doi": "10.1023/a:1018448109214",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "h-bond",
+        "classic"
+      ],
+      "verified_scope_en": "Assignment of free and intramolecular H-bonded OH stretching modes (~3565–3340 cm⁻¹) in cellulose.",
+      "verified_scope_tr": "Selülozda serbest ve molekül içi H-bağlı OH gerilme modlarının (~3565–3340 cm⁻¹) ataması.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "oh2005",
+      "cite_key": "Oh05",
+      "entry_type": "article",
+      "authors": [
+        "Oh, Sang Youn",
+        "Yoo, Dong Il",
+        "Shin, Younsook",
+        "Seo, Gon"
+      ],
+      "short_authors": "Oh et al.",
+      "year": 2005,
+      "title": "FTIR analysis of cellulose treated with sodium hydroxide and carbon dioxide",
+      "journal": "Carbohydrate Research",
+      "volume": "340",
+      "issue": "3",
+      "pages": "417-428",
+      "issn": "0008-6215",
+      "doi": "10.1016/j.carres.2004.11.027",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "polymorph",
+        "indices",
+        "classic"
+      ],
+      "verified_scope_en": "NaOH-treated cellulose Cellulose I→II transition bands (3488/3447, 1429→1420, 1336, 897→893, 670 cm⁻¹) and HBI.",
+      "verified_scope_tr": "NaOH ile işlenmiş selülozda Selüloz I→II geçiş bantları (3488/3447, 1429→1420, 1336, 897→893, 670 cm⁻¹) ve HBI.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "kruer2018",
+      "cite_key": "Kru17",
+      "entry_type": "article",
+      "authors": [
+        "Kruer-Zerhusen, Nathan",
+        "Cantero-Tubilla, Borja",
+        "Wilson, David B."
+      ],
+      "short_authors": "Kruer-Zerhusen et al.",
+      "year": 2018,
+      "title": "Characterization of cellulose crystallinity after enzymatic treatment using Fourier transform infrared spectroscopy (FTIR)",
+      "journal": "Cellulose",
+      "volume": "25",
+      "issue": "1",
+      "pages": "37-48",
+      "issn": "0969-0239",
+      "doi": "10.1007/s10570-017-1542-0",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "crystallinity",
+        "indices"
+      ],
+      "verified_scope_en": "Enzymatic hydrolysis FTIR evaluation of TCI (1372/2900) and LOI (1429/897) crystallinity metrics.",
+      "verified_scope_tr": "Enzimatik hidrolizde TCI (1372/2900) ve LOI (1429/897) kristallik ölçütlerinin FTIR değerlendirmesi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "agarwal2021",
+      "cite_key": "Aga21",
+      "entry_type": "article",
+      "authors": [
+        "Agarwal, Umesh P.",
+        "Ralph, Sally A.",
+        "Baez, Carlos",
+        "Reiner, Richard S."
+      ],
+      "short_authors": "Agarwal et al.",
+      "year": 2021,
+      "title": "Contributions of Crystalline and Noncrystalline Cellulose Can Occur in the Same Spectral Regions: Evidence Based on Raman and IR and Its Implication for Crystallinity Measurements",
+      "journal": "Biomacromolecules",
+      "volume": "22",
+      "issue": "4",
+      "pages": "1357-1373",
+      "issn": "1525-7797",
+      "doi": "10.1021/acs.biomac.0c01389",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "crystallinity",
+        "polymorph"
+      ],
+      "verified_scope_en": "Crystalline vs noncrystalline cellulose IR contributions at 1429, 1336, and 670 cm⁻¹.",
+      "verified_scope_tr": "1429, 1336 ve 670 cm⁻¹ bantlarında kristal ve kristal olmayan selüloz IR katkıları.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "makarem2019",
+      "cite_key": "Mak19",
+      "entry_type": "article",
+      "authors": [
+        "Makarem, Mohamadamin",
+        "Lee, Christopher M.",
+        "Kafle, Kabindra",
+        "Huang, Shixin",
+        "Chae, Inseok",
+        "Yang, Hui",
+        "Kubicki, James D.",
+        "Kim, Seong H."
+      ],
+      "short_authors": "Makarem et al.",
+      "year": 2019,
+      "title": "Probing cellulose structures with vibrational spectroscopy",
+      "journal": "Cellulose",
+      "volume": "26",
+      "issue": "1",
+      "pages": "35-79",
+      "issn": "0969-0239",
+      "doi": "10.1007/s10570-018-2199-z",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cellulose",
+        "polymorph",
+        "h-bond",
+        "review"
+      ],
+      "verified_scope_en": "Comprehensive vibrational spectroscopy review of cellulose OH H-bonding and Iα/Iβ polymorph markers (3278/3221, 750/710).",
+      "verified_scope_tr": "Selüloz OH H-bağları ve Iα/Iβ polimorf işaretçilerinin (3278/3221, 750/710) kapsamlı titreşim spektroskopisi derlemesi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "kacurakova2000",
+      "cite_key": "Kac00",
+      "entry_type": "article",
+      "authors": [
+        "Kačuráková, M.",
+        "Capek, P.",
+        "Sasinková, V.",
+        "Wellner, N.",
+        "Ebringerová, A."
+      ],
+      "short_authors": "Kačuráková et al.",
+      "year": 2000,
+      "title": "FT-IR study of plant cell wall model compounds: pectic polysaccharides and hemicelluloses",
+      "journal": "Carbohydrate Polymers",
+      "volume": "43",
+      "issue": "2",
+      "pages": "195-203",
+      "issn": "0144-8617",
+      "doi": "10.1016/S0144-8617(00)00151-X",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "hemicellulose",
+        "pectin",
+        "cell-wall",
+        "classic"
+      ],
+      "verified_scope_en": "Model plant cell-wall polysaccharide FTIR atlas (1200–800 cm⁻¹): xylan, glucomannan, pectin, xyloglucan, β-glucan.",
+      "verified_scope_tr": "Model bitki hücre duvarı polisakkarit FTIR atlası (1200–800 cm⁻¹): ksilan, glukomannan, pektin, ksiloglukan, β-glukan.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "liu2021",
+      "cite_key": "Liu21",
+      "entry_type": "article",
+      "authors": [
+        "Liu, Xuwei",
+        "Renard, Catherine M.G.C.",
+        "Bureau, Sylvie",
+        "Le Bourvellec, Carine"
+      ],
+      "short_authors": "Liu et al.",
+      "year": 2021,
+      "title": "Revisiting the contribution of ATR-FTIR spectroscopy to characterize plant cell wall polysaccharides",
+      "journal": "Carbohydrate Polymers",
+      "volume": "262",
+      "issue": "",
+      "pages": "117935",
+      "issn": "0144-8617",
+      "doi": "10.1016/j.carbpol.2021.117935",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cell-wall",
+        "hemicellulose",
+        "atr"
+      ],
+      "verified_scope_en": "Critical ATR-FTIR reassessment of cell-wall polysaccharide assignments (1735, 1245, 1055, 897 cm⁻¹).",
+      "verified_scope_tr": "Hücre duvarı polisakkarit atamalarının (1735, 1245, 1055, 897 cm⁻¹) eleştirel ATR-FTIR yeniden değerlendirmesi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "sene1994",
+      "cite_key": "Sen94",
+      "entry_type": "article",
+      "authors": [
+        "Sene, CFB.",
+        "McCann, M. C.",
+        "Wilson, R. H.",
+        "Grinter, R."
+      ],
+      "short_authors": "Sene et al.",
+      "year": 1994,
+      "title": "Fourier-Transform Raman and Fourier-Transform Infrared Spectroscopy (An Investigation of Five Higher Plant Cell Walls and Their Components)",
+      "journal": "Plant Physiology",
+      "volume": "106",
+      "issue": "4",
+      "pages": "1623-1631",
+      "issn": "0032-0889",
+      "doi": "10.1104/pp.106.4.1623",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "cell-wall",
+        "protein",
+        "wax",
+        "classic"
+      ],
+      "verified_scope_en": "Plant cell-wall FTIR & FT-Raman reference for proteins (Amide I/II), cuticular lipids (720), and polysaccharides.",
+      "verified_scope_tr": "Proteinler (Amid I/II), kütikül lipitleri (720) ve polisakkaritler için bitki hücre duvarı FTIR ve FT-Raman referansı.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "himmelsbach2002",
+      "cite_key": "Him02",
+      "entry_type": "article",
+      "authors": [
+        "Himmelsbach, David S",
+        "Khalili, Sadia",
+        "Akin, Danny E"
+      ],
+      "short_authors": "Himmelsbach et al.",
+      "year": 2002,
+      "title": "The use of FT-IR microspectroscopic mapping to study the effects of enzymatic retting of flax ( Linum usitatissimum L) stems",
+      "journal": "Journal of the Science of Food and Agriculture",
+      "volume": "82",
+      "issue": "7",
+      "pages": "685-696",
+      "issn": "0022-5142",
+      "doi": "10.1002/jsfa.1090",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "herbaceous",
+        "wax",
+        "pectin",
+        "cell-wall"
+      ],
+      "verified_scope_en": "Flax stem FTIR microspectroscopy distinguishing cuticular wax (2920/2850/720), pectin COO⁻ (1605/1410), and cellulose.",
+      "verified_scope_tr": "Keten gövdesinde kütikül mumu (2920/2850/720), pektin COO⁻ (1605/1410) ve selülozu ayıran FTIR mikrospektroskopisi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "guo1998",
+      "cite_key": "Guo98",
+      "entry_type": "article",
+      "authors": [
+        "Guo, Y",
+        "Bustin, R.M"
+      ],
+      "short_authors": "Guo & Bustin",
+      "year": 1998,
+      "title": "FTIR spectroscopy and reflectance of modern charcoals and fungal decayed woods: implications for studies of inertinite in coals",
+      "journal": "International Journal of Coal Geology",
+      "volume": "37",
+      "issue": "1-2",
+      "pages": "29-53",
+      "issn": "0166-5162",
+      "doi": "10.1016/s0166-5162(98)00019-6",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "biochar",
+        "pyrolysis",
+        "aromaticity",
+        "classic"
+      ],
+      "verified_scope_en": "Foundational wood charcoal FTIR (3050 arom. CH, 1600–1560 C=C, 875/815/750 aromatic CH oop condensation).",
+      "verified_scope_tr": "Temel odun kömürü FTIR çalışması (3050 arom. CH, 1600–1560 C=C, 875/815/750 aromatik CH oop yoğunlaşması).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "chen2008",
+      "cite_key": "Che08",
+      "entry_type": "article",
+      "authors": [
+        "Chen, Baoliang",
+        "Zhou, Dandan",
+        "Zhu, Lizhong"
+      ],
+      "short_authors": "Chen et al.",
+      "year": 2008,
+      "title": "Transitional Adsorption and Partition of Nonpolar and Polar Aromatic Contaminants by Biochars of Pine Needles with Different Pyrolytic Temperatures",
+      "journal": "Environmental Science & Technology",
+      "volume": "42",
+      "issue": "14",
+      "pages": "5137-5143",
+      "issn": "0013-936X",
+      "doi": "10.1021/es8002684",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "biochar",
+        "pyrolysis",
+        "indices",
+        "classic"
+      ],
+      "verified_scope_en": "Pine-needle biochar pyrolysis series (100–700 °C) tracking aliphatic loss (2920/2850) vs aromatic growth (1600, 885–750).",
+      "verified_scope_tr": "Çam ibresi biyokömürü piroliz serisinde (100–700 °C) alifatik kayıp (2920/2850) ve aromatik artış (1600, 885–750).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "sevilla2009",
+      "cite_key": "Sev09",
+      "entry_type": "article",
+      "authors": [
+        "Sevilla, M.",
+        "Fuertes, A.B."
+      ],
+      "short_authors": "Sevilla & Fuertes",
+      "year": 2009,
+      "title": "The production of carbon materials by hydrothermal carbonization of cellulose",
+      "journal": "Carbon",
+      "volume": "47",
+      "issue": "9",
+      "pages": "2281-2289",
+      "issn": "0008-6223",
+      "doi": "10.1016/j.carbon.2009.04.026",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "hydrochar",
+        "torrefaction",
+        "thermochemical",
+        "classic"
+      ],
+      "verified_scope_en": "Hydrothermal carbonization (HTC) hydrochar FTIR: furanic/carboxyl C=O (~1705), C=C (1620–1600), aliphatic CH retention.",
+      "verified_scope_tr": "Hidrotermal karbonizasyon (HTC) hidrokar FTIR: furanik/karboksil C=O (~1705), C=C (1620–1600), alifatik CH korunumu.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "monje2002",
+      "cite_key": "Mon02",
+      "entry_type": "article",
+      "authors": [
+        "Monje, Paula V.",
+        "Baran, Enrique J."
+      ],
+      "short_authors": "Monje & Baran",
+      "year": 2002,
+      "title": "Characterization of Calcium Oxalates Generated as Biominerals in Cacti",
+      "journal": "Plant Physiology",
+      "volume": "128",
+      "issue": "2",
+      "pages": "707-713",
+      "issn": "1532-2548",
+      "doi": "10.1104/pp.010630",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "minerals",
+        "oxalate",
+        "biomass",
+        "classic"
+      ],
+      "verified_scope_en": "Biomineral plant calcium oxalate (whewellite) FTIR signature quartet: 1618, 1317, 780, and 518 cm⁻¹.",
+      "verified_scope_tr": "Biyomineral bitki kalsiyum okzalat (whewellit) FTIR dörtlü imzası: 1618, 1317, 780 ve 518 cm⁻¹.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "chia2012",
+      "cite_key": "Chi12",
+      "entry_type": "article",
+      "authors": [
+        "Chia, Chee H.",
+        "Gong, Bin",
+        "Joseph, Stephen D.",
+        "Marjo, Christopher E.",
+        "Munroe, Paul",
+        "Rich, Anne M."
+      ],
+      "short_authors": "Chia et al.",
+      "year": 2012,
+      "title": "Imaging of mineral-enriched biochar by FTIR, Raman and SEM–EDX",
+      "journal": "Vibrational Spectroscopy",
+      "volume": "62",
+      "issue": "",
+      "pages": "248-257",
+      "issn": "0924-2031",
+      "doi": "10.1016/j.vibspec.2012.06.006",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "biochar",
+        "ash",
+        "calcite",
+        "minerals"
+      ],
+      "verified_scope_en": "Mineral-enriched biochar FTIR/Raman/XRD verification of calcite (1425, 875, 712 cm⁻¹) and silicate phases.",
+      "verified_scope_tr": "Mineralce zengin biyokömürde kalsit (1425, 875, 712 cm⁻¹) ve silikat fazlarının FTIR/Raman/XRD doğrulaması.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "xiao2014",
+      "cite_key": "Xia14",
+      "entry_type": "article",
+      "authors": [
+        "Xiao, Xin",
+        "Chen, Baoliang",
+        "Zhu, Lizhong"
+      ],
+      "short_authors": "Xiao et al.",
+      "year": 2014,
+      "title": "Transformation, Morphology, and Dissolution of Silicon and Carbon in Rice Straw-Derived Biochars under Different Pyrolytic Temperatures",
+      "journal": "Environmental Science & Technology",
+      "volume": "48",
+      "issue": "6",
+      "pages": "3411-3419",
+      "issn": "0013-936X",
+      "doi": "10.1021/es405676h",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "biochar",
+        "silica",
+        "ash",
+        "herbaceous"
+      ],
+      "verified_scope_en": "Rice-straw biochar biogenic silica transformation: Si–O–Si triad at ~1090, 795, and 468 cm⁻¹ across pyrolysis temperatures.",
+      "verified_scope_tr": "Pirinç samanı biyokömüründe piroliz sıcaklıkları boyunca ~1090, 795 ve 468 cm⁻¹ biyojenik silika Si–O–Si üçlüsü.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "bekiaris2016",
+      "cite_key": "Bek16",
+      "entry_type": "article",
+      "authors": [
+        "Bekiaris, Georgios",
+        "Peltre, Clément",
+        "Jensen, Lars S.",
+        "Bruun, Sander"
+      ],
+      "short_authors": "Bekiaris et al.",
+      "year": 2016,
+      "title": "Using FTIR-photoacoustic spectroscopy for phosphorus speciation analysis of biochars",
+      "journal": "Spectrochimica Acta Part A: Molecular and Biomolecular Spectroscopy",
+      "volume": "168",
+      "issue": "",
+      "pages": "29-36",
+      "issn": "1386-1425",
+      "doi": "10.1016/j.saa.2016.05.049",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "biochar",
+        "ash",
+        "phosphate",
+        "minerals"
+      ],
+      "verified_scope_en": "FTIR-PAS speciation of phosphorus/phosphate in biochar and ash: PO₄³⁻ ν₃ (1080–1040 cm⁻¹) and ν₄ (~560–494 cm⁻¹).",
+      "verified_scope_tr": "Biyokömür ve külde fosfor/fosfat türlerinin FTIR-PAS belirlenmesi: PO₄³⁻ ν₃ (1080–1040 cm⁻¹) ve ν₄ (~560–494 cm⁻¹).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "parikh2014",
+      "cite_key": "Par14",
+      "entry_type": "incollection",
+      "authors": [
+        "Parikh, Sanjai J.",
+        "Goyne, Keith W.",
+        "Margenot, Andrew J.",
+        "Mukome, Fungai N.D.",
+        "Calderón, Francisco J."
+      ],
+      "short_authors": "Parikh et al.",
+      "year": 2014,
+      "title": "Soil Chemical Insights Provided through Vibrational Spectroscopy",
+      "journal": "Advances in Agronomy",
+      "volume": "126",
+      "issue": "",
+      "pages": "1-148",
+      "issn": "0065-2113",
+      "doi": "10.1016/B978-0-12-800132-5.00001-8",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "minerals",
+        "ash",
+        "silica",
+        "calcite",
+        "kaolinite",
+        "review"
+      ],
+      "verified_scope_en": "Comprehensive vibrational spectroscopy mineral atlas: kaolinite (3695–3620), calcite (1425/875/712), quartz (1085/798–780/465), phosphate.",
+      "verified_scope_tr": "Kapsamlı titreşim spektroskopisi mineral atlası: kaolinit (3695–3620), kalsit (1425/875/712), kuvars (1085/798–780/465), fosfat.",
+      "curator_exclusions": [],
+      "editor": "Sparks, Donald L.",
+      "publisher": "Academic Press"
+    },
+    {
+      "id": "murdock2009",
+      "cite_key": "Mur09",
+      "entry_type": "article",
+      "authors": [
+        "Murdock, Justin N.",
+        "Wetzel, David L."
+      ],
+      "short_authors": "Murdock & Wetzel",
+      "year": 2009,
+      "title": "FT-IR Microspectroscopy Enhances Biological and Ecological Analysis of Algae",
+      "journal": "Applied Spectroscopy Reviews",
+      "volume": "44",
+      "issue": "4",
+      "pages": "335-361",
+      "issn": "0570-4928",
+      "doi": "10.1080/05704920902907440",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "microalgae",
+        "protein",
+        "lipid",
+        "review"
+      ],
+      "verified_scope_en": "Microalgae FTIR review: Amide A (3300), =CH (3010), lipid ester (1740), Amide I (1650), Amide II (1545), Amide III (1305).",
+      "verified_scope_tr": "Mikroalg FTIR derlemesi: Amid A (3300), =CH (3010), lipit esteri (1740), Amid I (1650), Amid II (1545), Amid III (1305).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "dean2010",
+      "cite_key": "Dea10",
+      "entry_type": "article",
+      "authors": [
+        "Dean, Andrew P.",
+        "Sigee, David C.",
+        "Estrada, Beatriz",
+        "Pittman, Jon K."
+      ],
+      "short_authors": "Dean et al.",
+      "year": 2010,
+      "title": "Using FTIR spectroscopy for rapid determination of lipid accumulation in response to nitrogen limitation in freshwater microalgae",
+      "journal": "Bioresource Technology",
+      "volume": "101",
+      "issue": "12",
+      "pages": "4499-4507",
+      "issn": "0960-8524",
+      "doi": "10.1016/j.biortech.2010.01.065",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "microalgae",
+        "lipid",
+        "protein"
+      ],
+      "verified_scope_en": "Microalgae rapid FTIR lipid/carbohydrate/protein quantification (=CH 3010, ester 1740, Amide I 1655, Amide II 1545).",
+      "verified_scope_tr": "Mikroalglerde hızlı FTIR lipit/karbonhidrat/protein nicellemesi (=CH 3010, ester 1740, Amid I 1655, Amid II 1545).",
+      "curator_exclusions": []
+    },
+    {
+      "id": "averett2008",
+      "cite_key": "Ave08",
+      "entry_type": "article",
+      "authors": [
+        "Averett, Lacey A.",
+        "Griffiths, Peter R.",
+        "Nishikida, Koichi"
+      ],
+      "short_authors": "Averett et al.",
+      "year": 2008,
+      "title": "Effective Path Length in Attenuated Total Reflection Spectroscopy",
+      "journal": "Analytical Chemistry",
+      "volume": "80",
+      "issue": "8",
+      "pages": "3045-3049",
+      "issn": "0003-2700",
+      "doi": "10.1021/ac7025892",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "optics",
+        "atr",
+        "theory"
+      ],
+      "verified_scope_en": "Analytical Chemistry derivation of effective ATR path length and wavelength-dependent penetration depth scaling (~1/ν̃).",
+      "verified_scope_tr": "Etkin ATR yol uzunluğu ve dalga boyuna bağlı nüfuz derinliği ölçeklenmesinin (~1/ν̃) Analytical Chemistry türetimi.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "remes2013",
+      "cite_key": "Rem13",
+      "entry_type": "article",
+      "authors": [
+        "Remes, Z.",
+        "Kozak, H.",
+        "Rezek, B.",
+        "Ukraintsev, E.",
+        "Babchenko, O.",
+        "Kromka, A.",
+        "Girard, H.A.",
+        "Arnault, J.-C.",
+        "Bergonzo, P."
+      ],
+      "short_authors": "Remes et al.",
+      "year": 2013,
+      "title": "Diamond-coated ATR prism for infrared absorption spectroscopy of surface-modified diamond nanoparticles",
+      "journal": "Applied Surface Science",
+      "volume": "270",
+      "issue": "",
+      "pages": "411-417",
+      "issn": "0169-4332",
+      "doi": "10.1016/j.apsusc.2013.01.039",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "optics",
+        "atr",
+        "diamond",
+        "artifact"
+      ],
+      "verified_scope_en": "Diamond ATR prism intrinsic two-phonon infrared absorption in 2600–1850 cm⁻¹.",
+      "verified_scope_tr": "Elmas ATR prizmasının 2600–1850 cm⁻¹ aralığındaki içsel iki-fonon kızılötesi soğurması.",
+      "curator_exclusions": []
+    },
+    {
+      "id": "milosevic2013",
+      "cite_key": "Mil13",
+      "entry_type": "article",
+      "authors": [
+        "Milosevic, Milan"
+      ],
+      "short_authors": "Milosevic",
+      "year": 2013,
+      "title": "On the Nature of the Evanescent Wave",
+      "journal": "Applied Spectroscopy",
+      "volume": "67",
+      "issue": "2",
+      "pages": "126-131",
+      "issn": "0003-7028",
+      "doi": "10.1366/12-06707",
+      "indexing_status": "SCIE_active",
+      "verification_tier": "metadata_cross_cited",
+      "topic_tags": [
+        "optics",
+        "atr",
+        "theory"
+      ],
+      "verified_scope_en": "Evanescent wave physics in ATR spectroscopy: refractive index dependence, critical angle, and low-wavenumber cutoff limits.",
+      "verified_scope_tr": "ATR spektroskopisinde sönümlü dalga fiziği: kırılma indisi bağımlılığı, kritik açı ve düşük dalga sayısı kesim sınırları.",
+      "curator_exclusions": []
+    }
+  ]
+}

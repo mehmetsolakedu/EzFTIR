@@ -1,0 +1,44 @@
+services:
+  ezftir:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: ezftir-v04
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    environment:
+      PORT: "8766"
+      FTIR_BIND: "0.0.0.0"
+      FTIR_PUBLIC_ORIGIN: "https://ftir.mehmetsolak.cc"
+      FTIR_HEALTH_HOST: "ftir.mehmetsolak.cc"
+    expose:
+      - "8766"
+    mem_limit: 512m
+    cpus: 1.5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: ezftir-caddy
+    restart: unless-stopped
+    depends_on:
+      - ezftir
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  caddy_data:
+  caddy_config:

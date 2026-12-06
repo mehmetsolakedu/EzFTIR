@@ -1,0 +1,60 @@
+{
+  "checked_sources": 3,
+  "checked_series": 3,
+  "details": [
+    {
+      "id": "ref_lignocellulosic_atr",
+      "relative_path": "data/ref_lignocellulosic_atr.csv",
+      "sha256": "4c1d33377525e60c8398fc53fd63514bd237b92bc633524027308bb248fffc61",
+      "license": "MIT (EZFTIR bundled synthetic analytical biomass benchmark)",
+      "series": [
+        {
+          "id": "ref_lignocellulosic_atr_1",
+          "points": 1801,
+          "point_sha256": "ebcbec0a14ebfde653142bd4245d5c4efd704b0570c96d6d0088ab26efded8b7",
+          "peak_count_raw": 12,
+          "wavenumber_range_cm1": [
+            400.0,
+            4000.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref_wood_kbr_transmittance",
+      "relative_path": "data/ref_wood_kbr_transmittance.csv",
+      "sha256": "f08928503e87be4e85333aceced4baad98f9139cf2d7be615e83109dc987d213",
+      "license": "MIT (EZFTIR bundled synthetic analytical biomass benchmark)",
+      "series": [
+        {
+          "id": "ref_wood_kbr_transmittance_1",
+          "points": 1801,
+          "point_sha256": "038c5870b059a028d246491bb6537ec0895e7dff26ccb33eca2f2ba320bcc903",
+          "peak_count_raw": 16,
+          "wavenumber_range_cm1": [
+            400.0,
+            4000.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref_nonuniform_baseline_drift",
+      "relative_path": "data/ref_nonuniform_baseline_drift.csv",
+      "sha256": "cb8b6dbf72b1c3ec812b9110df7e8415967496e5689157a052497fe549ea47a7",
+      "license": "MIT (EZFTIR bundled synthetic analytical biomass benchmark)",
+      "series": [
+        {
+          "id": "ref_nonuniform_baseline_drift_1",
+          "points": 1481,
+          "point_sha256": "c773d8ae90119be885ebbe0f9781a36bf62f3b40c3377af22b22f5ef39a0042e",
+          "peak_count_raw": 11,
+          "wavenumber_range_cm1": [
+            400.0,
+            3997.1615
+          ]
+        }
+      ]
+    }
+  ]
+}

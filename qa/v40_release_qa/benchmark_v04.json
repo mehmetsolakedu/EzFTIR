@@ -1,0 +1,90 @@
+{
+  "python_version": "3.11",
+  "peak_rss_mib": 134.19,
+  "endpoints": {
+    "quick_interpret_preset_SPEC0001": {
+      "status": 200,
+      "median_ms": 127.52,
+      "min_ms": 120.51,
+      "max_ms": 132.52,
+      "format": "database_spectrum",
+      "n_points": 7468,
+      "top1_match": "SPEC0001",
+      "top1_sim": 1.0,
+      "modality_hint": "ATR_likely",
+      "fresnel_co_shift_cm1": 28.2
+    },
+    "quick_interpret_real_SPA": {
+      "status": 200,
+      "median_ms": 134.41,
+      "min_ms": 130.45,
+      "max_ms": 140.05,
+      "format": "thermo_spa",
+      "n_points": 7468,
+      "top1_match": "SPEC0005",
+      "top1_sim": 1.0,
+      "modality_hint": "ATR_likely",
+      "fresnel_co_shift_cm1": 7.1
+    },
+    "quick_interpret_real_JDX": {
+      "status": 200,
+      "median_ms": 160.14,
+      "min_ms": 153.69,
+      "max_ms": 204.21,
+      "format": "jcamp_dx",
+      "n_points": 7153,
+      "top1_match": "SPEC2236",
+      "top1_sim": 1.0,
+      "modality_hint": "DRIFTS",
+      "fresnel_co_shift_cm1": 0.0
+    },
+    "quick_interpret_real_CSV": {
+      "status": 200,
+      "median_ms": 114.63,
+      "min_ms": 107.54,
+      "max_ms": 115.03,
+      "format": "delimited_text",
+      "n_points": 1801,
+      "top1_match": "SPEC0152",
+      "top1_sim": 0.7155,
+      "modality_hint": "ATR_likely",
+      "fresnel_co_shift_cm1": 14.0
+    },
+    "db_spectra_fts_pine": {
+      "status": 200,
+      "median_ms": 4.1,
+      "min_ms": 2.79,
+      "max_ms": 4.73
+    },
+    "db_observations_1509": {
+      "status": 200,
+      "median_ms": 3.56,
+      "min_ms": 2.2,
+      "max_ms": 6.42
+    },
+    "db_simplex_cloud_2239": {
+      "status": 200,
+      "median_ms": 14.09,
+      "min_ms": 11.55,
+      "max_ms": 15.7
+    },
+    "db_bands_103": {
+      "status": 200,
+      "median_ms": 5.39,
+      "min_ms": 3.78,
+      "max_ms": 6.52
+    },
+    "audit_table_faulty": {
+      "status": 200,
+      "median_ms": 1.12,
+      "min_ms": 1.09,
+      "max_ms": 1.9
+    },
+    "db_match_2239": {
+      "status": 200,
+      "median_ms": 52.32,
+      "min_ms": 52.3,
+      "max_ms": 59.81
+    }
+  }
+}

@@ -1,0 +1,44 @@
+test_baseline_linear_rubberband_and_asls_recovery (test_analysis.TestAnalysisAnalyticalGroundTruth) ... ok
+test_beer_lambert_roundtrip_and_nonpositive_transmittance_protection (test_analysis.TestAnalysisAnalyticalGroundTruth) ... ok
+test_exact_gaussian_peak_position_fwhm_and_derivatives_both_orders (test_analysis.TestAnalysisAnalyticalGroundTruth) ... ok
+test_exact_lorentzian_band_area_and_fwhm (test_analysis.TestAnalysisAnalyticalGroundTruth) ... ok
+test_exact_quadratic_and_cubic_qr_on_nonuniform_grid (test_analysis.TestAnalysisAnalyticalGroundTruth) ... ok
+test_non_monotonic_blocks_without_reordering (test_analysis.TestAnalysisAnalyticalGroundTruth) ... ok
+test_tied_flat_peak_reported_as_span (test_analysis.TestAnalysisAnalyticalGroundTruth) ... ok
+test_wavelength_um_conversion_preserves_original_x (test_analysis.TestAnalysisAnalyticalGroundTruth) ... ok
+test_health_sources_and_security_headers (test_api.TestLocalAPIMode) ... 127.0.0.1 GET /api/health 200
+127.0.0.1 GET /api/sources 200
+ok
+test_security_rejects_bad_host_origin_sec_fetch_nan_and_huge_int (test_api.TestLocalAPIMode) ... 127.0.0.1 GET /api/health 403
+127.0.0.1 POST /api/analyze 403
+127.0.0.1 GET /api/sources 403
+127.0.0.1 POST /api/analyze 400
+127.0.0.1 POST /api/analyze 400
+ok
+test_upload_describe_map_analyze_and_project_flow_with_no_filename_in_logs (test_api.TestLocalAPIMode) ... 127.0.0.1 POST /api/map/describe 200
+127.0.0.1 POST /api/map 200
+127.0.0.1 POST /api/analyze 200
+127.0.0.1 POST /api/project/export 200
+127.0.0.1 POST /api/project/validate 200
+ok
+test_public_mode_host_origin_and_source_filtering (test_api.TestPublicAPIMode) ... GET /api/health 403
+GET /api/health 200
+GET /api/sources 200
+POST /api/project/validate 403
+POST /api/project/validate 400
+ok
+test_invalid_settings_and_extra_keys_rejected (test_project.TestProject) ... ok
+test_project_roundtrip_and_js_integer_float_invariance (test_project.TestProject) ... ok
+test_tampered_point_or_metadata_is_rejected (test_project.TestProject) ... ok
+test_column_roundtrip (test_readers.TestReaders) ... ok
+test_csv_rejects_decimal_comma_with_cell_address (test_readers.TestReaders) ... ok
+test_csv_strict_delimiter_auto_and_ambiguity (test_readers.TestReaders) ... ok
+test_describe_mapping_reports_order_and_um_conversion_preview (test_readers.TestReaders) ... ok
+test_requires_explicit_units (test_readers.TestReaders) ... ok
+test_strict_ascii_number_rules (test_readers.TestReaders) ... ok
+test_xlsx_rejects_formula_and_dtd_and_ignores_phonetic (test_readers.TestReaders) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 2.072s
+
+OK

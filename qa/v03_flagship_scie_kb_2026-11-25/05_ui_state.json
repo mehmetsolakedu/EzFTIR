@@ -1,0 +1,115 @@
+{
+  "checked_at_utc": "2026-11-25T12:37:21.153Z",
+  "app_path": "/Users/mehmetprom4/Desktop/deconstruction/EZFTIR/ftir_app/static/app.js",
+  "app_sha256": "3d2c7c4fd805a19817f022d567fc5c6a53effc18d72844a98a204dfa2cfde537",
+  "node_version": "v22.22.3",
+  "passed": true,
+  "passed_count": 11,
+  "total": 11,
+  "checks": [
+    {
+      "name": "latest_baseline_wins_under_out_of_order_responses",
+      "passed": true,
+      "evidence": {
+        "lang": "tr",
+        "source": "S",
+        "result": "asls",
+        "busy": false
+      }
+    },
+    {
+      "name": "stale_error_cannot_clear_active_busy_or_result",
+      "passed": true,
+      "evidence": {
+        "lang": "tr",
+        "source": "S",
+        "result": "fresh",
+        "busy": false
+      }
+    },
+    {
+      "name": "mapping_requires_explicit_units_and_never_inherits_across_files",
+      "passed": true,
+      "evidence": {
+        "inherited_units_cleared": true,
+        "blocked_missing_units": true
+      }
+    },
+    {
+      "name": "stale_source_import_cannot_override_newer_source",
+      "passed": true,
+      "evidence": {
+        "lang": "tr",
+        "source": "B",
+        "result": "B-done",
+        "busy": false
+      }
+    },
+    {
+      "name": "bilingual_toggle_updates_state_and_rerenders_cleanly",
+      "passed": true,
+      "evidence": {
+        "langs_verified": [
+          "tr",
+          "en",
+          "tr"
+        ]
+      }
+    },
+    {
+      "name": "csv_cell_neutralizes_formula_injection_only_on_strings",
+      "passed": true,
+      "evidence": {
+        "formula_neutralized": true,
+        "negative_number_preserved": true
+      }
+    },
+    {
+      "name": "kb_profile_and_sampling_params_sent_and_latest_wins",
+      "passed": true,
+      "evidence": {
+        "latest_kb_profile_won": true,
+        "d2_flag_forwarded": true
+      }
+    },
+    {
+      "name": "reset_defaults_harmonizes_asls_lambda_and_kb_settings",
+      "passed": true,
+      "evidence": {
+        "harmonized_asls_lambda": 1000000,
+        "kb_profile": "raw_lignocellulosic_general"
+      }
+    },
+    {
+      "name": "doi_url_preserves_slash_and_project_reopen_clears_stale_inputs",
+      "passed": true,
+      "evidence": {
+        "canonical_doi_url": true,
+        "stale_inputs_cleared_on_reopen": true
+      }
+    },
+    {
+      "name": "encyclopedia_constituents_localized_in_tr_and_en_with_filter_persistence",
+      "passed": true,
+      "evidence": {
+        "localized_constituents_verified": 29,
+        "artifact_localized": true,
+        "dropdown_locale_sorted": true,
+        "aria_labels_localized": true,
+        "filter_persisted_across_lang_toggle": true,
+        "localized_and_unicode_search_verified": true
+      }
+    },
+    {
+      "name": "flagship_v2_empirical_stats_misassignment_audit_and_csv_exports",
+      "passed": true,
+      "evidence": {
+        "band_count": 104,
+        "profile_count": 22,
+        "source_count": 430,
+        "audit_count": 67,
+        "csv_exports_verified": true
+      }
+    }
+  ]
+}
