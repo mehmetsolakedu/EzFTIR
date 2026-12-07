@@ -324,6 +324,60 @@ class PhysicsEngineTests(unittest.TestCase):
         self.assertTrue(bio07_bc["present"])
         self.assertFalse(bio58_bc["present"])
 
+    def test_v042_non_cellulosic_domain_pctT_zero_cosmic_ray_and_high_k_kk(self) -> None:
+        import cmath
+        import math
+
+        # 1. Pure lignin / ADL / syringaldehyde / biochar MUST suppress LOI/LOI* with non_cellulosic_domain
+        for sid in ("SPEC0025", "SPEC0085", "SPEC2238", "SPEC0080"):
+            sp = self.db.get_spectrum(sid, include_points=True)
+            lo = compute_loi_star(sp["points"], sp["y_mode_orig"])
+            self.assertIsNone(lo["loi_classic"], f"{sid} must suppress classic LOI")
+            self.assertIsNone(lo["loi_star"], f"{sid} must suppress LOI*")
+            self.assertTrue(lo["non_cellulosic_domain"], f"{sid} must flag non_cellulosic_domain")
+            self.assertEqual(lo["warning_code"], "non_cellulosic_domain")
+
+        # 2. Saturated %T = 0 points must NOT silently clamp to A = 4.0 and collapse LOI*/Simplex/Match
+        pts_t = [[x, 100.0 * (10.0 ** (-y))] for x, y in self.decayed_pine["points"]]
+        for i, p in enumerate(pts_t):
+            if 1026.0 <= p[0] <= 1034.0:
+                pts_t[i][1] = 0.0
+                break
+        sx_clean = compute_phase_simplex(self.decayed_pine["points"], self.decayed_pine["y_mode_orig"])
+        sx_zero = compute_phase_simplex(pts_t, "transmittance_pct")
+        self.assertEqual(sx_zero["regime_code"], sx_clean["regime_code"])
+        self.assertAlmostEqual(sx_zero["phi_lc"], sx_clean["phi_lc"], places=3)
+        m_zero = self.db.match_spectrum(pts_t, "transmittance_pct", top_k=1)
+        self.assertEqual(m_zero["matches"][0]["spectrum_id"], "SPEC0073")
+        self.assertGreater(m_zero["matches"][0]["similarity_d1"], 0.99)
+
+        # 3. Single-point +100 A cosmic ray must NOT collapse Phase Simplex or fingerprint match
+        pts_cr = [list(p) for p in self.avicel_atr["points"]]
+        pts_cr[len(pts_cr) // 2][1] = 100.0
+        sx_cr = compute_phase_simplex(pts_cr, self.avicel_atr["y_mode_orig"])
+        self.assertEqual(sx_cr["regime_code"], "cellulose_rich_or_delignified")
+        m_cr = self.db.match_spectrum(pts_cr, self.avicel_atr["y_mode_orig"], top_k=1)
+        self.assertEqual(m_cr["matches"][0]["spectrum_id"], "SPEC0001")
+        self.assertGreater(m_cr["matches"][0]["similarity_d1"], 0.99)
+
+        # 4. Exact Lorentz k_max=0.80 (A_ATR~1.21, -21 cm-1 shift) recovered within +-2 cm-1 by Bertie-Eysel KK
+        wns = [400.0 + i * 1.0 for i in range(3601)]
+        n_ex, k_ex = [], []
+        for nu in wns:
+            eps = complex(1.50 * 1.50, 0.0) + (0.092 * 1055.0 * 1055.0) / complex(1055.0 * 1055.0 - nu * nu, -35.0 * nu)
+            nk = cmath.sqrt(eps)
+            if nk.imag < 0:
+                nk = -nk
+            n_ex.append(nk.real)
+            k_ex.append(nk.imag)
+        from ftir_app.physics import _fresnel_atr_absorbance
+        a_atr = _fresnel_atr_absorbance(n_ex, k_ex, n1=2.417, theta_deg=45.0)
+        true_k_wn = wns[max(range(len(wns)), key=lambda i: k_ex[i])]
+        kk = inverse_fresnel_kk_atr([[x, y] for x, y in zip(wns, a_atr)], "absorbance", n1=2.417)
+        self.assertTrue(kk["available"])
+        self.assertTrue(kk["high_absorption_warning"])
+        self.assertLess(abs(kk["co_peak_corrected_cm1"] - true_k_wn), 2.0)
+
 
 if __name__ == "__main__":
     unittest.main()

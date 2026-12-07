@@ -1,6 +1,6 @@
-# EZFTIR v0.4.1 — `https://ftir.mehmetsolak.cc` Dağıtım Kılavuzu
+# EZFTIR v0.4.2 — `https://ftir.mehmetsolak.cc` Dağıtım Kılavuzu
 
-EZFTIR v0.4.1 sıfır harici Python bağımlılığı (saf Python 3.9+/3.11 standart kütüphanesi) ile çalışır, salt-okunur SQLite DB (`ftir_app/data/biomass_ftir_db.sqlite`, ~42 MiB) kullanır ve kullanıcı yüklemelerini **hiçbir zaman diske yazmaz** (tamamen RAM üzerinde işlenir).
+EZFTIR v0.4.2 sıfır harici Python bağımlılığı (saf Python 3.9+/3.11 standart kütüphanesi) ile çalışır, salt-okunur SQLite DB (`ftir_app/data/biomass_ftir_db.sqlite`, ~41 MiB) kullanır ve kullanıcı yüklemelerini **hiçbir zaman diske yazmaz** (tamamen RAM üzerinde işlenir).
 
 ---
 
@@ -36,12 +36,12 @@ curl -sSI https://ftir.mehmetsolak.cc/ | grep -iE 'content-security-policy|stric
 ```
 
 Beklenen `/api/health` çıktısı:
-- `"status": "ok"`, `"version": "0.4.1"`, `"mode": "public"`, `"db_version": "4.0.1"`, `"spectra_count": 2239`, `"observations_count": 10029`.
+- `"status": "ok"`, `"version": "0.4.2"`, `"mode": "public"`, `"db_version": "4.0.2"`, `"spectra_count": 2239`, `"observations_count": 9076`, `"max_upload_mib": 8`.
 
 Konteyner güvenlik profili:
 - Salt-okunur kök dosya sistemi (`read_only: true`, yalnızca 16 MiB `noexec` `/tmp`)
 - `uid=10001` (`ezftir`) yetkisiz kullanıcı, `cap_drop: ALL`, `no-new-privileges:true`
-- Bellek sınırı `512 MiB` (ısınmış çalışma belleği ~50–80 MiB)
+- Bellek sınırı `512 MiB` (ısınmış başlangıç belleği ~110–140 MiB; sınırlı WORKBOOKS bellek bütçesi + TTL)
 - Kamu erişim modunda `8 MiB` yükleme limiti, IP başına token-bucket hız sınırlayıcı ve dosya adı / IP içermeyen gizlilik logları.
 
 ---

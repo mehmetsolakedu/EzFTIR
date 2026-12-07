@@ -45,11 +45,11 @@ class TestDBv3AndSPA(unittest.TestCase):
             summ = db.summary()
             counts = summ["counts"]
             self.assertGreaterEqual(counts["spectra"], 2000)
-            self.assertGreaterEqual(counts["band_observations"], 10000)
+            self.assertGreaterEqual(counts["band_observations"], 8500)
             self.assertEqual(counts["canonical_bands"], 103)
             self.assertEqual(counts["profiles"], 21)
-            self.assertGreaterEqual(counts["misassignment_audit"], 70)
-            self.assertEqual(summ["meta"]["db_version"], "4.0.1")
+            self.assertGreaterEqual(counts["misassignment_audit"], 60)
+            self.assertEqual(summ["meta"]["db_version"], "4.0.2")
             self.assertEqual(summ["meta"]["scope"], "strictly_lignocellulosic_biomass")
             self.assertEqual(_sampling_family("mixed_ATR_KBr"), "mixed")
             self.assertEqual(_sampling_family("ATR-Diamond"), "atr")
@@ -58,7 +58,7 @@ class TestDBv3AndSPA(unittest.TestCase):
             cloud = db.get_simplex_cloud()
             self.assertEqual(len(cloud), counts["spectra"])
             self.assertEqual(len(db.get_band_summary()), 103)
-            self.assertGreaterEqual(db.get_misassignments()["total"], 70)
+            self.assertGreaterEqual(db.get_misassignments()["total"], 60)
 
     def test_blob_roundtrip_and_fingerprint_determinism(self):
         pts = [[4000.0 - 2.0 * i, 0.1 + 0.4 * ((i % 25) / 25.0)] for i in range(1801)]
@@ -262,6 +262,62 @@ class TestDBv3AndSPA(unittest.TestCase):
             zf.writestr("xl/workbook.xml", b"0" * (33 * 1024 * 1024))
         with self.assertRaises(ValueError):
             auto_parse_spectrum_bytes(zbuf.getvalue(), "bomb.xlsx")
+
+    def test_v042_xlsx_zlib_utf16_dtd_negative_ss_sparse_and_utf16_csv(self):
+        import time
+
+        # 1. Corrupt DEFLATE stream in .xlsx must raise ValueError (never uncaught zlib.error)
+        zbuf = io.BytesIO()
+        with zipfile.ZipFile(zbuf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("xl/workbook.xml", b"<workbook/>" * 40)
+        corrupt = bytearray(zbuf.getvalue())
+        corrupt[len(corrupt) // 2] ^= 0xFF
+        corrupt[len(corrupt) // 2 + 1] ^= 0xAA
+        with self.assertRaises(ValueError):
+            auto_parse_spectrum_bytes(bytes(corrupt), "corrupt.xlsx")
+
+        # 2. UTF-16LE XML DTD inside xl/sharedStrings.xml must be blocked structurally
+        utf16_dtd = (
+            '<?xml version="1.0" encoding="UTF-16"?>'
+            '<!DOCTYPE sst [<!ENTITY e1 "EXPANDED">]>'
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>&e1;</t></si></sst>'
+        ).encode("utf-16")
+        z_dtd = io.BytesIO()
+        with zipfile.ZipFile(z_dtd, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("xl/sharedStrings.xml", utf16_dtd)
+            zf.writestr("xl/_rels/workbook.xml.rels", b'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>')
+            zf.writestr("xl/workbook.xml", b'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheets/></workbook>')
+        with self.assertRaises(ValueError):
+            auto_parse_spectrum_bytes(z_dtd.getvalue(), "utf16_dtd.xlsx")
+
+        # 3. Negative sharedStrings index <v>-1</v> must raise ValueError (not read shared[-1])
+        z_neg = io.BytesIO()
+        with zipfile.ZipFile(z_neg, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("xl/sharedStrings.xml", b'<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>SAFE</t></si><si><t>LAST</t></si></sst>')
+            zf.writestr("xl/_rels/workbook.xml.rels", b'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>')
+            zf.writestr("xl/workbook.xml", b'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S1" sheetId="1" r:id="rId1"/></sheets></workbook>')
+            zf.writestr("xl/worksheets/sheet1.xml", b'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>-1</v></c></row></sheetData></worksheet>')
+        with self.assertRaises(ValueError):
+            auto_parse_spectrum_bytes(z_neg.getvalue(), "neg_ss.xlsx")
+
+        # 4. Sparse .xlsx with cell at row 200000 must finish in <0.10 s (no O(MAX_ROWS) empty scan)
+        z_sp = io.BytesIO()
+        with zipfile.ZipFile(z_sp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("xl/_rels/workbook.xml.rels", b'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>')
+            zf.writestr("xl/workbook.xml", b'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S1" sheetId="1" r:id="rId1"/></sheets></workbook>')
+            zf.writestr("xl/worksheets/sheet1.xml", b'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="200000"><c r="A200000"><v>1000</v></c><c r="H200000"><v>0.5</v></c></row></sheetData></worksheet>')
+        t0 = time.perf_counter()
+        with self.assertRaises(ValueError):
+            auto_parse_spectrum_bytes(z_sp.getvalue(), "sparse.xlsx")
+        self.assertLess(time.perf_counter() - t0, 0.10)
+
+        # 5. UTF-16LE BOM CSV must parse cleanly
+        utf16_csv = (
+            "Wavenumber,Absorbance\n"
+            + "\n".join("%.1f,%.4f" % (4000.0 - 20.0 * i, 0.05 + 0.01 * (i % 10)) for i in range(30))
+        ).encode("utf-16")
+        p_u16 = auto_parse_spectrum_bytes(utf16_csv, "u16.csv")
+        self.assertEqual(p_u16["n_points"], 30)
 
 
 if __name__ == "__main__":

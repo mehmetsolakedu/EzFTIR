@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
-DB_SCHEMA_VERSION = "4.0.1"
+DB_SCHEMA_VERSION = "4.0.2"
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "biomass_ftir_db.sqlite"
 
 # Canonical 1st-derivative fingerprint grid: 1800 -> 650 cm-1 in 2.0 cm-1 steps (576 points)
@@ -254,19 +254,47 @@ def decode_xy_blob(blob: bytes) -> List[List[float]]:
     return [[round(float(xs[i]), 4), float(ys[i])] for i in range(n)]
 
 
-def _to_absorbance_for_fp(ys: Sequence[float], y_mode: str) -> List[float]:
-    if y_mode == "transmittance_pct":
-        return [-math.log10(max(1e-4, y / 100.0)) for y in ys]
-    if y_mode == "transmittance_frac":
-        return [-math.log10(max(1e-4, y)) for y in ys]
-    if y_mode == "reflectance":
-        # Kubelka-Munk conversion f(R) = (1-R)^2 / (2R) aligns reflectance dips into upward absorbance-like peaks
-        out = []
-        for y in ys:
-            r = min(0.9999, max(1e-4, float(y)))
-            out.append(((1.0 - r) ** 2) / (2.0 * r))
-        return out
-    return [float(y) for y in ys]
+def _to_absorbance_pairs_for_fp(
+    asc: Sequence[Tuple[float, float]], y_mode: str
+) -> Tuple[List[float], List[float]]:
+    """Convert ascending (wn, y) pairs to absorbance-like scale without silently clamping %T <= 0."""
+    xs: List[float] = []
+    ys: List[float] = []
+    ym = (y_mode or "absorbance").strip().lower()
+    for x, y in asc:
+        if ym == "transmittance_pct":
+            if y <= 0.0:
+                continue
+            a = -math.log10(y / 100.0)
+        elif ym == "transmittance_frac":
+            if y <= 0.0:
+                continue
+            a = -math.log10(y)
+        elif ym == "reflectance":
+            if y <= 0.0:
+                continue
+            r = min(0.9999, float(y))
+            a = ((1.0 - r) ** 2) / (2.0 * r)
+        else:
+            a = float(y)
+        if math.isfinite(a):
+            xs.append(x)
+            ys.append(a)
+    # Remove isolated 1-point cosmic-ray impulses before derivative fingerprinting
+    n = len(ys)
+    if n >= 20:
+        s = sorted(ys)
+        p02 = s[int(0.02 * (n - 1))]
+        p98 = s[int(0.98 * (n - 1))]
+        thresh = max(1.5, 4.0 * (p98 - p02))
+        ys_clean = list(ys)
+        for i in range(1, n - 1):
+            dl = ys[i] - ys[i - 1]
+            dr = ys[i] - ys[i + 1]
+            if dl * dr > 0.0 and min(abs(dl), abs(dr)) > thresh:
+                ys_clean[i] = 0.5 * (ys[i - 1] + ys[i + 1])
+        ys = ys_clean
+    return xs, ys
 
 
 def compute_fingerprint_d1(
@@ -279,11 +307,9 @@ def compute_fingerprint_d1(
     """
     # Sort ascending in wavenumber for clean binary-like interpolation
     asc = sorted(((float(p[0]), float(p[1])) for p in points if math.isfinite(p[0]) and math.isfinite(p[1])), key=lambda t: t[0])
-    if len(asc) < 10:
+    xs, ys = _to_absorbance_pairs_for_fp(asc, y_mode)
+    if len(xs) < 10:
         return struct.pack("<%df" % FP_LEN, *([0.0] * FP_LEN)), 0.0, 0.0
-
-    xs = [t[0] for t in asc]
-    ys = _to_absorbance_for_fp([t[1] for t in asc], y_mode)
     lo_x, hi_x = xs[0], xs[-1]
     ov_min = max(FP_WN_MIN, lo_x)
     ov_max = min(FP_WN_MAX, hi_x)

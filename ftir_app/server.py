@@ -61,7 +61,9 @@ PROJECT_ROOT = APP_ROOT.parent
 DATA_EXPORT_ROOT = (PROJECT_ROOT / "data").resolve()
 SOCKET_TIMEOUT_SECONDS = 30
 MAX_INT_DIGITS = 100
-MAX_CACHED_WORKBOOKS = 24
+MAX_CACHED_WORKBOOKS = 6
+MAX_CACHED_WORKBOOK_CELLS = 250_000
+WORKBOOK_TTL_SECONDS = 300.0
 
 DEFAULT_TRUSTED_PROXY_NETS: Tuple[Any, ...] = (
     ipaddress.ip_network("127.0.0.0/8"),
@@ -81,6 +83,43 @@ ALLOWED_EXPORT_FILES: Dict[str, str] = {
 
 WORKBOOKS: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
 LOCK = threading.Lock()
+
+
+def _prune_workbooks_locked(now: Optional[float] = None) -> None:
+    """Evict expired workbooks and enforce entry count + total filled-cell RAM budget."""
+    ts_now = time.monotonic() if now is None else now
+    expired = [k for k, v in WORKBOOKS.items() if (ts_now - v.get("ts", 0.0)) > WORKBOOK_TTL_SECONDS]
+    for k in expired:
+        WORKBOOKS.pop(k, None)
+    while len(WORKBOOKS) > MAX_CACHED_WORKBOOKS:
+        WORKBOOKS.popitem(last=False)
+    total_cells = sum(v.get("cells", 0) for v in WORKBOOKS.values())
+    while len(WORKBOOKS) > 1 and total_cells > MAX_CACHED_WORKBOOK_CELLS:
+        _, evicted = WORKBOOKS.popitem(last=False)
+        total_cells -= evicted.get("cells", 0)
+
+
+def _store_workbook(token: str, workbook: Dict[str, Any]) -> None:
+    n_cells = sum(len(s.get("cells", {})) for s in workbook.get("sheets", {}).values())
+    now = time.monotonic()
+    with LOCK:
+        WORKBOOKS[token] = {"wb": workbook, "cells": n_cells, "ts": now}
+        WORKBOOKS.move_to_end(token)
+        _prune_workbooks_locked(now)
+
+
+def _get_workbook(token: Optional[str]) -> Optional[Dict[str, Any]]:
+    if not token:
+        return None
+    now = time.monotonic()
+    with LOCK:
+        _prune_workbooks_locked(now)
+        entry = WORKBOOKS.get(token)
+        if entry is None:
+            return None
+        entry["ts"] = now
+        WORKBOOKS.move_to_end(token)
+        return entry["wb"]
 
 _DB_INSTANCE: Optional[BiomassFTIRDB] = None
 _DB_LOCK = threading.Lock()
@@ -392,6 +431,8 @@ def load_source(source: Dict[str, Any], content: Optional[bytes] = None) -> Dict
 
 class EZFTIRServer(ThreadingHTTPServer):
     allow_reuse_address = True
+    request_queue_size = 128
+    daemon_threads = True
 
     def __init__(self, server_address, handler_class, config: Dict[str, Any]):
         self.ftir_config = config
@@ -539,11 +580,45 @@ class Handler(BaseHTTPRequestHandler):
             for k, v in extra_headers.items():
                 self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(body)
+        if not getattr(self, "_head_only", False):
+            self.wfile.write(body)
+
+    def _reject_method(self) -> None:
+        self._head_only = False
+        self.send_data(
+            405,
+            {"error": "Method not allowed; use GET, HEAD, or POST."},
+            extra_headers={"Allow": "GET, HEAD, POST"},
+        )
+
+    def do_HEAD(self) -> None:
+        self._head_only = True
+        try:
+            self.do_GET()
+        finally:
+            self._head_only = False
+
+    def do_OPTIONS(self) -> None:
+        self._reject_method()
+
+    def do_PUT(self) -> None:
+        self._reject_method()
+
+    def do_DELETE(self) -> None:
+        self._reject_method()
+
+    def do_PATCH(self) -> None:
+        self._reject_method()
+
+    def do_TRACE(self) -> None:
+        self._reject_method()
 
     def do_GET(self) -> None:
         try:
             parsed = urlparse(self.path)
+            if self.headers.get("Transfer-Encoding") is not None:
+                self.send_data(400, {"error": "Transfer-Encoding header is not supported."})
+                return
             if not self._host_allowed():
                 self.send_data(403, {"error": "Host header rejected."})
                 return
@@ -568,9 +643,10 @@ class Handler(BaseHTTPRequestHandler):
                         "kb_id": kb_meta["meta"]["kb_id"],
                         "kb_version": kb_meta["meta"]["kb_version"],
                         "kb_sha256": kb_meta["kb_sha256"],
-                        "db_version": db_meta.get("db_version", "4.0.1"),
+                        "db_version": db_meta.get("db_version", "4.0.2"),
                         "spectra_count": counts.get("spectra", 0),
                         "observations_count": counts.get("band_observations", 0),
+                        "max_upload_mib": max(1, self.cfg.get("max_upload_bytes", MAX_UPLOAD_BYTES) // (1024 * 1024)),
                     },
                 )
             elif parsed.path == "/api/presets":
@@ -765,8 +841,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(500, {"error": "Internal server error."})
 
     def do_POST(self) -> None:
+        self._head_only = False
         try:
             parsed = urlparse(self.path)
+            if self.headers.get("Transfer-Encoding") is not None:
+                self.send_data(400, {"error": "Transfer-Encoding header is not supported."})
+                return
             if not self._host_allowed():
                 self.send_data(403, {"error": "Host header rejected."})
                 return
@@ -959,10 +1039,7 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 workbook = read_workbook(content, filename, delimiter_choice=delimiter_choice)
                 token = uuid.uuid4().hex
-                with LOCK:
-                    WORKBOOKS[token] = workbook
-                    while len(WORKBOOKS) > MAX_CACHED_WORKBOOKS:
-                        WORKBOOKS.popitem(last=False)
+                _store_workbook(token, workbook)
                 self.send_data(
                     200,
                     {
@@ -978,8 +1055,7 @@ class Handler(BaseHTTPRequestHandler):
                 payload = decode_json_request(content)
                 if not isinstance(payload, dict):
                     raise ValueError("The request must be a JSON object.")
-                with LOCK:
-                    workbook = WORKBOOKS.get(payload.get("workbook_id"))
+                workbook = _get_workbook(payload.get("workbook_id"))
                 if workbook is None:
                     raise ValueError("The file is no longer available in memory; upload it again.")
                 summary = describe_mapping(workbook, payload.get("mapping"))
@@ -989,8 +1065,7 @@ class Handler(BaseHTTPRequestHandler):
                 payload = decode_json_request(content)
                 if not isinstance(payload, dict):
                     raise ValueError("The request must be a JSON object.")
-                with LOCK:
-                    workbook = WORKBOOKS.get(payload.get("workbook_id"))
+                workbook = _get_workbook(payload.get("workbook_id"))
                 if workbook is None:
                     raise ValueError("The file is no longer available in memory; upload it again.")
                 spectrum = extract_spectrum(workbook, payload.get("mapping"))
@@ -1084,13 +1159,22 @@ class Handler(BaseHTTPRequestHandler):
                 print("POST unhandled error: %s: %s" % (type(exc).__name__, exc), file=sys.stderr, flush=True)
             self.send_data(500, {"error": "Internal server error."})
 
+    def log_error(self, fmt: str, *args: Any) -> None:
+        # Privacy guard: never print raw malformed request lines/tokens to stdout/stderr in public mode.
+        if self.cfg["mode"] == "public":
+            code = args[0] if args and isinstance(args[0], int) else "ERR"
+            print("HTTP_ERROR %s" % code, flush=True)
+            return
+        super().log_error(fmt, *args)
+
     def log_message(self, fmt: str, *args: Any) -> None:
         # Privacy guard: never log query strings, filenames, file contents, or client IP in public mode.
         path_only = urlparse(getattr(self, "path", "") or "").path or "/"
         method = getattr(self, "command", "-") or "-"
         status = args[1] if len(args) >= 2 else "-"
         if self.cfg["mode"] == "public":
-            print("%s %s %s" % (method, path_only, status), flush=True)
+            status_safe = str(status) if str(status).isdigit() else "-"
+            print("%s %s %s" % (method, path_only, status_safe), flush=True)
         else:
             print("%s %s %s %s" % (self.address_string(), method, path_only, status), flush=True)
 
@@ -1117,7 +1201,7 @@ def create_server(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="EZFTIR v0.4.1 — Physics-Aware Biomass FTIR Server")
+    parser = argparse.ArgumentParser(description="EZFTIR v0.4.2 — Physics-Aware Biomass FTIR Server")
     default_port = int(os.environ.get("PORT", "8766"))
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--host", type=str, default=None, help="Bind address (default 127.0.0.1 local, 0.0.0.0 public)")

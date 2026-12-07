@@ -17,9 +17,11 @@ import math
 import posixpath
 import re
 import zipfile
+import zlib
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from xml.etree import ElementTree as ET
+from xml.parsers import expat
 
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -94,10 +96,43 @@ def column_name(value: int) -> str:
     return result
 
 
+def _decode_text_bytes(content: bytes, strict: bool = True) -> str:
+    """Decode UTF-8 (with optional BOM) or UTF-16LE/BE (with BOM) text files safely."""
+    if content.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return content.decode("utf-16")
+        except UnicodeDecodeError as exc:
+            if strict:
+                raise ValueError("Save the text file using valid UTF-8 or UTF-16 encoding.") from exc
+            return content.decode("utf-16", errors="replace")
+    try:
+        return content.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        if strict:
+            raise ValueError("Save the text file using UTF-8 or UTF-16 (with BOM) encoding.") from exc
+        return content.decode("latin-1", errors="replace")
+
+
 def _safe_xml_fromstring(data: bytes) -> ET.Element:
-    """Reject DTD and entity declarations before ElementTree parsing."""
+    """Reject DTD and entity declarations structurally across all XML encodings (UTF-8/16/32)."""
     if DTD_OR_ENTITY_RE.search(data):
         raise ValueError("XML DTD and entity declarations are rejected for security.")
+    # Encoding-agnostic Expat guard blocks UTF-16/UTF-32/ASCII-evasion DOCTYPE & ENTITY declarations
+    parser = expat.ParserCreate()
+
+    def _reject_dtd(*_args: Any) -> None:
+        raise ValueError("XML DTD and entity declarations are rejected for security.")
+
+    parser.StartDoctypeDeclHandler = _reject_dtd
+    parser.EntityDeclHandler = _reject_dtd
+    parser.UnparsedEntityDeclHandler = _reject_dtd
+    parser.NotationDeclHandler = _reject_dtd
+    try:
+        parser.Parse(data, True)
+    except ValueError:
+        raise
+    except expat.ExpatError as exc:
+        raise ValueError("Malformed XML inside XLSX archive.") from exc
     return ET.fromstring(data)
 
 
@@ -186,10 +221,7 @@ def read_workbook(
     detected_delimiter: Optional[str] = None
 
     if lower_name.endswith((".csv", ".tsv", ".txt")):
-        try:
-            text = content.decode("utf-8-sig")
-        except UnicodeDecodeError as exc:
-            raise ValueError("Save the text file using UTF-8 encoding.") from exc
+        text = _decode_text_bytes(content, strict=True)
         if delimiter_choice == "auto":
             delim = _detect_delimiter(text)
         else:
@@ -307,7 +339,10 @@ def read_workbook(
                         value: Any = raw.text if raw is not None else None
                         kind = cell.attrib.get("t")
                         if kind == "s" and value is not None:
-                            value = shared[int(value)]
+                            s_idx = int(value)
+                            if s_idx < 0 or s_idx >= len(shared):
+                                raise ValueError("Invalid sharedStrings index in XLSX cell.")
+                            value = shared[s_idx]
                         elif kind == "inlineStr":
                             inline = cell.find("s:is", NS)
                             value = _extract_text_without_phonetic(inline) if inline is not None else ""
@@ -339,7 +374,16 @@ def read_workbook(
                     }
         except ValueError:
             raise
-        except (zipfile.BadZipFile, NotImplementedError, KeyError, ET.ParseError, IndexError) as exc:
+        except (
+            zipfile.BadZipFile,
+            zlib.error,
+            RuntimeError,
+            NotImplementedError,
+            KeyError,
+            ET.ParseError,
+            IndexError,
+            EOFError,
+        ) as exc:
             raise ValueError("Could not read a valid XLSX workbook: %s" % type(exc).__name__) from exc
     else:
         raise ValueError("Supported files: .xlsx, .csv, .tsv, .txt. Save legacy .xls files as .xlsx.")
@@ -764,13 +808,26 @@ def auto_parse_spectrum_bytes(
         best_xlsx_headers: List[str] = []
         for sheet_name, sheet in wb["sheets"].items():
             max_c = min(sheet["columns"], 8)
+            # Pre-index occupied row numbers per column to avoid O(MAX_ROWS) empty scans on sparse sheets
+            rows_by_col: Dict[str, List[int]] = {}
+            for r_num, c_name in sheet["cells"]:
+                rows_by_col.setdefault(c_name, []).append(r_num)
             for c_idx in range(1, max_c):
                 cx = column_name(c_idx)
                 cy = column_name(c_idx + 1)
+                occ_rows = sorted(set(rows_by_col.get(cx, ())) | set(rows_by_col.get(cy, ())))
+                if not occ_rows:
+                    continue
                 cur_streak: List[Tuple[float, float]] = []
                 best_col_streak: List[Tuple[float, float]] = []
                 hdrs: List[str] = [sheet_name]
-                for r in range(1, sheet["rows"] + 1):
+                prev_r: Optional[int] = None
+                for r in occ_rows:
+                    if prev_r is not None and r != prev_r + 1:
+                        if len(cur_streak) > len(best_col_streak):
+                            best_col_streak = cur_streak
+                        cur_streak = []
+                    prev_r = r
                     if (r, cx) in sheet["formulas"] or (r, cy) in sheet["formulas"]:
                         if len(cur_streak) > len(best_col_streak):
                             best_col_streak = cur_streak
@@ -820,11 +877,8 @@ def auto_parse_spectrum_bytes(
             ).hexdigest(),
         }
 
-    # 4. Delimited text (.csv, .tsv, .txt, .dpt, .asc) — RFC-4180 quotes + contiguous streak
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = content.decode("latin-1", errors="replace")
+    # 4. Delimited text (.csv, .tsv, .txt, .dpt, .asc) — UTF-8/UTF-16 BOM + RFC-4180 quotes
+    text = _decode_text_bytes(content, strict=False)
 
     lines = text.splitlines()
     if len(lines) > MAX_ROWS:

@@ -530,7 +530,7 @@ async function check(name, fn) {
     assert.equal(kb.bands.length, 103);
     assert.equal(kb.profiles.length, 21);
     assert.ok(kb.sources.length >= 450);
-    assert.ok(kb.misassignment_audit.length >= 70);
+    assert.ok(kb.misassignment_audit.length >= 60);
 
     const catalogPayload = {
       profiles: kb.profiles,

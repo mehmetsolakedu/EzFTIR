@@ -1,4 +1,4 @@
-"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.1.
+"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.2.
 
 Implements first-principles optical and chemometric utilities using Python 3.9+ stdlib only:
   1. compute_phase_simplex: Universal bounded 3-axis vibrational phase simplex
@@ -29,10 +29,46 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 # ---------------------------------------------------------------------------
 
 
+def _percentile_sorted(vals_sorted: Sequence[float], q: float) -> float:
+    n = len(vals_sorted)
+    if n == 0:
+        return 0.0
+    if n == 1:
+        return float(vals_sorted[0])
+    pos = max(0.0, min(1.0, q)) * (n - 1)
+    lo = int(math.floor(pos))
+    hi = min(n - 1, lo + 1)
+    frac = pos - lo
+    return vals_sorted[lo] + frac * (vals_sorted[hi] - vals_sorted[lo])
+
+
+def _despike_isolated_outliers(ys: List[float]) -> Tuple[List[float], int]:
+    """Replace isolated 1-point cosmic-ray impulses without altering real spectral bands."""
+    n = len(ys)
+    if n < 20:
+        return ys, 0
+    s = sorted(ys)
+    robust_span = _percentile_sorted(s, 0.98) - _percentile_sorted(s, 0.02)
+    thresh = max(1.5, 4.0 * robust_span)
+    out = list(ys)
+    replaced = 0
+    for i in range(1, n - 1):
+        dl = ys[i] - ys[i - 1]
+        dr = ys[i] - ys[i + 1]
+        if dl * dr > 0.0 and min(abs(dl), abs(dr)) > thresh:
+            out[i] = 0.5 * (ys[i - 1] + ys[i + 1])
+            replaced += 1
+    return out, replaced
+
+
 def to_absorbance_asc(
     points: Sequence[Sequence[float]], y_mode: str = "absorbance"
 ) -> Tuple[List[float], List[float]]:
-    """Return sorted ascending (wavenumber_cm1, absorbance_like) lists with finite points only."""
+    """Return sorted ascending (wavenumber_cm1, absorbance_like) lists with finite, valid points only.
+
+    Non-positive transmittance points (%T <= 0 or T <= 0) are omitted rather than silently
+    clamped to A = 4.0, matching the 'never silently clamped' Beer-Lambert contract.
+    """
     pairs: List[Tuple[float, float]] = []
     for p in points:
         if len(p) < 2:
@@ -48,18 +84,92 @@ def to_absorbance_asc(
     ym = (y_mode or "absorbance").strip().lower()
     for x, y in pairs:
         if ym == "transmittance_pct":
-            a = -math.log10(max(1e-4, y / 100.0))
+            if y <= 0.0:
+                continue
+            a = -math.log10(y / 100.0)
         elif ym == "transmittance_frac":
-            a = -math.log10(max(1e-4, y))
+            if y <= 0.0:
+                continue
+            a = -math.log10(y)
         elif ym == "reflectance":
-            r = min(0.9999, max(1e-4, y))
+            if y <= 0.0:
+                continue
+            r = min(0.9999, y)
             a = ((1.0 - r) ** 2) / (2.0 * r)
         else:
             a = y
         if math.isfinite(a):
             xs.append(x)
             ys.append(a)
+    if len(ys) >= 20:
+        ys, _ = _despike_isolated_outliers(ys)
     return xs, ys
+
+
+def _robust_fp_span(
+    xs: Sequence[float],
+    ys: Sequence[float],
+    wn_lo: float = 700.0,
+    wn_hi: float = 1800.0,
+) -> float:
+    """Return outlier-resistant fingerprint amplitude span (p99.5 - p0.5 with fallback)."""
+    fp_y = [y for x, y in zip(xs, ys) if wn_lo <= x <= wn_hi]
+    if len(fp_y) < 5:
+        fp_y = list(ys)
+    if len(fp_y) < 2:
+        return 0.0
+    s = sorted(fp_y)
+    if len(s) >= 40:
+        span = _percentile_sorted(s, 0.995) - _percentile_sorted(s, 0.005)
+        if span > 1e-12:
+            return span
+    return s[-1] - s[0]
+
+
+def _savgol_quad_weights(m: int) -> List[float]:
+    """Exact closed-form quadratic Savitzky-Golay smoothing weights for window 2m+1."""
+    denom = float((2 * m - 1) * (2 * m + 1) * (2 * m + 3))
+    c0 = 3 * m * m + 3 * m - 1
+    return [3.0 * (c0 - 5 * k * k) / denom for k in range(-m, m + 1)]
+
+
+def _smooth_if_noisy(
+    xs: Sequence[float],
+    ys: Sequence[float],
+    target_width_cm1: float = 18.0,
+) -> Tuple[List[float], float, float, float, bool]:
+    """Apply quadratic Savitzky-Golay smoothing ONLY when high-frequency noise exceeds 0.2% of fp_span.
+
+    Clean spectra (SNR >= 500) pass through untouched (0.0 numerical bias).
+    Returns (ys_eval, fp_span, q_step, sigma_eff, smoothed).
+    """
+    fp_span, q_step, sigma_hf = _estimate_quant_noise_fp(xs, ys, 700.0, 1800.0)
+    n = len(xs)
+    if n < 15 or fp_span <= 1e-12 or sigma_hf <= 0.002 * fp_span:
+        return list(ys), fp_span, q_step, sigma_hf, False
+
+    steps = sorted(xs[i + 1] - xs[i] for i in range(n - 1) if xs[i + 1] > xs[i])
+    dx = steps[len(steps) // 2] if steps else 2.0
+    m = max(2, min(10, int(round((0.5 * target_width_cm1) / max(0.25, dx)))))
+    if 2 * m + 1 > n:
+        m = max(2, (n - 1) // 2)
+    weights = _savgol_quad_weights(m)
+    out = [0.0] * n
+    for i in range(n):
+        acc = 0.0
+        for k, w in enumerate(weights, -m):
+            j = i + k
+            if j < 0:
+                j = -j
+            elif j >= n:
+                j = 2 * n - 2 - j
+            j = max(0, min(n - 1, j))
+            acc += w * ys[j]
+        out[i] = acc
+    noise_gain = math.sqrt(sum(w * w for w in weights))
+    sigma_eff = sigma_hf * noise_gain
+    fp_span_s = _robust_fp_span(xs, out, 700.0, 1800.0)
+    return out, (fp_span_s if fp_span_s > 1e-12 else fp_span), q_step, sigma_eff, True
 
 
 def _interp_asc(xs: Sequence[float], ys: Sequence[float], xq: float) -> Optional[float]:
@@ -230,7 +340,7 @@ def _estimate_quant_noise_fp(
         fp_y = list(ys)
     if len(fp_y) < 5:
         return 0.0, 0.0, 0.0
-    fp_span = max(fp_y) - min(fp_y)
+    fp_span = _robust_fp_span(xs, ys, wn_lo, wn_hi)
     d1_abs = [abs(fp_y[i + 1] - fp_y[i]) for i in range(len(fp_y) - 1)]
     zero_frac = sum(1 for v in d1_abs if v <= 1e-12) / len(d1_abs)
     q_step = 0.0
@@ -257,7 +367,7 @@ def compute_phase_simplex(
     - Phi_cond = A_1600 / (A_1600 + A_1510 + A_1158) (Aromatic condensation / charring axis)
     - Phi_C=O  = A_1735 / (A_1735 + A_1510 + A_1158) (Acetylation / ester / oxidation axis)
     """
-    xs, ys = to_absorbance_asc(points, y_mode)
+    xs, ys_raw = to_absorbance_asc(points, y_mode)
     if len(xs) < 20:
         return {
             "phi_lc": None,
@@ -268,6 +378,8 @@ def compute_phase_simplex(
             "regime_tr": "Faz simpleksi için spektral kapsam yetersiz",
             "components": {},
         }
+
+    ys, fp_span, _q_step, sigma_eff, _smoothed = _smooth_if_noisy(xs, ys_raw)
 
     # Narrow local baselines anchored to nearby spectral valleys
     a1510, x1510 = _local_min_baseline_height(xs, ys, 1495.0, 1525.0, 1475.0, 1495.0, 1525.0, 1555.0)
@@ -287,9 +399,9 @@ def compute_phase_simplex(
         }
 
     # Global fingerprint amplitude scale to guard against division by noise in high-T biochars
-    fp_vals = [y for x, y in zip(xs, ys) if 700.0 <= x <= 1800.0]
-    fp_span = (max(fp_vals) - min(fp_vals)) if fp_vals else 1.0
-    eps = max(1e-4, 0.015 * fp_span)
+    if fp_span <= 1e-12:
+        fp_span = 1.0
+    eps = max(1e-7, 0.015 * fp_span, 2.5 * sigma_eff)
 
     denom_lc = a1510 + a1158
     phi_lc: Optional[float] = round(a1510 / denom_lc, 4) if denom_lc >= eps else None
@@ -359,6 +471,7 @@ def detect_carbonate_interference_asc(
     ys: Sequence[float],
     *,
     q_step_override: Optional[float] = None,
+    sigma_override: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Detect carbonate/calcite/dolomite (CaCO3 / CaMg(CO3)2) interference on ascending absorbance.
 
@@ -378,15 +491,17 @@ def detect_carbonate_interference_asc(
     fp_span, q_step, sigma_hf = _estimate_quant_noise_fp(xs, ys, 700.0, 1800.0)
     if q_step_override is not None and q_step_override > q_step:
         q_step = float(q_step_override)
-    if fp_span <= 0.0:
+    if sigma_override is not None:
+        sigma_hf = float(sigma_override)
+    if fp_span <= 1e-12:
         fp_span = 1.0
-    eps = max(1e-4, 0.01 * fp_span)
+    eps = max(1e-7, 0.01 * fp_span)
     eps_897 = max(eps, 4.0 * q_step, 4.0 * sigma_hf)
 
     # Detect carbonate/calcite/dolomite (CaCO3 / CaMg(CO3)2 / CO3^2-) interference:
     # strong ~1405-1442 v3 + sharp ~865-884 v2, or dolomite (~1442-1450 v3 + strong 879-884 v2)
-    min_873 = max(3e-4, 0.04 * fp_span, 3.0 * q_step, 3.0 * sigma_hf)
-    min_1420 = max(6e-4, 0.10 * fp_span, 4.0 * q_step, 4.0 * sigma_hf)
+    min_873 = max(1e-6, 0.04 * fp_span, 3.0 * q_step, 3.0 * sigma_hf)
+    min_1420 = max(2e-6, 0.10 * fp_span, 4.0 * q_step, 4.0 * sigma_hf)
     calcite_pair = bool(
         int873
         and a873 is not None
@@ -402,7 +517,7 @@ def detect_carbonate_interference_asc(
         and a873 is not None
         and x873 is not None
         and 879.0 <= x873 <= 884.0
-        and a873 >= max(6e-4, 0.08 * fp_span, 4.0 * q_step, 4.0 * sigma_hf)
+        and a873 >= max(2e-6, 0.08 * fp_span, 4.0 * q_step, 4.0 * sigma_hf)
         and int1420w
         and a1420w is not None
         and x1420w is not None
@@ -411,12 +526,12 @@ def detect_carbonate_interference_asc(
     )
     carbonate_interference = bool(calcite_pair or dolomite_pair)
     calcite_712_support = bool(
-        int712 and a712 is not None and a712 >= max(2e-4, 0.015 * fp_span, 2.5 * q_step)
+        int712 and a712 is not None and a712 >= max(1e-6, 0.015 * fp_span, 2.5 * q_step, 2.5 * sigma_hf)
     )
 
     # Anchor 897 cm-1 left trough to the right of any sharp 873 cm-1 peak so baseline never cuts through 873
     has_873_neighbor = bool(
-        int873 and a873 is not None and x873 is not None and a873 >= max(3e-4, 0.03 * fp_span, 2.5 * q_step)
+        int873 and a873 is not None and x873 is not None and a873 >= max(1e-6, 0.03 * fp_span, 2.5 * q_step, 2.5 * sigma_hf)
     )
     if has_873_neighbor and x873 is not None:
         left_lo_897 = max(x873 + 4.0, 876.0)
@@ -516,16 +631,22 @@ def compute_loi_star(
     alpha_l: float = 0.191,
     alpha_l_wide: float = 0.362,
 ) -> Dict[str, Any]:
-    """Compute classic LOI, TCI, and lignin-decontaminated LOI* with carbonate & weak-897 guards."""
-    xs, ys = to_absorbance_asc(points, y_mode)
+    """Compute classic LOI, TCI, and lignin-decontaminated LOI* with domain, carbonate & weak-897 guards."""
+    xs, ys_raw = to_absorbance_asc(points, y_mode)
+    ys, fp_span_eval, q_step_raw, sigma_eff, _smoothed = _smooth_if_noisy(xs, ys_raw)
+
     a1429, x1429, int1429 = _local_min_baseline_interior(
         xs, ys, 1412.0, 1445.0, 1388.0, 1412.0, 1445.0, 1478.0
     )
     a1510, _ = _local_min_baseline_height(xs, ys, 1495.0, 1525.0, 1475.0, 1495.0, 1525.0, 1555.0)
+    a1158, _ = _local_min_baseline_height(xs, ys, 1142.0, 1176.0, 1122.0, 1142.0, 1176.0, 1198.0)
+    a1600, _ = _local_min_baseline_height(xs, ys, 1578.0, 1626.0, 1550.0, 1578.0, 1626.0, 1665.0)
     a1372, _ = _local_min_baseline_height(xs, ys, 1358.0, 1386.0, 1340.0, 1358.0, 1386.0, 1405.0)
     a2900, _ = _local_min_baseline_height(xs, ys, 2872.0, 2940.0, 2780.0, 2840.0, 2975.0, 3030.0)
 
-    carb = detect_carbonate_interference_asc(xs, ys)
+    carb = detect_carbonate_interference_asc(
+        xs, ys, q_step_override=q_step_raw, sigma_override=sigma_eff
+    )
     eps = carb["eps"]
     eps_897 = carb["eps_897"]
     q_step = carb["q_step"]
@@ -537,11 +658,25 @@ def compute_loi_star(
     carbonate_overwhelms_897 = carb["carbonate_overwhelms_897"]
     calcite_712_support = carb["calcite_712_support"]
 
+    # Non-cellulosic domain guard (isolated lignin, S/G aromatic monomers, or condensed high-T biochar)
+    eps_simplex = max(1e-7, 0.015 * (fp_span_eval if fp_span_eval > 1e-12 else 1.0), 2.5 * sigma_eff)
+    phi_lc_val: Optional[float] = None
+    phi_cond_val: Optional[float] = None
+    if a1510 is not None and a1158 is not None and (a1510 + a1158) >= eps_simplex:
+        phi_lc_val = a1510 / (a1510 + a1158)
+    if a1600 is not None and a1510 is not None and a1158 is not None and (a1600 + a1510 + a1158) >= eps_simplex:
+        phi_cond_val = a1600 / (a1600 + a1510 + a1158)
+    non_cellulosic_domain = bool(
+        (phi_lc_val is not None and phi_lc_val >= 0.85)
+        or (phi_lc_val is None and phi_cond_val is not None and phi_cond_val >= 0.70)
+    )
+
     tci = round(a1372 / a2900, 4) if (a1372 is not None and a2900 is not None and a2900 >= eps) else None
 
     valid_1429 = bool(a1429 is not None and int1429 and a1429 >= eps)
     weak_quantized_897 = bool(
         valid_1429
+        and not non_cellulosic_domain
         and a897 is not None
         and int897
         and eps <= a897 < eps_897
@@ -551,7 +686,14 @@ def compute_loi_star(
     loi_star = None
     loi_star_wide = None
     lignin_frac_1429 = None
-    if valid_1429 and valid_897 and not carbonate_overwhelms_897 and a1429 is not None and a897 is not None:
+    if (
+        valid_1429
+        and valid_897
+        and not carbonate_overwhelms_897
+        and not non_cellulosic_domain
+        and a1429 is not None
+        and a897 is not None
+    ):
         loi = round(a1429 / a897, 4)
         if a1510 is not None:
             loi_star = round(max(0.0, a1429 - alpha_l * a1510) / a897, 4)
@@ -568,6 +710,19 @@ def compute_loi_star(
         warning_code = "carbonate_1420_873_interference"
         reason_en = carb["warning_en"]
         reason_tr = carb["warning_tr"]
+    elif non_cellulosic_domain:
+        warning = True
+        warning_code = "non_cellulosic_domain"
+        reason_en = (
+            "Spectrum falls in a non-cellulosic domain (isolated lignin / aromatic monomer with Phi_L/C >= 0.85, "
+            "or condensed biochar with Phi_cond >= 0.70 and depleted 1158 cm-1 C-O-C). Both LOI and LOI* are "
+            "suppressed because cellulose crystallinity ratios are undefined outside carbohydrate-bearing matrices."
+        )
+        reason_tr = (
+            "Spektrum selüloz-dışı bölgededir (izole lignin / aromatik monomer Phi_L/C >= 0.85 veya 1158 cm⁻¹ C–O–C "
+            "bandı tükenmiş kondanse biyokömür Phi_cond >= 0.70). Karbonhidrat taşımayan matrislerde kristallik "
+            "oranları tanımsız olduğundan hem LOI hem LOI* bastırıldı."
+        )
     elif weak_quantized_897:
         warning = True
         warning_code = "weak_quantized_897_denominator"
@@ -608,6 +763,7 @@ def compute_loi_star(
         "estimated_lignin_share_at_1429": lignin_frac_1429,
         "carbonate_interference": carbonate_interference,
         "calcite_712_support": calcite_712_support,
+        "non_cellulosic_domain": non_cellulosic_domain,
         "weak_897_denominator": bool(weak_quantized_897 or carbonate_overwhelms_897 or not valid_897),
         "loi_inversion_warning": warning,
         "warning_code": warning_code,
@@ -749,14 +905,17 @@ def inverse_fresnel_kk_atr(
     n1: float = 2.40,
     theta_deg: float = 45.0,
     n_inf: float = 1.50,
-    n_iter: int = 10,
-    grid_n: int = 512,
+    n_iter: int = 6,
+    grid_n: int = 2048,
 ) -> Dict[str, Any]:
-    """Iterative Maxwell-Fresnel-Kramers-Kronig ATR-to-transmission preview.
+    """Bertie-Eysel / Yamamoto-Ishida complex-reflectivity Fresnel-Kramers-Kronig ATR inversion.
 
-    Recovers transmission-equivalent absorbance A_trans ~ nu * k(nu) on a uniform grid
-    spanning the measured overlap, correcting anomalous-dispersion red-shifts (e.g. C-O
-    ~1030 -> ~1058 cm-1). Explicitly documents rough-solid intensity-ratio limits.
+    Recovers complex optical constants n2(nu) + i*k2(nu) and transmission-equivalent absorbance
+    A_trans(nu) ~ nu * k2(nu) on a uniform 2048-point grid by alternating exact s-polarized
+    Kramers-Kronig phase retrieval (phi_s = phi_inf + H[0.5 * ln(R_s)]) with closed-form
+    complex Fresnel inversion and unpolarized Rs/Rp partitioning. Works stably even across
+    strong-absorption / critical-angle regimes (k_max up to ~0.80, A_ATR > 1.2) while
+    explicitly documenting rough-solid contact and intensity-ratio limits.
     """
     xs, ys = to_absorbance_asc(points, y_mode)
     if len(xs) < 40 or (xs[-1] - xs[0]) < 400.0:
@@ -785,28 +944,61 @@ def inverse_fresnel_kk_atr(
     floor = min(a_obs)
     a_net = [max(0.0, v - floor) for v in a_obs]
     a_max = max(a_net)
-    if a_max < 1e-4:
+    if a_max < 1e-6:
         return {"available": False, "reason": "Flat absorbance signal."}
 
-    # Scale observed ATR absorbance to physical single-bounce cellulose diamond-ATR scale (~0.35 max)
-    target_a_max = min(0.45, max(0.12, a_max))
-    scale_to_phys = target_a_max / a_max
-    a_target = [v * scale_to_phys for v in a_net]
+    # Exact Bertie-Eysel / Yamamoto-Ishida complex-reflectivity KK inversion (unscaled physical A_ATR)
+    high_abs_warning = bool(a_max > 0.60)
+    a_target = [min(3.0, v) for v in a_net]
 
-    # Initial guess for k2(nu) proportional to a_target(nu)
-    k_est = [min(0.28, 0.55 * v) for v in a_target]
-    n_est = [n_inf] * grid_n
+    th = math.radians(theta_deg)
+    sin_t = math.sin(th)
+    cos_t = math.cos(th)
+    n1_sq_sin2 = (n1 * sin_t) ** 2
+    n1_cos = n1 * cos_t
+    # Lossless TIR baseline phase phi_s,inf for real background refractive index n_inf
+    qz_inf = cmath.sqrt(complex(n_inf * n_inf - n1_sq_sin2, 0.0))
+    if qz_inf.imag < 0.0:
+        qz_inf = -qz_inf
+    rs_inf = (n1_cos - qz_inf) / (n1_cos + qz_inf)
+    phi_inf = cmath.phase(rs_inf)
 
-    for _ in range(max(4, min(16, int(n_iter)))):
-        # Kramers-Kronig dispersion: n(nu) = n_inf - H[k(nu)] (with anomalous rise on low-nu side)
-        hk = _hilbert_transform_padded(k_est)
-        n_est = [max(1.05, min(2.15, n_inf - h)) for h in hk]
-        a_sim = _fresnel_atr_absorbance(n_est, k_est, n1=n1, theta_deg=theta_deg)
-        # Damped multiplicative/additive update preserving non-negativity
+    r_obs = [max(1e-6, min(1.0, 10.0 ** (-a))) for a in a_target]
+    # Near 45 deg, Rp ~ Rs^2, so R_unpol = 0.5*(Rs + Rs^2) -> analytical initial Rs
+    rs2 = [max(1e-6, min(1.0, 0.5 * (-1.0 + math.sqrt(1.0 + 8.0 * r)))) for r in r_obs]
+    k_est = [0.0] * grid_n
+
+    iters = max(4, min(12, int(n_iter)))
+    for _ in range(iters):
+        h_lnr = _hilbert_transform_padded([0.5 * math.log(r) for r in rs2])
+        rs2_next: List[float] = []
         for i in range(grid_n):
-            err = a_target[i] - a_sim[i]
-            k_new = k_est[i] + 0.45 * err
-            k_est[i] = max(0.0, min(0.45, k_new))
+            phi = phi_inf + h_lnr[i]
+            rs_c = cmath.rect(math.sqrt(rs2[i]), phi)
+            denom_rs = 1.0 + rs_c
+            if abs(denom_rs) < 1e-9:
+                denom_rs = 1e-9 + 0.0j
+            qz = n1_cos * (1.0 - rs_c) / denom_rs
+            eps2 = qz * qz + n1_sq_sin2
+            nk = cmath.sqrt(eps2)
+            if nk.imag < 0.0:
+                nk = -nk
+            n2 = max(0.5, nk.real)
+            k2 = max(0.0, nk.imag)
+            k_est[i] = k2
+
+            eps_c = complex(n2, k2) ** 2
+            qz_c = cmath.sqrt(eps_c - n1_sq_sin2)
+            if qz_c.imag < 0.0:
+                qz_c = -qz_c
+            rs_m = (n1_cos - qz_c) / (n1_cos + qz_c)
+            rp_m = (eps_c * cos_t - n1 * qz_c) / (eps_c * cos_t + n1 * qz_c)
+            rs_m2 = abs(rs_m) ** 2
+            rp_m2 = abs(rp_m) ** 2
+            r_m = 0.5 * (rs_m2 + rp_m2)
+            ratio = rs_m2 / max(1e-9, r_m)
+            rs2_next.append(max(1e-6, min(1.0, r_obs[i] * ratio)))
+        rs2 = rs2_next
 
     # Transmission-equivalent absorbance A_KBr_eq(nu) ~ nu * k(nu), rescaled to observed peak scale
     a_corr_raw = [(grid_x[i] / 1000.0) * k_est[i] for i in range(grid_n)]
@@ -814,9 +1006,12 @@ def inverse_fresnel_kk_atr(
     rescale = a_max / c_max
     a_corr = [round(v * rescale, 5) for v in a_corr_raw]
 
+    # Optionally smooth peak-picking view ONLY when high-frequency noise is significant (stabilizes broad O-H)
+    a_net_pk, _, _, _, _ = _smooth_if_noisy(grid_x, a_net, target_width_cm1=22.0)
+    a_corr_pk, _, _, _, _ = _smooth_if_noisy(grid_x, a_corr, target_width_cm1=22.0)
+
     # Measure baseline-corrected interior local peak shift in C-O (980..1120) and O-H (3150..3550)
     def _interior_peak_wn(vals: Sequence[float], lo: float, hi: float, b_lo: float, b_hi: float) -> Optional[float]:
-        # Anchor linear baseline chord to local minima near [b_lo, lo] and [hi, b_hi]
         left_pts = [(x, v) for x, v in zip(grid_x, vals) if b_lo <= x <= lo]
         right_pts = [(x, v) for x, v in zip(grid_x, vals) if hi <= x <= b_hi]
         if not left_pts or not right_pts:
@@ -835,28 +1030,44 @@ def inverse_fresnel_kk_atr(
             return vals[idx] - base
 
         best_h: Optional[float] = None
-        best_x: Optional[float] = None
+        best_idx: Optional[int] = None
         for idx in idxs[1:-1]:
             h = _bc(idx)
             if h >= _bc(idx - 1) and h >= _bc(idx + 1):
                 if best_h is None or h > best_h:
                     best_h = h
-                    best_x = grid_x[idx]
-        if best_h is None or best_h < 0.015 * a_max:
+                    best_idx = idx
+        if best_h is None or best_idx is None or best_h < 0.015 * a_max:
             return None
-        return round(best_x, 1) if best_x is not None else None
+        # 3-point parabolic vertex interpolation for sub-grid precision
+        hl = _bc(best_idx - 1)
+        hc = best_h
+        hr = _bc(best_idx + 1)
+        denom = hl - 2.0 * hc + hr
+        offset = 0.0
+        if abs(denom) > 1e-12:
+            offset = max(-0.5, min(0.5, 0.5 * (hl - hr) / denom))
+        return round(grid_x[best_idx] + offset * step, 1)
 
-    co_obs = _interior_peak_wn(a_net, 985.0, 1115.0, 920.0, 1185.0)
-    co_corr = _interior_peak_wn(a_corr, 985.0, 1115.0, 920.0, 1185.0)
-    oh_obs = _interior_peak_wn(a_net, 3160.0, 3540.0, 3000.0, 3700.0)
-    oh_corr = _interior_peak_wn(a_corr, 3160.0, 3540.0, 3000.0, 3700.0)
+    co_obs = _interior_peak_wn(a_net_pk, 985.0, 1115.0, 920.0, 1185.0)
+    co_corr = _interior_peak_wn(a_corr_pk, 985.0, 1115.0, 920.0, 1185.0)
+    oh_obs = _interior_peak_wn(a_net_pk, 3160.0, 3540.0, 3000.0, 3700.0)
+    oh_corr = _interior_peak_wn(a_corr_pk, 3160.0, 3540.0, 3000.0, 3700.0)
 
     # Return descending points (4000 -> 400 cm-1) matching EZFTIR convention
     out_pts = [[round(grid_x[i], 2), a_corr[i]] for i in range(grid_n - 1, -1, -1)]
     return {
         "available": True,
         "applicable": True,
-        "parameters": {"n1": n1, "theta_deg": theta_deg, "n_inf": n_inf, "n_iter": n_iter},
+        "parameters": {
+            "n1": n1,
+            "theta_deg": theta_deg,
+            "n_inf": n_inf,
+            "n_iter": iters,
+            "grid_n": grid_n,
+            "grid_step_cm1": round(step, 3),
+        },
+        "high_absorption_warning": high_abs_warning,
         "points": out_pts,
         "co_peak_obs_cm1": co_obs,
         "co_peak_corrected_cm1": co_corr,
@@ -866,11 +1077,13 @@ def inverse_fresnel_kk_atr(
         "oh_shift_cm1": round(oh_corr - oh_obs, 1) if (oh_obs is not None and oh_corr is not None) else None,
         "boundary_note_en": (
             "Preview recovers anomalous-dispersion peak positions (notably strong C-O ~1030->1058 cm-1); "
-            "however, rough-solid contact geometry and particle-size effects mean intensity ratios such as LOI and LC1 remain mode-sensitive."
+            "however, rough-solid contact geometry, high-k optical saturation (A > 0.60), and particle-size "
+            "effects mean intensity ratios such as LOI and LC1 remain mode-sensitive."
         ),
         "boundary_note_tr": (
             "Bu önizleme anomal dispersiyon kaynaklı pik kaymalarını (özellikle güçlü C–O ~1030→1058 cm⁻¹) geri kazanır; "
-            "ancak pürüzlü katı temas geometrisi nedeniyle LOI ve LC1 gibi yoğunluk oranları yine de optik moda duyarlı kalır."
+            "ancak pürüzlü katı temas geometrisi ve yüksek soğurma doyumu (A > 0.60) nedeniyle LOI ve LC1 gibi yoğunluk "
+            "oranları yine de optik moda duyarlı kalır."
         ),
     }
 
@@ -898,7 +1111,7 @@ def infer_optical_modality_hint(
             "note_tr": "Girdi y-ekseni Kubelka–Munk / yansıma formatındadır; DRIFTS modu ile uyumludur.",
         }
 
-    xs, ys = to_absorbance_asc(points, y_mode)
+    xs, ys_raw = to_absorbance_asc(points, y_mode)
     if len(xs) < 30:
         return {
             "likely_mode": "inconclusive",
@@ -909,9 +1122,8 @@ def infer_optical_modality_hint(
             "note_tr": "Sezgisel optik mod tahmini için nokta sayısı yetersiz.",
         }
 
-    fp_vals = [y for x, y in zip(xs, ys) if 700.0 <= x <= 1800.0]
-    fp_span = (max(fp_vals) - min(fp_vals)) if fp_vals else 0.0
-    if fp_span < 1e-4:
+    ys, fp_span, _q_step, _sigma_eff, _smoothed = _smooth_if_noisy(xs, ys_raw)
+    if fp_span < 1e-6:
         return {
             "likely_mode": "inconclusive",
             "confidence": "low",
@@ -931,7 +1143,7 @@ def infer_optical_modality_hint(
 
     # Signal 1: O-H peak center (<= 3348 cm-1 favors ATR; >= 3395 cm-1 favors KBr)
     oh_h, oh_x = _local_peak_height(xs, ys, 3180.0, 3520.0, 3020.0, 3720.0)
-    if oh_x is not None and oh_h is not None and oh_h > max(0.001, 0.04 * fp_span):
+    if oh_x is not None and oh_h is not None and oh_h > max(1e-7, 0.04 * fp_span):
         if oh_x <= 3348.0:
             score += 1.0
             signals.append("O-H max at %.0f cm-1 (ATR red-shift regime <=3348)" % oh_x)
@@ -943,7 +1155,7 @@ def infer_optical_modality_hint(
 
     # Signal 2: Strong carbohydrate C-O anomalous dispersion (<= 1035 ATR vs >= 1048 KBr)
     co_h, co_x = _local_peak_height(xs, ys, 995.0, 1085.0, 930.0, 1185.0)
-    strong_co = co_x is not None and co_h is not None and co_h >= max(0.002, 0.22 * fp_span)
+    strong_co = co_x is not None and co_h is not None and co_h >= max(1e-7, 0.22 * fp_span)
     if strong_co and co_x is not None:
         if co_x <= 1035.0:
             score += 1.5
@@ -956,8 +1168,8 @@ def infer_optical_modality_hint(
     # low <= 2.6 only votes KBr when NOT wax-dominated and NOT biochar/isolated-lignin)
     ch_h, _ = _local_min_baseline_height(xs, ys, 2860.0, 2945.0, 2780.0, 2835.0, 2975.0, 3030.0)
     ch2_wax_h, _ = _local_min_baseline_height(xs, ys, 2905.0, 2940.0, 2875.0, 2900.0, 2955.0, 2990.0)
-    wax_heavy = bool(ch2_wax_h is not None and co_h is not None and co_h > 1e-4 and (ch2_wax_h / co_h) >= 0.35)
-    if strong_co and co_h is not None and ch_h is not None and ch_h > max(1e-4, 0.005 * fp_span):
+    wax_heavy = bool(ch2_wax_h is not None and co_h is not None and co_h > 1e-8 and (ch2_wax_h / co_h) >= 0.35)
+    if strong_co and co_h is not None and ch_h is not None and ch_h > max(1e-8, 0.005 * fp_span):
         ratio = co_h / ch_h
         if ratio >= 4.2:
             score += 1.8
@@ -1014,11 +1226,11 @@ def detect_dark_matter_bands(
     points: Sequence[Sequence[float]], y_mode: str = "absorbance"
 ) -> Dict[str, Any]:
     """Detect high-information, low-modality-error diagnostic bands alongside zombie-band cautions."""
-    xs, ys = to_absorbance_asc(points, y_mode)
-    fp_span, q_step, _sigma_hf = _estimate_quant_noise_fp(xs, ys, 700.0, 1800.0)
-    if fp_span <= 0.0:
+    xs, ys_raw = to_absorbance_asc(points, y_mode)
+    ys, fp_span, q_step, sigma_eff, _smoothed = _smooth_if_noisy(xs, ys_raw)
+    if fp_span <= 1e-12:
         fp_span = 1.0
-    thr = max(1e-3, 0.012 * fp_span, 3.0 * q_step)
+    thr = max(1e-6, 0.012 * fp_span, 3.0 * q_step, 4.0 * sigma_eff)
 
     detected: List[Dict[str, Any]] = []
     for bid, center, lo, hi, blo, bhi, n_en, n_tr, why in DARK_MATTER_SPECS:

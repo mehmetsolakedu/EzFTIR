@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="EZFTIR — Free, open-source, traceable one-click FTIR spectral analysis research software.">
-  <title>EZFTIR v0.4.1 · Physics-Aware Biomass FTIR Interpreter &amp; Database</title>
+  <title>EZFTIR v0.4.2 · Physics-Aware Biomass FTIR Interpreter &amp; Database</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2e44'/%3E%3Cpath d='M3 24h5l3-14 3 12 3-17 4 19 3-8 2 8h3' fill='none' stroke='%233bdfc0' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
   <script src="/i18n.js" defer></script>
@@ -21,7 +21,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>
         <strong data-i18n="sidebar.openFile">Spektrum dosyası aç</strong>
         <span>XLSX / CSV / TSV / TXT</span>
-        <small data-i18n="sidebar.dropHint">Sürükle veya seç · en çok 24 MiB</small>
+        <small id="drop-zone-limit" data-i18n="sidebar.dropHint">Sürükle veya seç · en çok 24 MiB</small>
         <input id="file-input" type="file" accept=".xlsx,.csv,.tsv,.txt" aria-label="Spektrum dosyası seç">
       </label>
       <label class="delimiter-row">
@@ -50,7 +50,7 @@
 
     <div class="side-bottom">
       <span class="local-indicator" id="mode-indicator" data-i18n="sidebar.localMode">Yerel sunucu</span>
-      <span class="version" id="engine-version">v0.4.1</span>
+      <span class="version" id="engine-version">v0.4.2</span>
       <p data-i18n="sidebar.privacyNote">Dosyalar yalnızca bellekte işlenir; diske yazılmaz.</p>
     </div>
   </aside>
@@ -59,7 +59,7 @@
     <header class="topbar">
       <div class="topbar-brand-group">
         <a href="/" class="topbar-brand"><span>EZ<span class="brand-light">FTIR</span></span></a>
-        <span class="topbar-ver" id="topbar-version-badge">v0.4.1</span>
+        <span class="topbar-ver" id="topbar-version-badge">v0.4.2</span>
         <nav class="v04-nav" role="tablist" aria-label="Workspace mode">
           <button type="button" role="tab" id="v04-tab-quick" class="v04-nav-btn" data-v04-tab="quick" aria-controls="v04-panel-quick" aria-selected="true" tabindex="0" data-i18n="nav.quick">Hızlı Yorumla</button>
           <button type="button" role="tab" id="v04-tab-db" class="v04-nav-btn" data-v04-tab="db" aria-controls="v04-panel-db" aria-selected="false" tabindex="-1" data-i18n="nav.db">Veritabanı Tarayıcısı</button>
@@ -101,7 +101,7 @@
               <h2 data-i18n="qi.heroTitle">1–2 Tıkla Fizik-Tabanlı Biyokütle FTIR Yorumlayıcı</h2>
               <p class="quiet" data-i18n="qi.heroSub">Spektrum dosyanızı bırakın (.SPA, .jdx, .csv, .tsv, .xlsx) veya aşağıdan gerçek bir açık-erişim biyokütle örneği seçin. Sütun eşleme gerektirmez; dosyalar yalnızca bellekte işlenir.</p>
             </div>
-            <div class="qi-db-pill" id="qi-db-pill">DB v4.0.1 · 2,239 Spectra · 10,029 SCIE Obs</div>
+            <div class="qi-db-pill" id="qi-db-pill">DB v4.0.2 · 2.239 Spektrum · 9.076 SCIE Gözlem</div>
           </div>
 
           <div class="qi-input-grid">
@@ -154,7 +154,7 @@
                 <button id="qi-copy-md" type="button" class="small-button" data-i18n="qi.btnCopyMd">Markdown Kopyala</button>
                 <button id="qi-dl-csv" type="button" class="small-button" data-i18n="qi.btnCsv">Pikler CSV ↓</button>
                 <button id="qi-dl-bib" type="button" class="small-button" data-i18n="qi.btnBib">BibTeX (.bib) ↓</button>
-                <button id="qi-dl-json" type="button" class="small-button" data-i18n="qi.btnJson">JSON (.ezftir.json) ↓</button>
+                <button id="qi-dl-json" type="button" class="small-button" data-i18n="qi.btnJson">Rapor JSON ↓</button>
                 <button id="qi-open-adv" type="button" class="primary-button" data-i18n="qi.btnAdv">Gelişmiş Lab'da Aç</button>
               </div>
             </div>
@@ -228,14 +228,14 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 2: DATABASE EXPLORER (LAYER 1 + LAYER 2 + 103 BANDS + 112 AUDIT)-->
+      <!-- TAB 2: DATABASE EXPLORER (LAYER 1 + LAYER 2 + 103 BANDS + 65 AUDIT) -->
       <!-- =================================================================== -->
       <section id="v04-panel-db" class="v04-panel" role="tabpanel" aria-labelledby="v04-tab-db" hidden>
         <div class="panel db-header-panel">
           <div class="qi-hero-head">
             <div>
-              <h2 data-i18n="db.title">EZFTIR DB v4.0.1 · Lignoselülozik Biyokütle FTIR Veritabanı Tarayıcısı</h2>
-              <p class="quiet" data-i18n="db.sub">2.239 açık-erişim ham deneysel spektrum + 10.029 aktif-SCIE literatür gözlemi + 103 kanonik bant + 112 karantina hatalı atama.</p>
+              <h2 data-i18n="db.title">EZFTIR DB v4.0.2 · Lignoselülozik Biyokütle FTIR Veritabanı Tarayıcısı</h2>
+              <p class="quiet" data-i18n="db.sub">2.239 açık-erişim ham deneysel spektrum + 9.076 aktif-SCIE literatür gözlemi + 103 kanonik bant + 65 karantina hatalı atama.</p>
             </div>
             <div id="db-exports-bar" class="db-exports-bar"></div>
           </div>
@@ -243,9 +243,9 @@
 
           <div class="tabs db-subtabs" role="tablist" aria-label="Database Explorer views">
             <button type="button" role="tab" id="db-subtab-spectra" data-db-tab="spectra" aria-controls="db-view-spectra" aria-selected="true" tabindex="0" data-i18n="db.tabSpectra">Ham Spektrumlar (2.239)</button>
-            <button type="button" role="tab" id="db-subtab-obs" data-db-tab="obs" aria-controls="db-view-obs" aria-selected="false" tabindex="-1" data-i18n="db.tabObs">SCIE Gözlemler (10.029)</button>
+            <button type="button" role="tab" id="db-subtab-obs" data-db-tab="obs" aria-controls="db-view-obs" aria-selected="false" tabindex="-1" data-i18n="db.tabObs">SCIE Gözlemler (9.076)</button>
             <button type="button" role="tab" id="db-subtab-bands" data-db-tab="bands" aria-controls="db-view-bands" aria-selected="false" tabindex="-1" data-i18n="db.tabBands">103 Bant &amp; ATR–KBr Kayması</button>
-            <button type="button" role="tab" id="db-subtab-mis" data-db-tab="mis" aria-controls="db-view-mis" aria-selected="false" tabindex="-1" data-i18n="db.tabMis">112 Karantina Hatalı Atama</button>
+            <button type="button" role="tab" id="db-subtab-mis" data-db-tab="mis" aria-controls="db-view-mis" aria-selected="false" tabindex="-1" data-i18n="db.tabMis">65 Karantina Hatalı Atama</button>
           </div>
         </div>
 
@@ -300,7 +300,7 @@
           <div id="db-bands-table" class="table-scroll"></div>
         </div>
 
-        <!-- 112 Quarantined Misassignments -->
+        <!-- 65 Quarantined Misassignments -->
         <div id="db-view-mis" class="panel db-view" role="tabpanel" aria-labelledby="db-subtab-mis" hidden>
           <div class="db-filter-bar compact-filter">
             <input id="db-mis-q" type="search" aria-label="Filter quarantined misassignments" data-i18n-placeholder="db.searchPh" placeholder="Karantina kaydı ara (CO2, diamond, syringyl, 1116)...">
@@ -798,7 +798,7 @@
 
         <footer>
           <span id="source-footer"></span>
-          <span id="footer-engine">EZFTIR v0.4.1 · MIT License</span>
+          <span id="footer-engine">EZFTIR v0.4.2 · MIT License</span>
         </footer>
       </section>
       </div> <!-- /#v04-panel-advanced -->

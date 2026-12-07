@@ -20,7 +20,12 @@ const state = {
   resolveTiedPlateaus: false,
   busy: false,
   healthMode: "local",
-  engineVersion: "0.4.1",
+  maxUploadMib: 24,
+  dbVersion: "4.0.2",
+  spectraCount: 2239,
+  observationsCount: 9076,
+  engineVersion: "0.4.2",
+  advLoaded: false,
 };
 
 const t = (key) => window.EZFTIR_I18N ? window.EZFTIR_I18N.t(state.lang, key) : key;
@@ -158,6 +163,21 @@ function applyLanguage(lang) {
   const modeEl = $("mode-indicator");
   if (modeEl) {
     modeEl.textContent = t(state.healthMode === "public" ? "sidebar.publicMode" : "sidebar.localMode");
+  }
+  const limEl = $("drop-zone-limit");
+  if (limEl) {
+    const mib = state.maxUploadMib || 24;
+    limEl.textContent = state.lang === "tr"
+      ? `Sürükle veya seç · en çok ${mib} MiB`
+      : `Drop or browse · up to ${mib} MiB`;
+  }
+  const pillEl = $("qi-db-pill");
+  if (pillEl) {
+    const spTxt = fmtInt(state.spectraCount || 2239);
+    const obTxt = fmtInt(state.observationsCount || 9076);
+    pillEl.textContent = state.lang === "tr"
+      ? `DB v${state.dbVersion || "4.0.2"} · ${spTxt} Spektrum · ${obTxt} SCIE Gözlem`
+      : `DB v${state.dbVersion || "4.0.2"} · ${spTxt} Spectra · ${obTxt} SCIE Obs`;
   }
   renderSourceButtons();
   updateRunIdentity();
@@ -2179,33 +2199,57 @@ $("report-export")?.addEventListener("click", () => {
 // ---------------------------------------------------------------------------
 // Initialization
 // ---------------------------------------------------------------------------
+async function ensureAdvancedLabLoaded() {
+  if (state.advLoaded) return;
+  state.advLoaded = true;
+  try {
+    if (!state.kbCatalog) {
+      state.kbCatalog = await api("/api/kb/catalog").catch(() => null);
+      if (typeof renderEncyclopedia === "function") renderEncyclopedia();
+    }
+    if (!state.source && state.sources.length) {
+      await loadSource(state.sources[0].id);
+    }
+  } catch (error) {
+    status(error.message, true);
+    busy(false);
+  }
+}
+window.ensureAdvancedLabLoaded = ensureAdvancedLabLoaded;
+
 async function init() {
   try {
     syncControlVisibility();
     status(t("status.loading"));
-    const [health, sources, kbMeta, kbCatalog] = await Promise.all([
+    const [health, sources, kbMeta] = await Promise.all([
       api("/api/health"),
       api("/api/sources"),
       api("/api/kb/meta").catch(() => null),
-      api("/api/kb/catalog").catch(() => null),
     ]);
     state.healthMode = health.mode || "local";
-    state.engineVersion = health.version || "0.4.1";
+    state.maxUploadMib = health.max_upload_mib || (state.healthMode === "public" ? 8 : 24);
+    state.dbVersion = health.db_version || "4.0.2";
+    state.spectraCount = health.spectra_count || 2239;
+    state.observationsCount = health.observations_count || 9076;
+    state.engineVersion = health.version || "0.4.2";
     if ($("engine-version")) $("engine-version").textContent = "v" + state.engineVersion;
     if ($("topbar-version-badge")) $("topbar-version-badge").textContent = "v" + state.engineVersion;
     state.sources = sources;
     state.kbMeta = kbMeta;
-    state.kbCatalog = kbCatalog;
+    window.__EZFTIR_KB_META = kbMeta;
     if ($("source-count")) $("source-count").textContent = String(sources.length);
     applyLanguage(state.lang);
-    if (sources.length) {
-      await loadSource(sources[0].id);
-    } else {
+    // Lazy-load heavy 1.8 MiB /api/kb/catalog and default Advanced Lab analysis only when Advanced Lab is visible
+    if (!document.body.classList.contains("mode-v04")) {
+      await ensureAdvancedLabLoaded();
+    } else if (!sources.length) {
       status(
         state.lang === "tr"
           ? "Hazır. Analiz etmek için bir FTIR dosyası (CSV/TSV/TXT/XLSX) yükleyin."
           : "Ready. Upload an FTIR file (CSV/TSV/TXT/XLSX) to begin."
       );
+      busy(false);
+    } else {
       busy(false);
     }
   } catch (error) {

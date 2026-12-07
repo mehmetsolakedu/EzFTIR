@@ -2,7 +2,7 @@
 
 Provides:
 - Canonical loading, SHA-256 provenance, and strict referential-integrity validation
-  of `ftir_app/data/biomass_ftir_kb.json` (synchronized with `biomass_ftir_db.sqlite` v3.0.0:
+  of `ftir_app/data/biomass_ftir_kb.json` (synchronized with `biomass_ftir_db.sqlite` v4.0.2:
   strictly lignocellulosic biomass — 103 canonical bands, 21 profiles, 6 artifact guards,
   11 dual-convention ATR-guarded indices, 12 corroboration diagnostics, and published SCIE
   misassignment audit).

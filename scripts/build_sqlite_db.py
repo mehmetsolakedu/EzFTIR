@@ -49,13 +49,15 @@ from flagship_kb_spec import (
     UNDERMIND_FULLTEXT_OBSERVATIONS,
     UNDERMIND_NEW_SOURCES,
 )
+from ftir_app.biomass_kb import _escape_bibtex_text, _format_bibtex_pages
 from ftir_app.db import (
     DB_SCHEMA_SQL,
     DB_SCHEMA_VERSION,
     compute_fingerprint_d1,
+    decode_xy_blob,
     encode_xy_blob,
 )
-from ftir_app.physics import compute_loi_star, compute_phase_simplex
+from ftir_app.physics import audit_ftir_peak_table, compute_loi_star, compute_phase_simplex
 
 KB_V1_BACKUP = ROOT / "qa" / "v03_flagship_scie_kb_2026-11-25" / "biomass_ftir_kb_v1_backup.json"
 LAYER1_JSON = ROOT / "qa" / "v40_mega_db" / "layer1_spectra_v4_verified.json"
@@ -70,6 +72,93 @@ DATA_DIR = ROOT / "data"
 # Strict lignocellulosic scope: remove legacy microalgae opt-in completely
 REMOVED_PROFILES = {"microalgae_aquatic"}
 REMOVED_BANDS = {"BIO31"}
+
+# Genuinely non-lignocellulosic / off-topic sources excluded from clean Layer-2 band_observations
+# (nanoparticles, geopolymers, sludge/fat, insect chitin, synthetic plastics/PVA/PBS/PHBV, dyes,
+#  pharmaceutical tablets, Portland cement bricks, microalgae, microbiological/selenium studies)
+EXCLUDED_L2_SOURCES: Set[str] = {
+    "dehghani2024", "manjarrezpaba2025", "carrillobeltran2025", "picazocamilo2025",
+    "das2025", "kamnev2021", "sanchezosorno2022", "bulak2023", "tondi2019",
+    "altohamy2020", "li2023", "cerdan2022", "ferreira2022", "dintcheva2025",
+    "pangan2021", "martinez2016", "ferreira2021", "visco2026", "estradaurbina2018",
+    "zhou2022", "eltanbouly2025", "anwaar2024", "hazzam2025", "molla2022_rsos",
+    "abdelhamied2022", "salgado2024", "salgado2024_2", "dawwam2022", "coman2024",
+    "abbasi2022", "lazar2024", "stanciu2023", "ji2021", "barone2020",
+    "creteanu2025", "calvani2020", "ospanov2025",
+}
+
+# Broken, negative-finding, dye, or XML column-header-bleed verbatim strings rejected from clean Layer-2
+BROKEN_OBS_RE = re.compile(
+    r"(absent\s+peak|no\s+peaks?\s+in|not\s+detected|not\s+observed|"
+    r"distribution\s+of\s+functional\s+groups|crystal\s+violet|methylene\s+blue|"
+    r"from\s+cv\s+or\s+mb|\bch3\s*[–-]\s*n\+)",
+    re.I,
+)
+
+# Verified false-positive or non-lignocellulosic quarantine exclusions (DB-01 reverse audit)
+EXCLUDED_MANUAL_AUDIT_IDS: Set[str] = {"AUD05", "AUD06"}  # microalgae Galdieria sulphuraria
+EXCLUDED_AUTO_MIS_RULES_BY_CITEKEY: Set[Tuple[str, str]] = {
+    ("Zhu21", "MIS_CELLULOSE_ESTER_1740"),      # XML column-header bleed, not author error
+    ("Kaz22", "MIS_CH3_AS_CH2_2960"),           # DFT-verified betulin alkene =CH2
+    ("Kru24", "MIS_CH3_AS_CH2_2960"),           # Valid cellulose-amine -CH2- shift
+    ("Nak24", "MIS_CH3_AS_CH2_2960"),           # Valid carboxymethyl -O-CH2-COO- shift
+    ("Moh26", "MIS_CO2_UNSUBTRACTED_AS_SAMPLE"),  # CO2 capture study measuring adsorbed CO2
+    ("Bar20a", "MIS_XYLAN_1230_AS_CARBONYL"),   # Faix (1991) Table 2 coupled C-C+C-O+C=O notation
+    ("Ion20", "MIS_XYLAN_1230_AS_CARBONYL"),    # Faix (1991) Table 2 coupled notation
+    ("Bar21a", "MIS_XYLAN_1230_AS_CARBONYL"),   # Faix (1991) Table 2 coupled notation
+    ("Lia23", "MIS_XYLAN_1230_AS_CARBONYL"),    # Faix (1991) Table 2 coupled notation
+}
+
+# Bel25 acetylated pine + brown-rot decay spectra mislabeled as organosolv_ionic (DB-04)
+BEL25_DECAY_SPEC_IDS: Set[str] = {"SPEC0074", "SPEC0077", "SPEC0078", "SPEC0079"}
+
+# Crossref/DataCite-verified metadata patches for Layer-1/2 key sources (synced with manuscript refs.bib)
+CROSSREF_SOURCE_PATCHES: Dict[str, Dict[str, Any]] = {
+    "Ter22": {
+        "authors_list": [
+            "Terzopoulou, Zoi", "Xanthopoulou, Eleftheria", "Pardalis, Nikolaos",
+            "Pappa, Christina P.", "Torofias, Stylianos", "Triantafyllidis, Konstantinos S.",
+            "Bikiaris, Dimitrios N.",
+        ],
+        "volume": "27", "issue": "23", "pages": "8143",
+    },
+    "Mol26": {
+        "authors_list": [
+            "Moles, Samuel", "Mosteo, Rosa", "Romero-Sarria, Francisca",
+            "García-Muñoz, Patricia", "Rodríguez-Chueca, Jorge",
+        ],
+        "volume": "33", "issue": "4", "pages": "1237-1249",
+    },
+    "Mik22": {
+        "authors_list": ["Mikulski, Dawid", "Kłosowski, Grzegorz"],
+        "volume": "12", "issue": "1", "pages": "4561",
+    },
+    "Bel25": {
+        "authors_list": ["Belt, Tiina", "Awais, Muhammad"],
+        "volume": "59", "issue": "1", "pages": "13",
+    },
+    "Kar24a": {
+        "authors_list": ["Karim, Adnan Asad", "Martínez-Cartas, María Lourdes", "Cuevas-Aranda, Manuel"],
+        "volume": "16", "issue": "11", "pages": "1529",
+    },
+    "Kar24b": {
+        "authors_list": ["Karim, Adnan Asad", "Martínez-Cartas, María Lourdes", "Cuevas-Aranda, Manuel"],
+        "volume": "183", "issue": "", "pages": "106801",
+    },
+    "Bad20": {
+        "authors_list": ["Báder, Mátyás", "Németh, Róbert", "Sandak, Jakub", "Sandak, Anna"],
+        "volume": "27", "issue": "12", "pages": "6811-6829",
+    },
+    "Kex12": {
+        "volume": "5", "issue": "1", "pages": "11",
+    },
+    "Mad26": {
+        "authors_list": ["Madu, Acholam Chijioke", "Moatlhodi, Wise Letshwenyo"],
+    },
+    "She26": {
+        "authors_list": ["Sherwood, Patrick"],
+    },
+}
 
 # Reconciled empirical band bounds & physical shift mechanism notes
 BOUND_FIXES: Dict[str, Tuple[float, float]] = {
@@ -172,21 +261,28 @@ def to_ascii_latex(text: str) -> str:
 
 def make_bibtex_entry(src: Dict[str, Any]) -> str:
     ck = to_ascii_latex(src["cite_key"])
-    authors = to_ascii_latex(src.get("authors") or "Unknown").replace("; ", " and ")
-    title = to_ascii_latex(src.get("title") or "").replace("{", "").replace("}", "")
-    journal = to_ascii_latex(src.get("journal") or "")
+    authors_raw = src.get("authors_list") or [
+        a.strip() for a in str(src.get("authors") or "Unknown").split(";") if a.strip()
+    ]
+    authors = " and ".join(_escape_bibtex_text(a) for a in authors_raw) if authors_raw else "Unknown"
+    title_raw = (src.get("title") or "").replace("ofEucalyptus globulusWood", "of Eucalyptus globulus Wood")
+    title = _escape_bibtex_text(title_raw)
+    journal = _escape_bibtex_text(src.get("journal") or "")
     year = int(src.get("year") or 2024)
     doi = to_ascii_latex(src.get("doi") or "")
-    vol = to_ascii_latex(str(src.get("volume") or ""))
-    num = to_ascii_latex(str(src.get("issue") or ""))
-    pages = to_ascii_latex(str(src.get("pages") or ""))
+    vol = _escape_bibtex_text(str(src.get("volume") or ""))
+    num = _escape_bibtex_text(str(src.get("issue") or ""))
+    pages_raw = str(src.get("pages") or "")
+    pages = _format_bibtex_pages(pages_raw) if pages_raw else ""
     is_repo = src.get("source_tier") == "open_repo_verified"
-    etype = "misc" if is_repo else "article"
+    etype = src.get("entry_type") or ("misc" if is_repo else "article")
     lines = [f"@{etype}{{{ck},"]
     lines.append(f"  author = {{{authors}}},")
     lines.append(f"  title = {{{{{title}}}}},")
     if is_repo:
         lines.append(f"  howpublished = {{{journal}}},")
+    elif etype == "incollection":
+        lines.append(f"  booktitle = {{{journal}}},")
     else:
         lines.append(f"  journal = {{{journal}}},")
     lines.append(f"  year = {{{year}}},")
@@ -489,10 +585,95 @@ def main() -> None:
         canon_sid = register_source(s_in, default_tier="scie_pmc_xml_table")
         pmc_sid_map[p["doi"].lower()] = canon_sid
 
-    # 4. Assemble Layer-2 Active-SCIE Verbatim Observations + Misassignment Audit
+    # 4. Assemble Misassignment Audit FIRST (so clean band_observations can strictly exclude collisions)
+    mis_records: List[Dict[str, Any]] = []
+
+    def _is_dup_mis(doi_low: str, wn_val: float) -> bool:
+        for existing in mis_records:
+            if (existing.get("doi") or "").strip().lower() == doi_low and abs(float(existing["reported_wn_cm1"]) - wn_val) <= 12.0:
+                return True
+        return False
+
+    for m in MANUAL_MISASSIGNMENT_AUDIT:
+        if m.get("audit_id") in EXCLUDED_MANUAL_AUDIT_IDS:
+            continue
+        sid = doi_to_sid.get(m["doi"].lower()) or m.get("source_id")
+        if sid in EXCLUDED_L2_SOURCES:
+            continue
+        wn_val = round(float(m["reported_wn_cm1"]), 2)
+        if _is_dup_mis(m["doi"].lower(), wn_val):
+            continue
+        rec = dict(m)
+        rec["source_id"] = sid
+        src_obj = sources_by_id.get(sid) if sid else None
+        rec["cite_key"] = rec.get("cite_key") or (src_obj["cite_key"] if src_obj else "")
+        rec["sampling_mode"] = normalize_sampling_mode_std(
+            rec.get("sampling_mode") or (src_obj["sampling_mode"] if src_obj else "unspecified")
+        )
+        rec["reported_wn_cm1"] = wn_val
+        rec["assignment_verbatim"] = rec.get("assignment_verbatim") or rec.get("reported_assignment") or rec.get("verbatim_claim", "")
+        rec["verbatim_claim"] = rec.get("verbatim_claim") or rec["assignment_verbatim"]
+        rec["locator"] = rec.get("locator") or rec.get("table_locator") or "Table"
+        rec["table_locator"] = rec.get("table_locator") or rec["locator"]
+        mis_records.append(rec)
+
+    aud_seq = 20
+    for src_mis_list in (
+        undermind_v3.get("misassignments", []),
+        [
+            dict(pm, source_id=pmc_sid_map[p["doi"].lower()], cite_key=sources_by_id[pmc_sid_map[p["doi"].lower()]]["cite_key"],
+                 doi=p["doi"], journal=p["journal"], year=p["year"], sampling_mode=p["sampling_mode"])
+            for p in pmc_v3["papers"] for pm in p.get("misassignments", [])
+        ],
+    ):
+        for pm in src_mis_list:
+            sid = pm.get("source_id")
+            if sid in EXCLUDED_L2_SOURCES:
+                continue
+            rule_code = pm.get("rule_code") or pm.get("misassignment_code") or "MISC"
+            ck = pm.get("cite_key", "")
+            if (ck, rule_code) in EXCLUDED_AUTO_MIS_RULES_BY_CITEKEY:
+                continue
+            wn_val = round(float(pm["reported_wn_cm1"]), 2)
+            doi_low = (pm.get("doi") or "").strip().lower()
+            if doi_low and _is_dup_mis(doi_low, wn_val):
+                continue
+            cat, sev, corr_en, corr_tr = kbv2.MIS_RULE_META.get(
+                rule_code, ("spectroscopic_error", "medium", pm.get("reason") or pm.get("misassignment_reason") or "", pm.get("reason") or pm.get("misassignment_reason") or "")
+            )
+            aud_seq += 1
+            mis_records.append({
+                "audit_id": "AUD%03d" % aud_seq,
+                "source_id": sid,
+                "cite_key": ck,
+                "doi": pm.get("doi", ""),
+                "journal": pm.get("journal", ""),
+                "year": pm.get("year"),
+                "table_locator": pm.get("table_locator", "Table"),
+                "locator": pm.get("table_locator", "Table"),
+                "reported_wn_cm1": wn_val,
+                "sampling_mode": normalize_sampling_mode_std(pm.get("sampling_mode", "unspecified")),
+                "rule_code": rule_code,
+                "error_category": cat,
+                "severity": sev,
+                "assignment_verbatim": pm.get("assignment_verbatim", ""),
+                "verbatim_claim": pm.get("assignment_verbatim", ""),
+                "reason": pm.get("reason") or pm.get("misassignment_reason") or corr_en,
+                "correction_en": corr_en,
+                "correction_tr": corr_tr,
+            })
+
+    # Index quarantined (source_id, wn) pairs to prevent exact collisions in clean band_observations
+    mis_by_sid: Dict[str, List[float]] = defaultdict(list)
+    for m in mis_records:
+        if m.get("source_id"):
+            mis_by_sid[m["source_id"]].append(float(m["reported_wn_cm1"]))
+
+    # 4b. Assemble Layer-2 Active-SCIE Verbatim Observations (strictly lignocellulosic & linter-clean)
     all_obs: List[Dict[str, Any]] = []
     seen_obs_dedup: Set[Tuple[str, str, int, str]] = set()
     obs_seq = 0
+    obs_drop_counts: Counter = Counter()
 
     def add_obs(
         sid: str,
@@ -511,17 +692,39 @@ def main() -> None:
         ver_tier: str,
     ) -> None:
         nonlocal obs_seq
-        bid = kbv2.map_obs_to_band(wn, assign, bands)
+        if sid in EXCLUDED_L2_SOURCES:
+            obs_drop_counts["excluded_offtopic_source"] += 1
+            return
+        assign_clean = (assign or "").strip()
+        if not assign_clean or BROKEN_OBS_RE.search(assign_clean):
+            obs_drop_counts["broken_absent_or_dye"] += 1
+            return
+        # Guard against quarantine collision on same (source_id, wavenumber +-2.5 cm-1)
+        wn_f = float(wn)
+        if any(abs(wn_f - mwn) <= 2.5 for mwn in mis_by_sid.get(sid, ())):
+            obs_drop_counts["quarantine_collision"] += 1
+            return
+        bid = kbv2.map_obs_to_band(wn_f, assign_clean, bands)
         if not bid or bid in REMOVED_BANDS:
             return
-        dkey = (sid, bid, int(round(wn)), assign.strip().lower()[:45])
+        fc_fixed = reconcile_feedstock_class_from_species(fc, species_latin)
+        norm_mode = normalize_sampling_mode_std(mode)
+        # Enforce EZFTIR's own Pre-Review Peak Table Linter so clean Layer-2 has 0 self-contradictions
+        lint_res = audit_ftir_peak_table(
+            "%.2f\t%s" % (wn_f, assign_clean),
+            feedstock_hint=fc_fixed,
+            sampling_mode=norm_mode,
+        )
+        if lint_res["flags"]:
+            obs_drop_counts["linter_" + lint_res["flags"][0]["code"]] += 1
+            return
+        dkey = (sid, bid, int(round(wn_f)), assign_clean.lower()[:45])
         if dkey in seen_obs_dedup:
             return
         seen_obs_dedup.add(dkey)
         obs_seq += 1
         src = sources_by_id[sid]
         src["observation_count"] += 1
-        fc_fixed = reconcile_feedstock_class_from_species(fc, species_latin)
         all_obs.append({
             "obs_id": "OBS%05d" % obs_seq,
             "canonical_band_id": bid,
@@ -533,21 +736,21 @@ def main() -> None:
             "publisher": src["publisher"],
             "year": src["year"],
             "table_locator": locator or "Table",
-            "reported_wn_cm1": round(float(wn), 2),
-            "reported_wn_min_cm1": round(float(wn_lo if wn_lo is not None else wn), 2),
-            "reported_wn_max_cm1": round(float(wn_hi if wn_hi is not None else wn), 2),
-            "sampling_mode": normalize_sampling_mode_std(mode),
+            "reported_wn_cm1": round(wn_f, 2),
+            "reported_wn_min_cm1": round(float(wn_lo if wn_lo is not None else wn_f), 2),
+            "reported_wn_max_cm1": round(float(wn_hi if wn_hi is not None else wn_f), 2),
+            "sampling_mode": norm_mode,
             "feedstock_class": fc_fixed,
             "species_latin": species_latin,
             "common_name_en": common_en or fc_fixed.replace("_", " ").title(),
             "plant_part": plant_part or "whole_biomass",
             "treatment_class": normalize_treatment_class(tr_class),
             "temp_c": temp_c,
-            "assignment_verbatim": assign.strip(),
+            "assignment_verbatim": assign_clean,
             "verification_tier": ver_tier,
         })
 
-    # 4a. Existing curated non-PMC Undermind full-text observations (flagship_kb_spec.py)
+    # 4c. Existing curated non-PMC Undermind full-text observations (flagship_kb_spec.py)
     for uo in UNDERMIND_FULLTEXT_OBSERVATIONS:
         sid = uo["source_id"]
         if sid not in sources_by_id:
@@ -559,11 +762,10 @@ def main() -> None:
             plant_part="whole_biomass", tr_class="raw", temp_c=None, ver_tier="scie_full_text_pdf",
         )
 
-    # 4b. Newly extracted 32 Undermind full-text classic PDF observations
+    # 4d. Newly extracted Undermind full-text classic PDF observations
     for uo in undermind_v3["observations"]:
         sid = uo["source_id"]
         if sid not in sources_by_id:
-            # Try by cite_key / doi
             sid = doi_to_sid.get((uo.get("doi") or "").lower())
         if not sid or sid not in sources_by_id:
             continue
@@ -575,7 +777,7 @@ def main() -> None:
             temp_c=uo.get("temp_c"), ver_tier="scie_full_text_pdf",
         )
 
-    # 4c. PMC v3 rebalanced active-SCIE table observations
+    # 4e. PMC v4 rebalanced active-SCIE table observations
     for p in pmc_v3["papers"]:
         sid = pmc_sid_map[p["doi"].lower()]
         for po in p["observations"]:
@@ -586,61 +788,6 @@ def main() -> None:
                 plant_part=p.get("plant_part", "whole_biomass"), tr_class=p.get("treatments", "raw"),
                 temp_c=p.get("temp_c"), ver_tier="scie_pmc_xml_table",
             )
-
-    # 4d. Misassignment Audit (Manual 20 + Undermind v3 + PMC v3)
-    mis_records: List[Dict[str, Any]] = []
-    seen_mis: Set[Tuple[str, int, str]] = set()
-    for m in MANUAL_MISASSIGNMENT_AUDIT:
-        key = (m["doi"].lower(), int(round(m["reported_wn_cm1"])), m["error_category"])
-        if key not in seen_mis:
-            seen_mis.add(key)
-            rec = dict(m)
-            rec["source_id"] = doi_to_sid.get(m["doi"].lower()) or m.get("source_id")
-            rec["assignment_verbatim"] = rec.get("assignment_verbatim") or rec.get("reported_assignment") or rec.get("verbatim_claim", "")
-            rec["verbatim_claim"] = rec.get("verbatim_claim") or rec["assignment_verbatim"]
-            rec["locator"] = rec.get("locator") or rec.get("table_locator") or "Table"
-            rec["table_locator"] = rec.get("table_locator") or rec["locator"]
-            mis_records.append(rec)
-
-    aud_seq = len(mis_records)
-    for src_mis_list in (
-        undermind_v3.get("misassignments", []),
-        [
-            dict(pm, source_id=pmc_sid_map[p["doi"].lower()], cite_key=sources_by_id[pmc_sid_map[p["doi"].lower()]]["cite_key"],
-                 doi=p["doi"], journal=p["journal"], year=p["year"], sampling_mode=p["sampling_mode"])
-            for p in pmc_v3["papers"] for pm in p.get("misassignments", [])
-        ],
-    ):
-        for pm in src_mis_list:
-            rule_code = pm.get("rule_code") or pm.get("misassignment_code") or "MISC"
-            cat, sev, corr_en, corr_tr = kbv2.MIS_RULE_META.get(
-                rule_code, ("spectroscopic_error", "medium", pm.get("reason") or pm.get("misassignment_reason") or "", pm.get("reason") or pm.get("misassignment_reason") or "")
-            )
-            key = ((pm.get("doi") or "").lower(), int(round(pm["reported_wn_cm1"])), cat)
-            if key in seen_mis:
-                continue
-            seen_mis.add(key)
-            aud_seq += 1
-            mis_records.append({
-                "audit_id": "AUD%03d" % aud_seq,
-                "source_id": pm.get("source_id"),
-                "cite_key": pm.get("cite_key", ""),
-                "doi": pm.get("doi", ""),
-                "journal": pm.get("journal", ""),
-                "year": pm.get("year"),
-                "table_locator": pm.get("table_locator", "Table"),
-                "locator": pm.get("table_locator", "Table"),
-                "reported_wn_cm1": round(float(pm["reported_wn_cm1"]), 2),
-                "sampling_mode": normalize_sampling_mode_std(pm.get("sampling_mode", "unspecified")),
-                "rule_code": rule_code,
-                "error_category": cat,
-                "severity": sev,
-                "assignment_verbatim": pm.get("assignment_verbatim", ""),
-                "verbatim_claim": pm.get("assignment_verbatim", ""),
-                "reason": pm.get("reason") or pm.get("misassignment_reason") or corr_en,
-                "correction_en": corr_en,
-                "correction_tr": corr_tr,
-            })
 
     # 5. Compute Layer-2 Empirical Stats per Canonical Band (103 bands)
     obs_by_band: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
@@ -671,6 +818,28 @@ def main() -> None:
         dr_med = round(kbv2.quantile_linear(dr_wns, 0.5), 2) if dr_wns else None
         delta_ak = round(atr_med - kbr_med, 2) if (atr_med is not None and kbr_med is not None and len(atr_wns) >= 3 and len(kbr_wns) >= 3) else None
 
+        # Article-weighted (1 median vote per source_id) statistics to guard against multi-row paper clustering
+        by_src_all: Dict[str, List[float]] = defaultdict(list)
+        by_src_atr: Dict[str, List[float]] = defaultdict(list)
+        by_src_kbr: Dict[str, List[float]] = defaultdict(list)
+        for r in rows_b:
+            by_src_all[r["source_id"]].append(r["reported_wn_cm1"])
+            if r["sampling_mode"].startswith("ATR"):
+                by_src_atr[r["source_id"]].append(r["reported_wn_cm1"])
+            elif r["sampling_mode"] == "KBr":
+                by_src_kbr[r["source_id"]].append(r["reported_wn_cm1"])
+        pw_all = sorted(kbv2.quantile_linear(sorted(vs), 0.5) for vs in by_src_all.values())
+        pw_atr = sorted(kbv2.quantile_linear(sorted(vs), 0.5) for vs in by_src_atr.values())
+        pw_kbr = sorted(kbv2.quantile_linear(sorted(vs), 0.5) for vs in by_src_kbr.values())
+        pw_med = round(kbv2.quantile_linear(pw_all, 0.5), 2) if pw_all else None
+        pw_atr_med = round(kbv2.quantile_linear(pw_atr, 0.5), 2) if pw_atr else None
+        pw_kbr_med = round(kbv2.quantile_linear(pw_kbr, 0.5), 2) if pw_kbr else None
+        pw_delta_ak = (
+            round(pw_atr_med - pw_kbr_med, 2)
+            if (pw_atr_med is not None and pw_kbr_med is not None and len(pw_atr) >= 3 and len(pw_kbr) >= 3)
+            else None
+        )
+
         mech_en, mech_tr = SHIFT_MECHANISM_NOTES.get(bid, ("", ""))
         fc_counts = dict(Counter(r["feedstock_class"] for r in rows_b).most_common())
         tr_counts = dict(Counter(r["treatment_class"] for r in rows_b).most_common())
@@ -683,6 +852,7 @@ def main() -> None:
             "n_papers_total": len(b["source_ids"]),
             "median_wn": med,
             "median_cm1": med,
+            "paper_weighted_median_wn": pw_med,
             "q25_wn": q25,
             "q25_cm1": q25,
             "q75_wn": q75,
@@ -692,15 +862,20 @@ def main() -> None:
             "max_wn": round(wns[-1], 2) if wns else None,
             "max_cm1": round(wns[-1], 2) if wns else None,
             "atr_n": len(atr_wns),
+            "atr_n_sources": len(pw_atr),
             "atr_median": atr_med,
             "atr_median_cm1": atr_med,
+            "paper_weighted_atr_median": pw_atr_med,
             "kbr_n": len(kbr_wns),
+            "kbr_n_sources": len(pw_kbr),
             "kbr_median": kbr_med,
             "kbr_median_cm1": kbr_med,
+            "paper_weighted_kbr_median": pw_kbr_med,
             "drifts_n": len(dr_wns),
             "drifts_median": dr_med,
             "drifts_median_cm1": dr_med,
             "atr_minus_kbr_cm1": delta_ak,
+            "paper_weighted_atr_minus_kbr_cm1": pw_delta_ak,
             "shift_mechanism_note_en": mech_en,
             "shift_mechanism_note_tr": mech_tr,
             "feedstock_breakdown": fc_counts,
@@ -761,6 +936,17 @@ def main() -> None:
             referenced_sids.add(m["source_id"])
 
     active_sources = [sources_by_id[s] for s in sorted(referenced_sids) if s in sources_by_id]
+    # Apply Crossref/DataCite-verified metadata patches and regenerate pure-ASCII BibTeX
+    for s in active_sources:
+        patch = CROSSREF_SOURCE_PATCHES.get(s.get("cite_key") or "")
+        if patch:
+            if "authors_list" in patch:
+                s["authors_list"] = list(patch["authors_list"])
+                s["authors"] = "; ".join(patch["authors_list"])
+            for fld in ("volume", "issue", "pages"):
+                if fld in patch:
+                    s[fld] = patch[fld]
+            s["bibtex_ascii"] = make_bibtex_entry(s)
     active_sids_set = {s["id"] for s in active_sources}
 
     # 7. Build Normalized Taxa & Treatments tables deterministically
@@ -878,7 +1064,9 @@ def main() -> None:
 
     for sp in layer1["spectra"]:
         tx = sp["taxon"]
-        tr = sp["treatment"]
+        tr = dict(sp["treatment"])
+        if sp["spectrum_id"] in BEL25_DECAY_SPEC_IDS:
+            tr["treatment_class"] = "biological_decay"
         sid = l1_sid_map[sp["source_id"]]
         tid = get_taxon_id(
             tx["feedstock_class"], tx.get("species_latin"), tx["common_name_en"],
@@ -889,9 +1077,11 @@ def main() -> None:
             tr.get("reagent"), tr.get("atmosphere"), tr["label_en"], tr["label_tr"],
         )
         xy_blob = encode_xy_blob(sp["points"])
-        fp_blob, fp_lo, fp_hi = compute_fingerprint_d1(sp["points"], sp["y_mode_orig"])
-        simplex = compute_phase_simplex(sp["points"], sp["y_mode_orig"])
-        loi_info = compute_loi_star(sp["points"], sp["y_mode_orig"])
+        # Compute fingerprint & precomputed indices on exact float32-decoded points (0.0000 drift)
+        pts_f32 = decode_xy_blob(xy_blob)
+        fp_blob, fp_lo, fp_hi = compute_fingerprint_d1(pts_f32, sp["y_mode_orig"])
+        simplex = compute_phase_simplex(pts_f32, sp["y_mode_orig"])
+        loi_info = compute_loi_star(pts_f32, sp["y_mode_orig"])
         precomp_json = json.dumps(
             {
                 "phi_lc": simplex["phi_lc"],
@@ -1006,7 +1196,7 @@ def main() -> None:
 
     meta_kv = {
         "schema_version": DB_SCHEMA_VERSION,
-        "db_version": "4.0.1",
+        "db_version": "4.0.2",
         "built_utc": built_utc,
         "scope": "strictly_lignocellulosic_biomass",
         "license_code": "MIT",
@@ -1052,12 +1242,37 @@ def main() -> None:
     kb_scie_sources = [sources_by_id[s] for s in sorted(kb_cited_sids) if s in sources_by_id and sources_by_id[s]["scie_verified"] == 1]
     unique_journals = sorted({s["journal"] for s in kb_scie_sources if s["journal"]})
 
+    n_pdf = sum(1 for s in kb_scie_sources if s.get("verification_tier") == "full_text_verified")
+    n_xml = sum(1 for s in kb_scie_sources if s.get("verification_tier") == "full_text_pmc_xml_table")
+    n_cls = sum(1 for s in kb_scie_sources if s.get("verification_tier") == "metadata_cross_cited")
+    assert n_pdf + n_xml + n_cls == len(kb_scie_sources), (
+        f"Unexpected verification_tier counts: {n_pdf}+{n_xml}+{n_cls} != {len(kb_scie_sources)}"
+    )
+
     kb_meta = json.loads(json.dumps(kb_v1["meta"]))
     kb_meta.update({
-        "kb_version": "4.0.0",
+        "kb_version": "4.0.2",
         "schema_version": DB_SCHEMA_VERSION,
+        "release_date": "2026-12-07",
         "built_utc": built_utc,
         "scope": "strictly_lignocellulosic_biomass",
+        "editorial_policy_en": (
+            f"Strictly active-SCIE peer-reviewed lignocellulosic biomass FTIR knowledge base compiled from "
+            f"{len(kb_scie_sources)} active-SCIE articles across {len(unique_journals)} journals "
+            f"({n_pdf} full-text PDFs, {n_xml} PMC JATS XML full texts, and {n_cls} cross-cited classics), "
+            f"bundling {len(all_obs):,} rule-screened verbatim band observations across {len(bands)} canonical bands "
+            f"and {len(kb_mis_records)} deduplicated verified quarantined misassignments. Zero ESCI, delisted, or "
+            f"non-peer-reviewed sources in the normative core. Provides ranked literature candidates and "
+            f"optical/domain-guarded semi-quantitative diagnostics only — never automated chemical identification."
+        ),
+        "editorial_policy_tr": (
+            f"{len(unique_journals)} dergide yayımlanmış {len(kb_scie_sources)} aktif-SCIE hakemli makaleden "
+            f"({n_pdf} tam metin PDF, {n_xml} PMC JATS XML tam metin ve {n_cls} çapraz atıflı klasik) derlenen "
+            f"kesin lignoselülozik biyokütle FTIR bilgi tabanı; {len(bands)} kanonik bantta {len(all_obs):,} "
+            f"kural-denetimli birebir gözlem ve {len(kb_mis_records)} doğrulanmış karantina kaydı içerir. "
+            f"Normatif çekirdekte sıfır ESCI veya hakemsiz kaynak vardır. Yalnızca sıralı literatür adayları ve "
+            f"optik/alan korumalı yarı-nicel tanılar sunar — asla otomatik kimyasal tanımlama değildir."
+        ),
         "sqlite_db_filename": SQLITE_OUT.name,
         "sqlite_db_sha256": db_sha,
         "source_count": len(kb_scie_sources),
@@ -1142,9 +1357,12 @@ def main() -> None:
 
     sum_fields = [
         "band_id", "wn_min", "wn_max", "wn_center", "constituent", "name_en",
-        "n_obs", "n_sources", "median_wn", "q25_wn", "q75_wn", "min_wn", "max_wn",
-        "atr_n", "atr_median", "kbr_n", "kbr_median", "drifts_n", "drifts_median",
-        "atr_minus_kbr_cm1", "shift_mechanism_note_en",
+        "n_obs", "n_sources", "median_wn", "paper_weighted_median_wn",
+        "q25_wn", "q75_wn", "min_wn", "max_wn",
+        "atr_n", "atr_n_sources", "atr_median", "paper_weighted_atr_median",
+        "kbr_n", "kbr_n_sources", "kbr_median", "paper_weighted_kbr_median",
+        "drifts_n", "drifts_median",
+        "atr_minus_kbr_cm1", "paper_weighted_atr_minus_kbr_cm1", "shift_mechanism_note_en",
     ]
     with (DATA_DIR / "scie_biomass_ftir_band_summary.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=sum_fields)
@@ -1171,10 +1389,11 @@ def main() -> None:
     assert all(ord(ch) < 128 for ch in bib_text), "Non-ASCII character leaked into BibTeX!"
     (DATA_DIR / "scie_biomass_ftir_sources.bib").write_text(bib_text, encoding="ascii")
 
-    print("\n=== EZFTIR DB v4.0.1 BUILD COMPLETE ===")
+    print("\n=== EZFTIR DB v4.0.2 BUILD COMPLETE ===")
     print("  SQLite file:", SQLITE_OUT, "(%.2f MiB, SHA256=%s)" % (SQLITE_OUT.stat().st_size / (1024 * 1024), db_sha[:16]))
     print("  Layer 1 Real Open-Access Spectra:", len(spectra_db_rows))
     print("  Layer 2 Active-SCIE Observations:", len(all_obs))
+    print("  Layer 2 Dropped Observations:", dict(obs_drop_counts.most_common()))
     print("  Active Sources:", len(active_sources), "| Unique SCIE Journals:", len(unique_journals))
     print("  Canonical Bands:", len(bands), "(with N_obs >= 5: %d / %d)" % (bands_ge5, len(bands)))
     print("  Profiles:", len(profiles), "(microalgae_aquatic removed)")

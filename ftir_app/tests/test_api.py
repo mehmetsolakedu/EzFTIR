@@ -92,15 +92,15 @@ class TestLocalAPIMode(unittest.TestCase, _ServerMixin):
         self.assertGreaterEqual(meta["stats"]["source_count"], 450)
         self.assertEqual(meta["stats"]["band_count"], 103)
         self.assertEqual(len(meta["profiles"]), 21)
-        self.assertGreaterEqual(meta["stats"]["empirical_observation_count"], 6000)
-        self.assertGreaterEqual(meta["stats"]["misassignment_audit_count"], 70)
+        self.assertGreaterEqual(meta["stats"]["empirical_observation_count"], 8500)
+        self.assertGreaterEqual(meta["stats"]["misassignment_audit_count"], 60)
 
         # GET /api/kb/catalog (full + filtered + invalid filter)
         st_c, _, raw_c = self._req("GET", "/api/kb/catalog?q=calcite")
         self.assertEqual(st_c, 200)
         cat = json.loads(raw_c)
         self.assertTrue(any(b["id"] == "BIO25" for b in cat["bands"]))
-        self.assertGreaterEqual(len(cat["misassignment_audit"]), 65)
+        self.assertGreaterEqual(len(cat["misassignment_audit"]), 60)
 
         st_wn, _, raw_wn = self._req("GET", "/api/kb/catalog?wn=1509&tol=5")
         self.assertEqual(st_wn, 200)
@@ -335,11 +335,41 @@ class TestPublicAPIMode(unittest.TestCase, _ServerMixin):
         )
         self.assertEqual(st_port, 403)
 
-        # Server header has no trailing space and reports v0.4.1
+        # Server header has no trailing space and reports v0.4.2 + max_upload_mib=8
         st_h, hdrs_h, raw_h = self._req("GET", "/api/health", headers={"Host": "ftir.mehmetsolak.cc"})
         self.assertEqual(st_h, 200)
-        self.assertEqual(hdrs_h.get("server"), "EZFTIR/0.4.1")
-        self.assertEqual(json.loads(raw_h)["version"], "0.4.1")
+        self.assertEqual(hdrs_h.get("server"), "EZFTIR/0.4.2")
+        health_pub = json.loads(raw_h)
+        self.assertEqual(health_pub["version"], "0.4.2")
+        self.assertEqual(health_pub["max_upload_mib"], 8)
+
+        # HEAD / and HEAD /api/health return 200 with full CSP/security headers and empty body
+        st_hd, hdrs_hd, raw_hd = self._req("HEAD", "/", headers={"Host": "ftir.mehmetsolak.cc"})
+        self.assertEqual(st_hd, 200)
+        self.assertEqual(raw_hd, b"")
+        self.assertIn("default-src 'self'", hdrs_hd.get("content-security-policy", ""))
+        self.assertEqual(hdrs_hd.get("x-content-type-options"), "nosniff")
+
+        # Unsupported methods return 405 with security headers + Allow
+        for meth in ("PUT", "DELETE", "OPTIONS"):
+            st_m, hdrs_m, _ = self._req(meth, "/api/health", headers={"Host": "ftir.mehmetsolak.cc"})
+            self.assertEqual(st_m, 405)
+            self.assertIn("HEAD", hdrs_m.get("allow", ""))
+            self.assertIn("default-src 'self'", hdrs_m.get("content-security-policy", ""))
+
+        # Transfer-Encoding + Content-Length request smuggling attempt rejected with 400
+        st_te, _, _ = self._req(
+            "POST",
+            "/api/audit-table",
+            body=b'{"table_text":"1510,lignin"}',
+            headers={
+                "Host": "ftir.mehmetsolak.cc",
+                "Origin": "https://ftir.mehmetsolak.cc",
+                "Content-Type": "application/json",
+                "Transfer-Encoding": "chunked",
+            },
+        )
+        self.assertEqual(st_te, 400)
 
         # Rotating leftmost X-Forwarded-For IP cannot bypass rate limiter (rightmost untrusted IP wins)
         got_429 = False
@@ -493,7 +523,7 @@ class TestV04QuickInterpretAndDatabaseAPI(unittest.TestCase, _ServerMixin):
 
         st_mis, _, raw_mis = self._req("GET", "/api/db/misassignments?limit=20")
         self.assertEqual(st_mis, 200)
-        self.assertGreaterEqual(json.loads(raw_mis)["total"], 100)
+        self.assertGreaterEqual(json.loads(raw_mis)["total"], 60)
 
         st_cl, _, raw_cl = self._req("GET", "/api/db/simplex-cloud")
         self.assertEqual(st_cl, 200)
@@ -641,11 +671,11 @@ class TestV04QuickInterpretAndDatabaseAPI(unittest.TestCase, _ServerMixin):
         self.assertIsNone(loi["loi_star"])
         self.assertIsNotNone(loi["tci_classic"])
 
-        # Markdown export headers dynamically report current v0.4.1 (not stale v0.4.0)
+        # Markdown export headers dynamically report current v0.4.2 (not stale v0.4.0)
         md_en = res["exports"]["report_markdown_en"]
         md_tr = res["exports"]["report_markdown_tr"]
-        self.assertIn("# EZFTIR v0.4.1 Quick Interpret Report", md_en)
-        self.assertIn("# EZFTIR v0.4.1 Hızlı Yorum Raporu", md_tr)
+        self.assertIn("# EZFTIR v0.4.2 Quick Interpret Report", md_en)
+        self.assertIn("# EZFTIR v0.4.2 Hızlı Yorum Raporu", md_tr)
         self.assertNotIn("v0.4.0", md_en)
         self.assertNotIn("v0.4.0", md_tr)
 

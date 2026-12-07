@@ -1,6 +1,6 @@
 "use strict";
 
-/* EZFTIR v0.4.1 — 1-2 Click Quick Interpret, Phase Simplex, Database Explorer & Table Auditor
+/* EZFTIR v0.4.2 — 1-2 Click Quick Interpret, Phase Simplex, Database Explorer & Table Auditor
  * Strict CSP compliant: ZERO inline style attributes, ZERO inline scripts, pure SVG/DOM rendering.
  */
 (function () {
@@ -136,10 +136,15 @@
       drawQuickSpectrum();
       drawPhaseSimplex();
     }
-    if (isAdv && typeof drawChart === "function") {
-      setTimeout(() => {
-        try { drawChart(); } catch (_) {}
-      }, 30);
+    if (isAdv) {
+      if (typeof window.ensureAdvancedLabLoaded === "function") {
+        window.ensureAdvancedLabLoaded();
+      }
+      if (typeof drawChart === "function") {
+        setTimeout(() => {
+          try { drawChart(); } catch (_) {}
+        }, 30);
+      }
     }
   }
 
@@ -774,7 +779,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // Tab 2: Database Explorer (Layer 1 + Layer 2 + 103 Bands + 112 Audits)
+  // Tab 2: Database Explorer (Layer 1 + Layer 2 + 103 Bands + 65 Audits)
   // -------------------------------------------------------------------------
   async function initDatabaseExplorer() {
     v4.dbLoaded = true;
@@ -1248,7 +1253,7 @@
     byId("qi-dl-json")?.addEventListener("click", () => {
       if (!v4.quickResult) return;
       const nm = (v4.quickResult.input_summary.label || "spectrum").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 48);
-      downloadFile(JSON.stringify(v4.quickResult, null, 2), nm + ".ezftir.json", "application/json;charset=utf-8");
+      downloadFile(JSON.stringify(v4.quickResult, null, 2), nm + "_quick_report.json", "application/json;charset=utf-8");
     });
 
     const openAdvBtn = byId("qi-open-adv");
@@ -1480,11 +1485,11 @@
 
     wireExportsAndBridge();
 
-    // Load presets, KB profiles for Quick Interpret dropdown, and simplex cloud in parallel
+    // Load presets, KB profiles (reuse app.js meta if loaded), and simplex cloud in parallel
     try {
       const [prData, kbMeta, cloudData] = await Promise.all([
         fetchJson("/api/presets"),
-        fetchJson("/api/kb/meta").catch(() => null),
+        window.__EZFTIR_KB_META ? Promise.resolve(window.__EZFTIR_KB_META) : fetchJson("/api/kb/meta").catch(() => null),
         fetchJson("/api/db/simplex-cloud").catch(() => null),
       ]);
       v4.presets = prData.presets || [];

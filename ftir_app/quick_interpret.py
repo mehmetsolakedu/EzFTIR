@@ -1,4 +1,4 @@
-"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.1.
+"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.2.
 
 Combines:
   - Unified spectrum normalization & peak-preserving curve downsampling

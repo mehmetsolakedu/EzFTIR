@@ -27,7 +27,9 @@ services:
     container_name: ezftir-caddy
     restart: unless-stopped
     depends_on:
-      - ezftir
+      ezftir:
+        condition: service_healthy
+    mem_limit: 128m
     ports:
       - "80:80"
       - "443:443"

@@ -118,8 +118,8 @@ def verify(db_path: Path = DEFAULT_DB_PATH) -> dict:
     mdpi_pct = 100.0 * mdpi_obs / max(1, n_obs)
     bands_ge5 = conn.execute("SELECT COUNT(*) FROM band_empirical_stats WHERE n_obs >= 5").fetchone()[0]
 
-    if n_obs < 10000:
-        errors.append(f"Layer-2 observations below 10,000 v4.0 target ({n_obs})")
+    if n_obs < 8500:
+        errors.append(f"Layer-2 observations below 8,500 clean v4.0.2 target ({n_obs})")
     if n_bands != 103:
         errors.append(f"Expected 103 strictly lignocellulosic bands, found {n_bands}")
     if n_profiles != 21:
@@ -148,7 +148,7 @@ def verify(db_path: Path = DEFAULT_DB_PATH) -> dict:
     # Check KB JSON sync
     if KB_JSON.exists():
         kb = json.loads(KB_JSON.read_text(encoding="utf-8"))
-        if kb["meta"]["kb_version"] != "4.0.0":
+        if kb["meta"]["kb_version"] != "4.0.2":
             errors.append("KB JSON version mismatch")
         if len(kb["bands"]) != n_bands or len(kb["profiles"]) != n_profiles:
             errors.append("KB JSON band/profile count out of sync with SQLite")
