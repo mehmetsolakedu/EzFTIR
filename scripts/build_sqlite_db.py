@@ -112,6 +112,19 @@ EXCLUDED_AUTO_MIS_RULES_BY_CITEKEY: Set[Tuple[str, str]] = {
 # Bel25 acetylated pine + brown-rot decay spectra mislabeled as organosolv_ionic (DB-04)
 BEL25_DECAY_SPEC_IDS: Set[str] = {"SPEC0074", "SPEC0077", "SPEC0078", "SPEC0079"}
 
+# Layer-1 license & physical-state forensic overrides (DB v4.0.3):
+# - SPEC2239 (ferulic_acid_nist_C1135246.jdx) carries 'Copyright (C) 1987 by the Coblentz Society' -> EXCLUDED.
+# - SPEC2237 (vanillin) and SPEC2238 (syringaldehyde) carry '##STATE=gas' and '##OWNER=NIST Standard Reference Data Program'.
+EXCLUDED_L1_SPEC_IDS: Set[str] = {"SPEC2239"}
+L1_SAMPLING_MODE_OVERRIDES: Dict[str, str] = {
+    "SPEC2237": "Gas-Phase-Transmission",
+    "SPEC2238": "Gas-Phase-Transmission",
+}
+L1_LICENSE_OVERRIDES: Dict[str, str] = {
+    "SPEC2237": "NIST-SRD-69",
+    "SPEC2238": "NIST-SRD-69",
+}
+
 # Crossref/DataCite-verified metadata patches for Layer-1/2 key sources (synced with manuscript refs.bib)
 CROSSREF_SOURCE_PATCHES: Dict[str, Dict[str, Any]] = {
     "Ter22": {
@@ -153,10 +166,26 @@ CROSSREF_SOURCE_PATCHES: Dict[str, Dict[str, Any]] = {
         "volume": "5", "issue": "1", "pages": "11",
     },
     "Mad26": {
-        "authors_list": ["Madu, Acholam Chijioke", "Moatlhodi, Wise Letshwenyo"],
+        "authors_list": ["Madu, Acholam Chijioke", "Letshwenyo, Moatlhodi Wise"],
     },
     "She26": {
         "authors_list": ["Sherwood, Patrick"],
+    },
+    "Pop07": {
+        "authors_list": [
+            "Popescu, Carmen-Mihaela", "Popescu, Maria-Cristina", "Singurel, Ghiță",
+            "Vasile, Cornelia", "Argyropoulos, Dimitris S.", "Willför, Stefan",
+        ],
+    },
+    "Zha24": {
+        "year": 2025,
+    },
+    "Gcb26": {
+        "authors_list": ["Nikkhah Shahmirzadi, Azadeh", "Najafi, Saeed Kazemi", "Younesi, Habibollah"],
+        "title": "Production and Evaluation of Activated Hybrid Biochar Briquettes From Date Palm and Pistachio Wastes: Thermochemical, Physical, and Mechanical Behavior",
+    },
+    "NistIR": {
+        "authors_list": ["NIST Mass Spectrometry Data Center"],
     },
 }
 
@@ -943,9 +972,11 @@ def main() -> None:
             if "authors_list" in patch:
                 s["authors_list"] = list(patch["authors_list"])
                 s["authors"] = "; ".join(patch["authors_list"])
-            for fld in ("volume", "issue", "pages"):
+            for fld in ("volume", "issue", "pages", "title"):
                 if fld in patch:
                     s[fld] = patch[fld]
+            if "year" in patch:
+                s["year"] = int(patch["year"])
             s["bibtex_ascii"] = make_bibtex_entry(s)
     active_sids_set = {s["id"] for s in active_sources}
 
@@ -1062,7 +1093,14 @@ def main() -> None:
     manifest_rows = []
     fts_rows = []
 
-    for sp in layer1["spectra"]:
+    for sp_raw in layer1["spectra"]:
+        if sp_raw["spectrum_id"] in EXCLUDED_L1_SPEC_IDS:
+            continue
+        sp = dict(sp_raw)
+        if sp["spectrum_id"] in L1_SAMPLING_MODE_OVERRIDES:
+            sp["sampling_mode"] = L1_SAMPLING_MODE_OVERRIDES[sp["spectrum_id"]]
+        if sp["spectrum_id"] in L1_LICENSE_OVERRIDES:
+            sp["license"] = L1_LICENSE_OVERRIDES[sp["spectrum_id"]]
         tx = sp["taxon"]
         tr = dict(sp["treatment"])
         if sp["spectrum_id"] in BEL25_DECAY_SPEC_IDS:
@@ -1196,11 +1234,11 @@ def main() -> None:
 
     meta_kv = {
         "schema_version": DB_SCHEMA_VERSION,
-        "db_version": "4.0.2",
+        "db_version": "4.0.3",
         "built_utc": built_utc,
         "scope": "strictly_lignocellulosic_biomass",
         "license_code": "MIT",
-        "license_spectra": "CC-BY-4.0 / CC0-1.0 / Public-Domain",
+        "license_spectra": "CC-BY-4.0 / CC0-1.0 / Public-Domain / NIST-SRD-69",
         "counts": json.dumps({
             "sources": len(active_sources),
             "spectra": len(spectra_db_rows),
@@ -1251,9 +1289,9 @@ def main() -> None:
 
     kb_meta = json.loads(json.dumps(kb_v1["meta"]))
     kb_meta.update({
-        "kb_version": "4.0.2",
+        "kb_version": "4.0.3",
         "schema_version": DB_SCHEMA_VERSION,
-        "release_date": "2026-12-07",
+        "release_date": "2026-12-08",
         "built_utc": built_utc,
         "scope": "strictly_lignocellulosic_biomass",
         "editorial_policy_en": (
@@ -1389,7 +1427,7 @@ def main() -> None:
     assert all(ord(ch) < 128 for ch in bib_text), "Non-ASCII character leaked into BibTeX!"
     (DATA_DIR / "scie_biomass_ftir_sources.bib").write_text(bib_text, encoding="ascii")
 
-    print("\n=== EZFTIR DB v4.0.2 BUILD COMPLETE ===")
+    print("\n=== EZFTIR DB v4.0.3 BUILD COMPLETE ===")
     print("  SQLite file:", SQLITE_OUT, "(%.2f MiB, SHA256=%s)" % (SQLITE_OUT.stat().st_size / (1024 * 1024), db_sha[:16]))
     print("  Layer 1 Real Open-Access Spectra:", len(spectra_db_rows))
     print("  Layer 2 Active-SCIE Observations:", len(all_obs))

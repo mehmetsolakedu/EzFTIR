@@ -1,4 +1,4 @@
-"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.2.
+"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.3.
 
 Implements first-principles optical and chemometric utilities using Python 3.9+ stdlib only:
   1. compute_phase_simplex: Universal bounded 3-axis vibrational phase simplex
@@ -82,6 +82,7 @@ def to_absorbance_asc(
     xs: List[float] = []
     ys: List[float] = []
     ym = (y_mode or "absorbance").strip().lower()
+    refl_scale = 100.0 if (ym == "reflectance" and pairs and max(y for _, y in pairs) > 1.5) else 1.0
     for x, y in pairs:
         if ym == "transmittance_pct":
             if y <= 0.0:
@@ -94,7 +95,7 @@ def to_absorbance_asc(
         elif ym == "reflectance":
             if y <= 0.0:
                 continue
-            r = min(0.9999, y)
+            r = min(0.9999, y / refl_scale)
             a = ((1.0 - r) ** 2) / (2.0 * r)
         else:
             a = y
@@ -705,24 +706,38 @@ def compute_loi_star(
     warning_code = ""
     reason_en = ""
     reason_tr = ""
-    if carbonate_interference:
-        warning = True
-        warning_code = "carbonate_1420_873_interference"
-        reason_en = carb["warning_en"]
-        reason_tr = carb["warning_tr"]
-    elif non_cellulosic_domain:
+    if non_cellulosic_domain:
         warning = True
         warning_code = "non_cellulosic_domain"
+        carb_en = (
+            " Co-occurring carbonate/calcite bands (%.1f + %.1f cm-1) are also present."
+            % (carb.get("x1420w") or 1420.0, x873 or 873.0)
+            if carbonate_interference
+            else ""
+        )
+        carb_tr = (
+            " Eşlik eden karbonat/kalsit bantları (%.1f + %.1f cm⁻¹) da mevcuttur."
+            % (carb.get("x1420w") or 1420.0, x873 or 873.0)
+            if carbonate_interference
+            else ""
+        )
         reason_en = (
             "Spectrum falls in a non-cellulosic domain (isolated lignin / aromatic monomer with Phi_L/C >= 0.85, "
             "or condensed biochar with Phi_cond >= 0.70 and depleted 1158 cm-1 C-O-C). Both LOI and LOI* are "
             "suppressed because cellulose crystallinity ratios are undefined outside carbohydrate-bearing matrices."
+            + carb_en
         )
         reason_tr = (
             "Spektrum selüloz-dışı bölgededir (izole lignin / aromatik monomer Phi_L/C >= 0.85 veya 1158 cm⁻¹ C–O–C "
             "bandı tükenmiş kondanse biyokömür Phi_cond >= 0.70). Karbonhidrat taşımayan matrislerde kristallik "
             "oranları tanımsız olduğundan hem LOI hem LOI* bastırıldı."
+            + carb_tr
         )
+    elif carbonate_interference:
+        warning = True
+        warning_code = "carbonate_1420_873_interference"
+        reason_en = carb["warning_en"]
+        reason_tr = carb["warning_tr"]
     elif weak_quantized_897:
         warning = True
         warning_code = "weak_quantized_897_denominator"
@@ -1096,7 +1111,7 @@ def inverse_fresnel_kk_atr(
 def infer_optical_modality_hint(
     points: Sequence[Sequence[float]], y_mode: str = "absorbance"
 ) -> Dict[str, Any]:
-    """Heuristic optical modality hint calibrated across 2,239 lignocellulosic spectra.
+    """Heuristic optical modality hint calibrated across 2,238 lignocellulosic spectra.
 
     Never overrides explicit user sampling-mode choice or silences ATR safety guards.
     """
@@ -1254,14 +1269,14 @@ def detect_dark_matter_bands(
             {
                 "band_id": "BIO41",
                 "wn_center": 1032.0,
-                "caution_en": "Most cited fingerprint band (258+ SCIE papers) but exhibits severe ATR/KBr intensity distortion (>4x) and weak discrimination in decay/delignification.",
-                "caution_tr": "En çok atıf alan parmak izi bandı (258+ SCIE makale) ancak en yüksek ATR/KBr bozunmasına (>4×) ve zayıf ayırt ediciliğe sahiptir.",
+                "caution_en": "Most cited fingerprint band (235+ SCIE papers) but exhibits severe ATR/KBr intensity distortion (>4x) and weak discrimination in decay/delignification.",
+                "caution_tr": "En çok atıf alan parmak izi bandı (235+ SCIE makale) ancak en yüksek ATR/KBr bozunmasına (>4×) ve zayıf ayırt ediciliğe sahiptir.",
             },
             {
                 "band_id": "BIO24",
                 "wn_center": 1428.0,
-                "caution_en": "Heavily cited (233+ SCIE papers) but cellulose loss and lignin enrichment cancel each other near 1428 cm-1; do not interpret alone without LOI* / TCI.",
-                "caution_tr": "Çok sık raporlanır (233+ SCIE makale) ancak 1428 cm⁻¹'de selüloz kaybı ile lignin artışı birbirini iptal eder; LOI* / TCI olmadan tek başına yorumlamayın.",
+                "caution_en": "Heavily cited (215+ SCIE papers) but cellulose loss and lignin enrichment cancel each other near 1428 cm-1; do not interpret alone without LOI* / TCI.",
+                "caution_tr": "Çok sık raporlanır (215+ SCIE makale) ancak 1428 cm⁻¹'de selüloz kaybı ile lignin artışı birbirini iptal eder; LOI* / TCI olmadan tek başına yorumlamayın.",
             },
         ],
     }
@@ -1316,8 +1331,28 @@ def _split_table_row(ln: str) -> Optional[List[str]]:
         return [p.strip() for p in ln.strip("|").split("|")]
     if "\t" in ln:
         return [p.strip() for p in ln.split("\t")]
-    if ";" in ln:
-        return [p.strip() for p in ln.split(";")]
+    # Respect quoted fields before deciding between ',' and ';' delimiters
+    in_q = False
+    unquoted_comma = 0
+    unquoted_semi = 0
+    first_delim = ""
+    for ch in ln:
+        if ch == '"':
+            in_q = not in_q
+        elif not in_q:
+            if ch == ",":
+                unquoted_comma += 1
+                if not first_delim:
+                    first_delim = ","
+            elif ch == ";":
+                unquoted_semi += 1
+                if not first_delim:
+                    first_delim = ";"
+    if unquoted_semi > 0 and (unquoted_comma == 0 or first_delim == ";"):
+        try:
+            return [p.strip() for p in next(csv.reader(io.StringIO(ln), delimiter=";"))]
+        except Exception:
+            return [p.strip() for p in ln.split(";")]
     try:
         return [p.strip() for p in next(csv.reader(io.StringIO(ln)))]
     except Exception:
@@ -1502,8 +1537,8 @@ def audit_ftir_peak_table(
     if sm in ("", "unspecified"):
         table_warnings.append({
             "code": "MISSING_SAMPLING_MODE",
-            "message_en": "Optical sampling mode (ATR-Diamond / KBr / DRIFTS) is unspecified. Specify it explicitly because ATR shifts strong O-H (-54 cm-1 literature median) and C-O (-5 to -8 cm-1) bands relative to KBr.",
-            "message_tr": "Optik örnekleme modu (ATR-Elmas / KBr / DRIFTS) belirtilmemiş. ATR, KBr'ye göre O–H (−54 cm⁻¹) ve C–O (−5 ila −8 cm⁻¹) bantlarını kaydırdığı için açıkça raporlanmalıdır.",
+            "message_en": "Optical sampling mode (ATR-Diamond / KBr / DRIFTS) is unspecified. Specify it explicitly because ATR shifts strong O-H (-58 cm-1 paper-weighted median) and C-O (-6 cm-1) bands relative to KBr.",
+            "message_tr": "Optik örnekleme modu (ATR-Elmas / KBr / DRIFTS) belirtilmemiş. ATR, KBr'ye göre O–H (−58 cm⁻¹ makale-ağırlıklı medyan) ve C–O (−6 cm⁻¹) bantlarını kaydırdığı için açıkça raporlanmalıdır.",
         })
 
     n_rows = len(parsed_rows)

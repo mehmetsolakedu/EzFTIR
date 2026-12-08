@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
-DB_SCHEMA_VERSION = "4.0.2"
+DB_SCHEMA_VERSION = "4.0.3"
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "biomass_ftir_db.sqlite"
 
 # Canonical 1st-derivative fingerprint grid: 1800 -> 650 cm-1 in 2.0 cm-1 steps (576 points)
@@ -261,6 +261,7 @@ def _to_absorbance_pairs_for_fp(
     xs: List[float] = []
     ys: List[float] = []
     ym = (y_mode or "absorbance").strip().lower()
+    refl_scale = 100.0 if (ym == "reflectance" and asc and max(float(y) for _, y in asc) > 1.5) else 1.0
     for x, y in asc:
         if ym == "transmittance_pct":
             if y <= 0.0:
@@ -273,7 +274,7 @@ def _to_absorbance_pairs_for_fp(
         elif ym == "reflectance":
             if y <= 0.0:
                 continue
-            r = min(0.9999, float(y))
+            r = min(0.9999, float(y) / refl_scale)
             a = ((1.0 - r) ** 2) / (2.0 * r)
         else:
             a = float(y)
@@ -352,6 +353,8 @@ def _sampling_family(mode: str) -> str:
     m = (mode or "unspecified").lower()
     if "mixed" in m:
         return "mixed"
+    if "gas" in m:
+        return "gas"
     if "atr" in m:
         return "atr"
     if "kbr" in m or "trans" in m:

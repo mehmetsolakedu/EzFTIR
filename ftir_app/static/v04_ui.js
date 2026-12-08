@@ -1,6 +1,6 @@
 "use strict";
 
-/* EZFTIR v0.4.2 — 1-2 Click Quick Interpret, Phase Simplex, Database Explorer & Table Auditor
+/* EZFTIR v0.4.3 — 1-2 Click Quick Interpret, Phase Simplex, Database Explorer & Table Auditor
  * Strict CSP compliant: ZERO inline style attributes, ZERO inline scripts, pure SVG/DOM rendering.
  */
 (function () {
@@ -240,7 +240,7 @@
     if (!basePayload) return;
     const seq = ++v4.qiSeq;
     const isTr = v4.lang === "tr";
-    v4Status(isTr ? "Fizik-tabanlı FTIR yorumlama ve 2.239 spektrum eşleştirme çalışıyor…" : "Running physics-aware FTIR interpretation & 2,239-spectrum matching…");
+    v4Status(isTr ? "Fizik-tabanlı FTIR yorumlama ve 2.238 spektrum eşleştirme çalışıyor…" : "Running physics-aware FTIR interpretation & 2,238-spectrum matching…");
     try {
       const payload = Object.assign({}, basePayload, {
         sampling_mode: byId("qi-sampling-mode")?.value || "auto",
@@ -595,7 +595,7 @@
     html += `<text x="${sx(0.76)}" y="${sy(0.18)}" fill="#8a3d18" font-size="9" opacity="0.78">${isTr ? "Lignin/Çürük" : "Lignin/Decay"}</text>`;
     html += `<text x="${sx(0.62)}" y="${sy(0.84)}" fill="#7c281c" font-size="9" opacity="0.78">${isTr ? "Hidrokar / Torref." : "Hydrochar/Torref."}</text>`;
 
-    // 2,239-point background cloud
+    // 2,238-point background cloud
     const cloud = v4.simplexCloud || [];
     for (let i = 0; i < cloud.length; i++) {
       const pt = cloud[i];
@@ -1498,7 +1498,7 @@
       renderQuickProfilesDropdown();
 
       renderPresetsBar();
-      // Auto-load Preset 1 (Avicel Cellulose ATR .SPA) so the user immediately sees live spectrum + 2,239-point simplex
+      // Auto-load Preset 1 (Avicel Cellulose ATR .SPA) so the user immediately sees live spectrum + 2,238-point simplex
       if (v4.presets.length) {
         const firstId = v4.presets[0].spectrum_id;
         v4.activePresetId = firstId;

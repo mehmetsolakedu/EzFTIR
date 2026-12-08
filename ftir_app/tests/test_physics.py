@@ -69,7 +69,7 @@ class PhysicsEngineTests(unittest.TestCase):
         self.assertGreater(res["co_shift_cm1"], 10.0)
         self.assertGreaterEqual(res["co_peak_corrected_cm1"], 1045.0)
         self.assertLessEqual(res["co_peak_corrected_cm1"], 1068.0)
-        self.assertLess(elapsed_ms, 250.0)  # generous CI ceiling; typically ~18 ms Py3.11 / ~35 ms Py3.9
+        self.assertLess(elapsed_ms, 1500.0)  # generous shared-vCPU CI ceiling; ~54 ms on Apple Silicon / ~330 ms on CX23 vCPU
 
     def test_optical_modality_hint_on_paired_avicel_and_drifts(self) -> None:
         m_atr = infer_optical_modality_hint(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"])
@@ -200,6 +200,7 @@ class PhysicsEngineTests(unittest.TestCase):
                 + gauss(w, 1507.0, 0.008, 22.0)
                 + gauss(w, 1420.0, 0.036, 95.0)
                 + gauss(w, 1372.0, 0.003, 18.0)
+                + gauss(w, 1158.0, 0.012, 32.0)  # cellulose C-O-C bridge
                 + gauss(w, 1027.0, 0.084, 95.0)
                 + gauss(w, 873.0, 0.016, 14.0)
                 + gauss(w, 897.0, 0.0018, 12.0)
@@ -377,6 +378,87 @@ class PhysicsEngineTests(unittest.TestCase):
         self.assertTrue(kk["available"])
         self.assertTrue(kk["high_absorption_warning"])
         self.assertLess(abs(kk["co_peak_corrected_cm1"] - true_k_wn), 2.0)
+
+    def test_v043_jcamp_sqz_km_pct_reflectance_ge_atr_csv_and_guard_priority(self) -> None:
+        from ftir_app.formats.jcamp import _decode_asdf_line
+        from ftir_app.readers import auto_parse_spectrum_bytes
+        from ftir_app.physics import to_absorbance_asc
+        from ftir_app.quick_interpret import run_quick_interpret
+
+        # 1. JCAMP-DX ASDF SQZ 'E'/'e' (+5/-5) must NOT be swallowed as scientific exponent
+        x1, ys1, _ = _decode_asdf_line("4000E123A456", None)
+        self.assertEqual(x1, 4000.0)
+        self.assertEqual(ys1, [5123.0, 1456.0])
+        x2, ys2, _ = _decode_asdf_line("4000 100E123e456", None)
+        self.assertEqual(x2, 4000.0)
+        self.assertEqual(ys2, [100.0, 5123.0, -5456.0])
+        # Scientific AFFN with explicit sign still decodes cleanly
+        x3, ys3, _ = _decode_asdf_line("4000 1.25E-02 3.5e+01", None)
+        self.assertEqual(x3, 4000.0)
+        self.assertAlmostEqual(ys3[0], 0.0125, places=6)
+        self.assertAlmostEqual(ys3[1], 35.0, places=6)
+
+        # 2. Live JCAMP-DX & CSV Kubelka-Munk uploads preserve kubelka_munk -> DRIFTS modality hint
+        jdx_km = (
+            "##TITLE=Synthetic DRIFTS KM\n"
+            "##JCAMP-DX=4.24\n"
+            "##DATA TYPE=INFRARED SPECTRUM\n"
+            "##XUNITS=1/CM\n"
+            "##YUNITS=KUBELKA-MUNK\n"
+            "##XFACTOR=1.0\n##YFACTOR=1.0\n"
+            "##FIRSTX=4000\n##LASTX=600\n##NPOINTS=35\n"
+            "##XYPOINTS=(XY..XY)\n"
+            + "\n".join(f"{4000 - i * 100}, {0.1 + 0.01 * (i % 5):.4f}" for i in range(35))
+            + "\n##END=\n"
+        ).encode("utf-8")
+        p_km = auto_parse_spectrum_bytes(jdx_km, "test_drifts.jdx")
+        self.assertEqual(p_km["y_mode"], "kubelka_munk")
+        self.assertEqual(infer_optical_modality_hint(p_km["points"], p_km["y_mode"])["likely_mode"], "DRIFTS")
+
+        csv_km = ("Wavenumber (cm-1),Kubelka-Munk\n" + "\n".join(f"{4000 - i * 100},{0.1 + 0.01 * (i % 5):.4f}" for i in range(35))).encode("utf-8")
+        p_csv_km = auto_parse_spectrum_bytes(csv_km, "test_drifts.csv")
+        self.assertEqual(p_csv_km["y_mode"], "kubelka_munk")
+        self.assertEqual(infer_optical_modality_hint(p_csv_km["points"], p_csv_km["y_mode"])["likely_mode"], "DRIFTS")
+
+        # 3. %R (0-100) reflectance must scale by 100 instead of clamping to flat 5e-9
+        pts_pct_r = [[4000.0 - 10.0 * i, 80.0 - 40.0 * (1.0 if 1000 <= 4000 - 10 * i <= 1100 else 0.0)] for i in range(361)]
+        _, ys_km = to_absorbance_asc(pts_pct_r, "reflectance")
+        self.assertGreater(max(ys_km) - min(ys_km), 0.3)
+
+        # 4. ATR-Ge (n1=4.00) vs ATR-Diamond (n1=2.40) and Gas-Phase disables Fresnel-KK
+        qi_diam = run_quick_interpret(self.db, self.avicel_atr, sampling_mode="ATR-Diamond")
+        qi_ge = run_quick_interpret(self.db, self.avicel_atr, sampling_mode="ATR-Ge")
+        self.assertTrue(qi_diam["fresnel_kk"]["available"])
+        self.assertTrue(qi_ge["fresnel_kk"]["available"])
+        self.assertAlmostEqual(qi_diam["fresnel_kk"]["parameters"]["n1"], 2.40, places=2)
+        self.assertAlmostEqual(qi_ge["fresnel_kk"]["parameters"]["n1"], 4.00, places=2)
+        self.assertNotAlmostEqual(qi_ge["fresnel_kk"]["co_shift_cm1"], qi_diam["fresnel_kk"]["co_shift_cm1"], places=1)
+        sp2238 = self.db.get_spectrum("SPEC2238", include_points=True)
+        qi_gas = run_quick_interpret(self.db, sp2238)
+        self.assertFalse(qi_gas["fresnel_kk"]["applicable"])
+
+        # 5. CSV quoted semicolons must NOT break row splitting in Table Auditor
+        csv_semi = 'Wavenumber,Assignment\n1516,"aromatic C=C; amide II C=O"\n2350,"C#C alkyne; triple bond"\n'
+        aud_csv = audit_ftir_peak_table(csv_semi)
+        self.assertEqual(aud_csv["rows_parsed"], 2)
+        self.assertGreaterEqual(aud_csv["error_count"], 1)
+        eu_semi = "Wavenumber;Assignment\n2350;C#C alkyne, nitrile stretch\n"
+        aud_eu = audit_ftir_peak_table(eu_semi)
+        self.assertEqual(aud_eu["rows_parsed"], 1)
+        self.assertGreaterEqual(aud_eu["error_count"], 1)
+
+        # 6. G1 (non_cellulosic_domain) executes BEFORE G2 (carbonate) while preserving carbonate_interference=True
+        sp2235 = self.db.get_spectrum("SPEC2235", include_points=True)
+        lo2235 = compute_loi_star(sp2235["points"], sp2235["y_mode_orig"])
+        self.assertTrue(lo2235["non_cellulosic_domain"])
+        self.assertTrue(lo2235["carbonate_interference"])
+        self.assertEqual(lo2235["warning_code"], "non_cellulosic_domain")
+        self.assertIn("carbonate", lo2235["warning_en"].lower())
+        sp2234 = self.db.get_spectrum("SPEC2234", include_points=True)
+        lo2234 = compute_loi_star(sp2234["points"], sp2234["y_mode_orig"])
+        self.assertFalse(lo2234["non_cellulosic_domain"])
+        self.assertTrue(lo2234["carbonate_interference"])
+        self.assertEqual(lo2234["warning_code"], "carbonate_1420_873_interference")
 
 
 if __name__ == "__main__":

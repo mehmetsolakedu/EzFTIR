@@ -1,9 +1,9 @@
 {
   "meta": {
     "kb_id": "ezftir-scie-biomass-ftir-kb",
-    "kb_version": "4.0.2",
-    "schema_version": "4.0.2",
-    "release_date": "2026-12-07",
+    "kb_version": "4.0.3",
+    "schema_version": "4.0.3",
+    "release_date": "2026-12-08",
     "domain": "biomass_ftir_only",
     "undermind_workspace_id": "f8c2784b-0204-49a7-9659-8e1902e296e9",
     "editorial_policy_en": "Strictly active-SCIE peer-reviewed lignocellulosic biomass FTIR knowledge base compiled from 623 active-SCIE articles across 121 journals (75 full-text PDFs, 456 PMC JATS XML full texts, and 92 cross-cited classics), bundling 9,076 rule-screened verbatim band observations across 103 canonical bands and 65 deduplicated verified quarantined misassignments. Zero ESCI, delisted, or non-peer-reviewed sources in the normative core. Provides ranked literature candidates and optical/domain-guarded semi-quantitative diagnostics only — never automated chemical identification.",
@@ -40,13 +40,13 @@
         "name_tr": "DRIFTS (dağınık yansıma)"
       }
     ],
-    "built_utc": "2026-12-07T19:32:55Z",
+    "built_utc": "2026-12-08T13:35:13Z",
     "scope": "strictly_lignocellulosic_biomass",
     "sqlite_db_filename": "biomass_ftir_db.sqlite",
-    "sqlite_db_sha256": "e3615e3d200d9098cad2bca1635d04a79b19c4ea3e06735b429051bd31ea5aef",
+    "sqlite_db_sha256": "e760781261c26d1977f14c23345229a887642aa57e68c5edc0f9554b19d6b89f",
     "source_count": 623,
     "scie_journal_count": 121,
-    "spectra_count": 2239,
+    "spectra_count": 2238,
     "observation_count": 9076,
     "band_count": 103,
     "profile_count": 21,
@@ -43743,10 +43743,10 @@
       "authors": [
         "Popescu, Carmen-Mihaela",
         "Popescu, Maria-Cristina",
-        "Singurel, Ghita",
+        "Singurel, Ghiță",
         "Vasile, Cornelia",
         "Argyropoulos, Dimitris S.",
-        "Willfor, Stefan"
+        "Willför, Stefan"
       ],
       "short_authors": "Popescu et al.",
       "year": 2007,
@@ -51186,7 +51186,7 @@
         "Guo, Hong"
       ],
       "short_authors": "Zhang et al.",
-      "year": 2024,
+      "year": 2025,
       "title": "Study on the Aging Effects of Relative Humidity on the Primary Chemical Components of Palm Leaf Manuscripts",
       "journal": "Polymers",
       "publisher": "MDPI",

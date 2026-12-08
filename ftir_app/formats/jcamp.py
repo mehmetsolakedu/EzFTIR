@@ -22,8 +22,21 @@ _DIF_POS = {"%": 0, "J": 1, "K": 2, "L": 3, "M": 4, "N": 5, "O": 6, "P": 7, "Q":
 _DIF_NEG = {"j": -1, "k": -2, "l": -3, "m": -4, "n": -5, "o": -6, "p": -7, "q": -8, "r": -9}
 _DUP_MAP = {"S": 1, "T": 2, "U": 3, "V": 4, "W": 5, "X": 6, "Y": 7, "Z": 8, "s": 9}
 
-_ASDF_TOKEN_RE = re.compile(
-    r"[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|"
+_NON_E_ASDF_CHARS = set("@ABCDFGHIabcdfghi%JKLMNOPQRjklmnopqrSTUVWXYZs")
+
+# When non-E/e ASDF pseudo-digits appear on the line, disable scientific-notation [eE] matching so
+# SQZ +5 ('E') and -5 ('e') are never swallowed as exponents (e.g., 4000E123A456 -> 4000, +5123, +1456).
+_ASDF_STRICT_TOKEN_RE = re.compile(
+    r"[+-]?\d+(?:\.\d+)?|"
+    r"[@A-Ia-i]\d*|"
+    r"[%J-Rj-r]\d*|"
+    r"[S-Zs]\d*"
+)
+
+# When no other ASDF letters appear, require an explicit exponent sign ([eE][+-]\d+) for scientific
+# AFFN floats so unsigned SQZ E/e tokens (e.g., 4000 100E123 or 4000E123e456) still split cleanly.
+_ASDF_AFFN_TOKEN_RE = re.compile(
+    r"[+-]?\d+(?:\.\d+)?(?:[eE][+-]\d+)?|"
     r"[@A-Ia-i]\d*|"
     r"[%J-Rj-r]\d*|"
     r"[S-Zs]\d*"
@@ -46,7 +59,7 @@ def _normalize_y_mode(raw: str) -> str:
     if "transmi" in s:
         return "transmittance_pct" if "%" in s or "percent" in s else "transmittance_frac"
     if "kubelka" in s:
-        return "absorbance"
+        return "kubelka_munk"
     if "reflect" in s:
         return "reflectance"
     return "unknown"
@@ -65,7 +78,8 @@ def _decode_asdf_line(
     clean = line.split("$$", 1)[0].strip()
     if not clean:
         return None, [], False
-    tokens = _ASDF_TOKEN_RE.findall(clean)
+    tok_re = _ASDF_STRICT_TOKEN_RE if any(c in _NON_E_ASDF_CHARS for c in clean) else _ASDF_AFFN_TOKEN_RE
+    tokens = tok_re.findall(clean)
     if not tokens:
         return None, [], False
 

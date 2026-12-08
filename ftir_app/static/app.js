@@ -21,10 +21,10 @@ const state = {
   busy: false,
   healthMode: "local",
   maxUploadMib: 24,
-  dbVersion: "4.0.2",
-  spectraCount: 2239,
+  dbVersion: "4.0.3",
+  spectraCount: 2238,
   observationsCount: 9076,
-  engineVersion: "0.4.2",
+  engineVersion: "0.4.3",
   advLoaded: false,
 };
 
@@ -173,11 +173,11 @@ function applyLanguage(lang) {
   }
   const pillEl = $("qi-db-pill");
   if (pillEl) {
-    const spTxt = fmtInt(state.spectraCount || 2239);
+    const spTxt = fmtInt(state.spectraCount || 2238);
     const obTxt = fmtInt(state.observationsCount || 9076);
     pillEl.textContent = state.lang === "tr"
-      ? `DB v${state.dbVersion || "4.0.2"} · ${spTxt} Spektrum · ${obTxt} SCIE Gözlem`
-      : `DB v${state.dbVersion || "4.0.2"} · ${spTxt} Spectra · ${obTxt} SCIE Obs`;
+      ? `DB v${state.dbVersion || "4.0.3"} · ${spTxt} Spektrum · ${obTxt} SCIE Gözlem`
+      : `DB v${state.dbVersion || "4.0.3"} · ${spTxt} Spectra · ${obTxt} SCIE Obs`;
   }
   renderSourceButtons();
   updateRunIdentity();
@@ -2228,10 +2228,10 @@ async function init() {
     ]);
     state.healthMode = health.mode || "local";
     state.maxUploadMib = health.max_upload_mib || (state.healthMode === "public" ? 8 : 24);
-    state.dbVersion = health.db_version || "4.0.2";
-    state.spectraCount = health.spectra_count || 2239;
+    state.dbVersion = health.db_version || "4.0.3";
+    state.spectraCount = health.spectra_count || 2238;
     state.observationsCount = health.observations_count || 9076;
-    state.engineVersion = health.version || "0.4.2";
+    state.engineVersion = health.version || "0.4.3";
     if ($("engine-version")) $("engine-version").textContent = "v" + state.engineVersion;
     if ($("topbar-version-badge")) $("topbar-version-badge").textContent = "v" + state.engineVersion;
     state.sources = sources;

@@ -81,10 +81,16 @@ def verify(db_path: Path = DEFAULT_DB_PATH) -> dict:
         errors.append(f"Layer-1 spectra count below v4.0 target (>= 2,000): {n_spec}")
 
     bad_lic = conn.execute(
-        "SELECT COUNT(*) FROM spectra WHERE license NOT IN ('CC-BY-4.0', 'CC0-1.0', 'MIT', 'Public-Domain')"
+        "SELECT COUNT(*) FROM spectra WHERE license NOT IN ('CC-BY-4.0', 'CC0-1.0', 'MIT', 'Public-Domain', 'NIST-SRD-69')"
     ).fetchone()[0]
     if bad_lic > 0:
         errors.append(f"Layer-1 spectra contain restricted/non-open license ({bad_lic})")
+
+    coblentz_cnt = conn.execute(
+        "SELECT COUNT(*) FROM spectra WHERE spectrum_id = 'SPEC2239' OR lower(notes) LIKE '%coblentz%'"
+    ).fetchone()[0]
+    if coblentz_cnt > 0:
+        errors.append(f"Copyrighted Coblentz Society spectrum still present ({coblentz_cnt})")
 
     empty_pre = conn.execute(
         "SELECT COUNT(*) FROM spectra WHERE precomputed_indices_json IS NULL OR precomputed_indices_json IN ('', '{}')"
@@ -148,7 +154,7 @@ def verify(db_path: Path = DEFAULT_DB_PATH) -> dict:
     # Check KB JSON sync
     if KB_JSON.exists():
         kb = json.loads(KB_JSON.read_text(encoding="utf-8"))
-        if kb["meta"]["kb_version"] != "4.0.2":
+        if kb["meta"]["kb_version"] != "4.0.3":
             errors.append("KB JSON version mismatch")
         if len(kb["bands"]) != n_bands or len(kb["profiles"]) != n_profiles:
             errors.append("KB JSON band/profile count out of sync with SQLite")

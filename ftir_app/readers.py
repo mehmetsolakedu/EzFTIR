@@ -634,8 +634,8 @@ def _infer_x_unit_and_y_mode(
     yspan = ymax - ymin
 
     if "kubelka" in h or "k-m" in h or "km" in h.split():
-        y_mode = "absorbance"
-        notes.append("Header indicates Kubelka-Munk intensity (treated as absorbance-equivalent positive peaks).")
+        y_mode = "kubelka_munk"
+        notes.append("Header indicates Kubelka-Munk DRIFTS intensity (treated as absorbance-equivalent positive peaks).")
     elif "%t" in h or "transmittance" in h or "transmission" in h or "% t" in h:
         if ymax > 2.5:
             y_mode = "transmittance_pct"

@@ -1,6 +1,6 @@
-# EZFTIR v0.4.2 — `https://ftir.mehmetsolak.cc` Dağıtım Kılavuzu
+# EZFTIR v0.4.3 — `https://ftir.mehmetsolak.cc` Dağıtım Kılavuzu
 
-EZFTIR v0.4.2 sıfır harici Python bağımlılığı (saf Python 3.9+/3.11 standart kütüphanesi) ile çalışır, salt-okunur SQLite DB (`ftir_app/data/biomass_ftir_db.sqlite`, ~41 MiB) kullanır ve kullanıcı yüklemelerini **hiçbir zaman diske yazmaz** (tamamen RAM üzerinde işlenir).
+EZFTIR v0.4.3 sıfır harici Python bağımlılığı (saf Python 3.9+/3.11 standart kütüphanesi) ile çalışır, salt-okunur SQLite DB (`ftir_app/data/biomass_ftir_db.sqlite`, ~41 MiB) kullanır ve kullanıcı yüklemelerini **hiçbir zaman diske yazmaz** (tamamen RAM üzerinde işlenir).
 
 ---
 
@@ -36,7 +36,7 @@ curl -sSI https://ftir.mehmetsolak.cc/ | grep -iE 'content-security-policy|stric
 ```
 
 Beklenen `/api/health` çıktısı:
-- `"status": "ok"`, `"version": "0.4.2"`, `"mode": "public"`, `"db_version": "4.0.2"`, `"spectra_count": 2239`, `"observations_count": 9076`, `"max_upload_mib": 8`.
+- `"status": "ok"`, `"version": "0.4.3"`, `"mode": "public"`, `"db_version": "4.0.3"`, `"spectra_count": 2238`, `"observations_count": 9076`, `"max_upload_mib": 8`.
 
 Konteyner güvenlik profili:
 - Salt-okunur kök dosya sistemi (`read_only: true`, yalnızca 16 MiB `noexec` `/tmp`)

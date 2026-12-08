@@ -643,7 +643,7 @@ class Handler(BaseHTTPRequestHandler):
                         "kb_id": kb_meta["meta"]["kb_id"],
                         "kb_version": kb_meta["meta"]["kb_version"],
                         "kb_sha256": kb_meta["kb_sha256"],
-                        "db_version": db_meta.get("db_version", "4.0.2"),
+                        "db_version": db_meta.get("db_version", "4.0.3"),
                         "spectra_count": counts.get("spectra", 0),
                         "observations_count": counts.get("band_observations", 0),
                         "max_upload_mib": max(1, self.cfg.get("max_upload_bytes", MAX_UPLOAD_BYTES) // (1024 * 1024)),
@@ -1201,7 +1201,7 @@ def create_server(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="EZFTIR v0.4.2 — Physics-Aware Biomass FTIR Server")
+    parser = argparse.ArgumentParser(description="EZFTIR v0.4.3 — Physics-Aware Biomass FTIR Server")
     default_port = int(os.environ.get("PORT", "8766"))
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--host", type=str, default=None, help="Bind address (default 127.0.0.1 local, 0.0.0.0 public)")

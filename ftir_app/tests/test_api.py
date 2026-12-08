@@ -335,12 +335,12 @@ class TestPublicAPIMode(unittest.TestCase, _ServerMixin):
         )
         self.assertEqual(st_port, 403)
 
-        # Server header has no trailing space and reports v0.4.2 + max_upload_mib=8
+        # Server header has no trailing space and reports v0.4.3 + max_upload_mib=8
         st_h, hdrs_h, raw_h = self._req("GET", "/api/health", headers={"Host": "ftir.mehmetsolak.cc"})
         self.assertEqual(st_h, 200)
-        self.assertEqual(hdrs_h.get("server"), "EZFTIR/0.4.2")
+        self.assertEqual(hdrs_h.get("server"), "EZFTIR/0.4.3")
         health_pub = json.loads(raw_h)
-        self.assertEqual(health_pub["version"], "0.4.2")
+        self.assertEqual(health_pub["version"], "0.4.3")
         self.assertEqual(health_pub["max_upload_mib"], 8)
 
         # HEAD / and HEAD /api/health return 200 with full CSP/security headers and empty body
@@ -627,6 +627,7 @@ class TestV04QuickInterpretAndDatabaseAPI(unittest.TestCase, _ServerMixin):
                 + gauss(w, 1420.0, 0.036, 95.0)  # CaCO3 v3 + cellulose/lignin
                 + gauss(w, 1372.0, 0.003, 18.0)
                 + gauss(w, 1245.0, 0.010, 40.0)
+                + gauss(w, 1158.0, 0.012, 32.0)  # cellulose C-O-C bridge
                 + gauss(w, 1027.0, 0.084, 105.0)
                 + gauss(w, 873.0, 0.015, 14.0)  # CaCO3 v2
                 + gauss(w, 897.0, 0.0016, 12.0)  # weak cellulose 897 near quantization floor
@@ -671,11 +672,11 @@ class TestV04QuickInterpretAndDatabaseAPI(unittest.TestCase, _ServerMixin):
         self.assertIsNone(loi["loi_star"])
         self.assertIsNotNone(loi["tci_classic"])
 
-        # Markdown export headers dynamically report current v0.4.2 (not stale v0.4.0)
+        # Markdown export headers dynamically report current v0.4.3 (not stale v0.4.0)
         md_en = res["exports"]["report_markdown_en"]
         md_tr = res["exports"]["report_markdown_tr"]
-        self.assertIn("# EZFTIR v0.4.2 Quick Interpret Report", md_en)
-        self.assertIn("# EZFTIR v0.4.2 Hızlı Yorum Raporu", md_tr)
+        self.assertIn("# EZFTIR v0.4.3 Quick Interpret Report", md_en)
+        self.assertIn("# EZFTIR v0.4.3 Hızlı Yorum Raporu", md_tr)
         self.assertNotIn("v0.4.0", md_en)
         self.assertNotIn("v0.4.0", md_tr)
 

@@ -1,9 +1,9 @@
-"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.2.
+"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.3.
 
 Combines:
   - Unified spectrum normalization & peak-preserving curve downsampling
   - Physics diagnostics (3-axis Phase Simplex, LOI*, Inverse Fresnel-KK ATR, Modality Hint, Dark Matter)
-  - Layer-1 2,239-spectrum 1st-derivative fingerprint matching with top-5 overlay curves
+  - Layer-1 2,238-spectrum 1st-derivative fingerprint matching with top-5 overlay curves
   - Layer-2 103-band Active-SCIE Knowledge Base annotation + corroboration + artifact guards
   - Bilingual (TR/EN) scientifically honest executive summary + CSV/Markdown/7-bit ASCII BibTeX exports.
 """
@@ -63,8 +63,8 @@ CURATED_PRESETS: List[Dict[str, Any]] = [
         "spectrum_id": "SPEC0056",
         "title_en": "Olive Pomace HTC (250 °C)",
         "title_tr": "Zeytin Pirinası HTC (250 °C)",
-        "subtitle_en": "Hydrothermal carbonization hydrochar — mid-trajectory condensation",
-        "subtitle_tr": "Hidrotermal karbonizasyon hidrokarı — orta düzey kondansasyon",
+        "subtitle_en": "Hydrothermal carbonization hydrochar — carbonyl dehydration & lignin enrichment",
+        "subtitle_tr": "Hidrotermal karbonizasyon hidrokarı — karbonil dehidrasyonu ve lignin zenginleşmesi",
         "tag_en": "Hydrochar 250 °C",
         "tag_tr": "Hidrokar 250 °C",
     },
@@ -158,9 +158,13 @@ def _resolve_sampling_mode(
 
     def _map_known(m: str) -> Tuple[str, str]:
         ml = m.lower()
+        if "gas" in ml:
+            return "Gas-Phase-Transmission", "unspecified"
         if "atr" in ml and "corrected" in ml:
             return "ATR", "atr_corrected"
-        if "znse" in ml or "ge" in ml:
+        if ("atr" in ml and "ge" in ml) or ml in ("ge", "germanium"):
+            return "ATR-Ge", "atr_znse_ge_uncorrected"
+        if "znse" in ml:
             return "ATR-ZnSe", "atr_znse_ge_uncorrected"
         if "atr" in ml:
             return "ATR-Diamond", "atr_diamond_uncorrected"
@@ -572,7 +576,7 @@ def run_quick_interpret(
         sampling_mode, spectrum_dict.get("sampling_mode"), modality_hint
     )
 
-    # 2. Layer-1 Fingerprint Matching against 2,239 open-access biomass spectra
+    # 2. Layer-1 Fingerprint Matching against 2,238 open-access biomass spectra
     match_res = db.match_spectrum(
         pts,
         y_mode=y_mode_orig,
@@ -632,9 +636,13 @@ def run_quick_interpret(
     )
 
     # 4. Inverse Fresnel-KK ATR preview (only physically applicable to uncorrected ATR or unspecified mode)
-    fresnel_applicable = kb_mode_hint not in ("kbr_transmission", "drifts", "atr_corrected") and db_mode not in ("KBr", "DRIFTS")
+    fresnel_applicable = (
+        kb_mode_hint not in ("kbr_transmission", "drifts", "atr_corrected")
+        and db_mode not in ("KBr", "DRIFTS", "Gas-Phase-Transmission")
+    )
     if include_fresnel_kk and fresnel_applicable:
-        fresnel_kk = inverse_fresnel_kk_atr(pts, y_mode_orig)
+        kk_n1 = 4.00 if db_mode == "ATR-Ge" else (2.42 if db_mode == "ATR-ZnSe" else 2.40)
+        fresnel_kk = inverse_fresnel_kk_atr(pts, y_mode_orig, n1=kk_n1)
         fresnel_kk["applicable"] = bool(fresnel_kk.get("available"))
         if fresnel_kk.get("available"):
             fresnel_kk["overlay_points_norm"] = to_normalized_absorbance_curve(
@@ -646,12 +654,12 @@ def run_quick_interpret(
             "applicable": False,
             "reason_en": (
                 "Inverse Fresnel-KK ATR correction is disabled for %s spectra because it applies only to "
-                "uncorrected ATR measurements; applying it to KBr or DRIFTS introduces artificial blue-shifts."
+                "uncorrected ATR measurements; applying it to KBr, DRIFTS, or gas-phase spectra introduces artificial blue-shifts."
                 % db_mode
             ),
             "reason_tr": (
                 "Ters Fresnel–KK ATR düzeltmesi %s spektrumları için devre dışı bırakıldı; yalnızca düzeltilmemiş ATR "
-                "ölçümleri için fiziksel olarak geçerlidir (KBr veya DRIFTS üzerinde yapay mavi kayma üretir)."
+                "ölçümleri için fiziksel olarak geçerlidir (KBr, DRIFTS veya gaz fazında yapay mavi kayma üretir)."
                 % db_mode
             ),
         }
