@@ -1,13 +1,13 @@
 {
   "meta": {
     "kb_id": "ezftir-scie-biomass-ftir-kb",
-    "kb_version": "4.0.3",
-    "schema_version": "4.0.3",
+    "kb_version": "4.0.4",
+    "schema_version": "4.0.4",
     "release_date": "2026-12-08",
     "domain": "biomass_ftir_only",
     "undermind_workspace_id": "f8c2784b-0204-49a7-9659-8e1902e296e9",
-    "editorial_policy_en": "Strictly active-SCIE peer-reviewed lignocellulosic biomass FTIR knowledge base compiled from 623 active-SCIE articles across 121 journals (75 full-text PDFs, 456 PMC JATS XML full texts, and 92 cross-cited classics), bundling 9,076 rule-screened verbatim band observations across 103 canonical bands and 65 deduplicated verified quarantined misassignments. Zero ESCI, delisted, or non-peer-reviewed sources in the normative core. Provides ranked literature candidates and optical/domain-guarded semi-quantitative diagnostics only — never automated chemical identification.",
-    "editorial_policy_tr": "121 dergide yayımlanmış 623 aktif-SCIE hakemli makaleden (75 tam metin PDF, 456 PMC JATS XML tam metin ve 92 çapraz atıflı klasik) derlenen kesin lignoselülozik biyokütle FTIR bilgi tabanı; 103 kanonik bantta 9,076 kural-denetimli birebir gözlem ve 65 doğrulanmış karantina kaydı içerir. Normatif çekirdekte sıfır ESCI veya hakemsiz kaynak vardır. Yalnızca sıralı literatür adayları ve optik/alan korumalı yarı-nicel tanılar sunar — asla otomatik kimyasal tanımlama değildir.",
+    "editorial_policy_en": "Strictly active-SCIE peer-reviewed lignocellulosic biomass FTIR knowledge base compiled from 623 active-SCIE articles across 121 journals (75 full-text PDFs, 456 PMC JATS XML full texts, and 92 cross-cited classics), bundling 9,068 rule-screened verbatim band observations across 103 canonical bands and 65 deduplicated verified quarantined misassignments. Zero ESCI, delisted, or non-peer-reviewed sources in the normative core. Provides ranked literature candidates and optical/domain-guarded semi-quantitative diagnostics only — never automated chemical identification.",
+    "editorial_policy_tr": "121 dergide yayımlanmış 623 aktif-SCIE hakemli makaleden (75 tam metin PDF, 456 PMC JATS XML tam metin ve 92 çapraz atıflı klasik) derlenen kesin lignoselülozik biyokütle FTIR bilgi tabanı; 103 kanonik bantta 9,068 kural-denetimli birebir gözlem ve 65 doğrulanmış karantina kaydı içerir. Normatif çekirdekte sıfır ESCI veya hakemsiz kaynak vardır. Yalnızca sıralı literatür adayları ve optik/alan korumalı yarı-nicel tanılar sunar — asla otomatik kimyasal tanımlama değildir.",
     "sampling_modes": [
       {
         "id": "unspecified",
@@ -40,14 +40,14 @@
         "name_tr": "DRIFTS (dağınık yansıma)"
       }
     ],
-    "built_utc": "2026-12-08T13:35:13Z",
+    "built_utc": "2026-12-08T16:19:34Z",
     "scope": "strictly_lignocellulosic_biomass",
     "sqlite_db_filename": "biomass_ftir_db.sqlite",
-    "sqlite_db_sha256": "e760781261c26d1977f14c23345229a887642aa57e68c5edc0f9554b19d6b89f",
+    "sqlite_db_sha256": "33780b119cd49976e9de29f942e5d181eac683785833cdfc2c68a7d009a61a47",
     "source_count": 623,
     "scie_journal_count": 121,
     "spectra_count": 2238,
-    "observation_count": 9076,
+    "observation_count": 9068,
     "band_count": 103,
     "profile_count": 21,
     "misassignment_count": 65
@@ -891,7 +891,7 @@
             "assignment_verbatim": "The presence of kaolinite is revealed by the ν(OH) bands at 3695, 3668, 3651, and 3620 cm−1"
           },
           {
-            "obs_id": "OBS08430",
+            "obs_id": "OBS08422",
             "cite_key": "Asi26",
             "doi": "10.1016/j.ultsonch.2026.107962",
             "year": 2026,
@@ -903,7 +903,7 @@
             "assignment_verbatim": "O-H stretching [Hydroxy group]"
           },
           {
-            "obs_id": "OBS08987",
+            "obs_id": "OBS08979",
             "cite_key": "Ram26",
             "doi": "10.3390/polym18151921",
             "year": 2026,
@@ -915,7 +915,7 @@
             "assignment_verbatim": "O–H stretching (free/weakly hydrogen-bonded hydroxyl groups) [Cellulose, hemicellulose, lignin]"
           },
           {
-            "obs_id": "OBS07313",
+            "obs_id": "OBS07305",
             "cite_key": "Agg25",
             "doi": "10.1021/acsomega.4c08281",
             "year": 2025,
@@ -927,7 +927,7 @@
             "assignment_verbatim": "OH stretching, AS"
           },
           {
-            "obs_id": "OBS07574",
+            "obs_id": "OBS07566",
             "cite_key": "Lim25",
             "doi": "10.1038/s41598-025-20861-6",
             "year": 2025,
@@ -1108,7 +1108,7 @@
             "assignment_verbatim": "The presence of kaolinite is revealed by the ν(OH) bands at 3695, 3668, 3651, and 3620 cm−1"
           },
           {
-            "obs_id": "OBS07386",
+            "obs_id": "OBS07378",
             "cite_key": "Som25",
             "doi": "10.1038/s41598-025-08772-y",
             "year": 2025,
@@ -1120,7 +1120,7 @@
             "assignment_verbatim": "O–H stretching of cellulose or hemicelluloses39 [Free O–H stretching of phenolic and alcoholic–OH41]"
           },
           {
-            "obs_id": "OBS06410",
+            "obs_id": "OBS06402",
             "cite_key": "Bri24",
             "doi": "10.1007/s11356-024-35486-x",
             "year": 2024,
@@ -1230,7 +1230,7 @@
             "assignment_verbatim": "Free OH groups [Carboxyl groups]"
           },
           {
-            "obs_id": "OBS03457",
+            "obs_id": "OBS03455",
             "cite_key": "Kay21",
             "doi": "10.1186/s40643-021-00407-0",
             "year": 2021,
@@ -1242,7 +1242,7 @@
             "assignment_verbatim": "O–H stretch"
           },
           {
-            "obs_id": "OBS02674",
+            "obs_id": "OBS02671",
             "cite_key": "Wan20",
             "doi": "10.1021/acsomega.9b03945",
             "year": 2020,
@@ -1419,7 +1419,7 @@
             "assignment_verbatim": "a broad ν(OH) feature at 3621 cm−1 (structural OH)"
           },
           {
-            "obs_id": "OBS08431",
+            "obs_id": "OBS08423",
             "cite_key": "Asi26",
             "doi": "10.1016/j.ultsonch.2026.107962",
             "year": 2026,
@@ -1431,7 +1431,7 @@
             "assignment_verbatim": "O-H stretching vibration [Hydroxyl group]"
           },
           {
-            "obs_id": "OBS08622",
+            "obs_id": "OBS08614",
             "cite_key": "Gaa26",
             "doi": "10.1038/s41598-026-64814-z",
             "year": 2026,
@@ -1554,7 +1554,7 @@
             "assignment_verbatim": "the bands at 3621, 3527, 3447, 3394, and 3377 cm−1 are all consistent with reported positions of the ν(OH) bands of gibbsite"
           },
           {
-            "obs_id": "OBS08432",
+            "obs_id": "OBS08424",
             "cite_key": "Asi26",
             "doi": "10.1016/j.ultsonch.2026.107962",
             "year": 2026,
@@ -1566,7 +1566,7 @@
             "assignment_verbatim": "O-H vibration [Carboxylic acid]"
           },
           {
-            "obs_id": "OBS08560",
+            "obs_id": "OBS08552",
             "cite_key": "Din26",
             "doi": "10.1038/s41598-026-40608-1",
             "year": 2026,
@@ -1578,7 +1578,7 @@
             "assignment_verbatim": "O–H stretching (hydroxyl, phenolic) [Hydrogen bonding/water molecules or electrostatic interaction with metal ions]"
           },
           {
-            "obs_id": "OBS07385",
+            "obs_id": "OBS07377",
             "cite_key": "Som25",
             "doi": "10.1038/s41598-025-08772-y",
             "year": 2025,
@@ -1590,7 +1590,7 @@
             "assignment_verbatim": "O–H stretching of cellulose or hemicelluloses39 [Free O–H stretching of phenolic and alcoholic–OH41]"
           },
           {
-            "obs_id": "OBS08254",
+            "obs_id": "OBS08246",
             "cite_key": "San25",
             "doi": "10.3390/polym17121619",
             "year": 2025,
@@ -1602,7 +1602,7 @@
             "assignment_verbatim": "-OH stretch"
           },
           {
-            "obs_id": "OBS06529",
+            "obs_id": "OBS06521",
             "cite_key": "Bes24",
             "doi": "10.1039/d3ra07779a",
             "year": 2024,
@@ -1614,7 +1614,7 @@
             "assignment_verbatim": "Hemicelluloses, cellulose"
           },
           {
-            "obs_id": "OBS05497",
+            "obs_id": "OBS05493",
             "cite_key": "Moh23",
             "doi": "10.1038/s41598-023-37994-1",
             "year": 2023,
@@ -1626,7 +1626,7 @@
             "assignment_verbatim": "Bonded and non-bonded –OH groups [Cellulose]"
           },
           {
-            "obs_id": "OBS05635",
+            "obs_id": "OBS05629",
             "cite_key": "Gar23",
             "doi": "10.1039/d3ra00305a",
             "year": 2023,
@@ -1755,7 +1755,7 @@
             "assignment_verbatim": "The small perpendicular bands centered at 3496 and 3448 cm−1 may be due to the perpendicular components of the transition moments of the two intramolecular hydrogen bonds at 3491 and 3447 cm−1 in the "
           },
           {
-            "obs_id": "OBS08561",
+            "obs_id": "OBS08553",
             "cite_key": "Din26",
             "doi": "10.1038/s41598-026-40608-1",
             "year": 2026,
@@ -1767,7 +1767,7 @@
             "assignment_verbatim": "O–H stretching (hydroxyl, phenolic) [Hydrogen bonding/water molecules or electrostatic interaction with metal ions]"
           },
           {
-            "obs_id": "OBS07566",
+            "obs_id": "OBS07558",
             "cite_key": "Rao25",
             "doi": "10.1038/s41598-025-20103-9",
             "year": 2025,
@@ -1779,7 +1779,7 @@
             "assignment_verbatim": "O-H and Stretching mode [Alcohols and Phenolic compounds]"
           },
           {
-            "obs_id": "OBS07591",
+            "obs_id": "OBS07583",
             "cite_key": "Woj25",
             "doi": "10.1038/s41598-025-29040-z",
             "year": 2025,
@@ -1791,7 +1791,7 @@
             "assignment_verbatim": "O–H stretching [Inter- and intramolecular hydrogen bonds of polymers, e.g., polysaccharides]"
           },
           {
-            "obs_id": "OBS06450",
+            "obs_id": "OBS06442",
             "cite_key": "Res24",
             "doi": "10.1021/acsomega.4c03127",
             "year": 2024,
@@ -1803,7 +1803,7 @@
             "assignment_verbatim": "hydroxyl (OH) stretch"
           },
           {
-            "obs_id": "OBS06567",
+            "obs_id": "OBS06559",
             "cite_key": "Woj24",
             "doi": "10.3389/fpls.2024.1352105",
             "year": 2024,
@@ -2990,7 +2990,7 @@
             "assignment_verbatim": "The band at about 3235 cm–1 is attributed to the ‘free’ O-H groups of carboxylic acids³³ or ring C-H stretch of five-membered N/O-heterocycles such as furan and pyrrole¹²."
           },
           {
-            "obs_id": "OBS08763",
+            "obs_id": "OBS08755",
             "cite_key": "Qui26",
             "doi": "10.1371/journal.pone.0357376",
             "year": 2026,
@@ -3002,7 +3002,7 @@
             "assignment_verbatim": "O–H stretching of hydroxyl groups associated with hemicellulose and pectin"
           },
           {
-            "obs_id": "OBS08873",
+            "obs_id": "OBS08865",
             "cite_key": "Lut26",
             "doi": "10.3390/ma19163492",
             "year": 2026,
@@ -3014,7 +3014,7 @@
             "assignment_verbatim": "O–H stretching (phenols)"
           },
           {
-            "obs_id": "OBS08133",
+            "obs_id": "OBS08125",
             "cite_key": "Rod25",
             "doi": "10.3390/polym17010105",
             "year": 2025,
@@ -3865,7 +3865,7 @@
             "assignment_verbatim": "C–H stretching of alkyl structures"
           },
           {
-            "obs_id": "OBS08447",
+            "obs_id": "OBS08439",
             "cite_key": "Mar26",
             "doi": "10.1021/acsomega.5c06041",
             "year": 2026,
@@ -4845,7 +4845,7 @@
             "assignment_verbatim": "the aliphatic ν(CH) bands were determined based on the area under the curve in the 3000 to 2750 cm−1 region."
           },
           {
-            "obs_id": "OBS08483",
+            "obs_id": "OBS08475",
             "cite_key": "Kri26",
             "doi": "10.1021/acsomega.5c09694",
             "year": 2026,
@@ -4857,7 +4857,7 @@
             "assignment_verbatim": "C–H bonds"
           },
           {
-            "obs_id": "OBS08523",
+            "obs_id": "OBS08515",
             "cite_key": "Meh26",
             "doi": "10.1021/acsomega.6c02449",
             "year": 2026,
@@ -4869,7 +4869,7 @@
             "assignment_verbatim": "CH stretching"
           },
           {
-            "obs_id": "OBS08606",
+            "obs_id": "OBS08598",
             "cite_key": "Gaa26",
             "doi": "10.1038/s41598-026-64814-z",
             "year": 2026,
@@ -4881,7 +4881,7 @@
             "assignment_verbatim": "C–H stretching"
           },
           {
-            "obs_id": "OBS08672",
+            "obs_id": "OBS08664",
             "cite_key": "Agu26",
             "doi": "10.1039/d6ra03103j",
             "year": 2026,
@@ -5323,7 +5323,7 @@
         },
         "sample_observations": [
           {
-            "obs_id": "OBS07568",
+            "obs_id": "OBS07560",
             "cite_key": "Rao25",
             "doi": "10.1038/s41598-025-20103-9",
             "year": 2025,
@@ -5335,7 +5335,7 @@
             "assignment_verbatim": "C-H and Stretching motion [Aliphatic chains]"
           },
           {
-            "obs_id": "OBS07575",
+            "obs_id": "OBS07567",
             "cite_key": "Lim25",
             "doi": "10.1038/s41598-025-20861-6",
             "year": 2025,
@@ -5347,7 +5347,7 @@
             "assignment_verbatim": "Symmetric and asymmetric stretching vibrations of C-H bonds in CH and CH₂ groups"
           },
           {
-            "obs_id": "OBS08096",
+            "obs_id": "OBS08088",
             "cite_key": "Ant25",
             "doi": "10.3390/molecules30244705",
             "year": 2025,
@@ -5359,7 +5359,7 @@
             "assignment_verbatim": "C-H stretching (methyl and methylene groups)"
           },
           {
-            "obs_id": "OBS08108",
+            "obs_id": "OBS08100",
             "cite_key": "Ant25",
             "doi": "10.3390/molecules30244705",
             "year": 2025,
@@ -5371,7 +5371,7 @@
             "assignment_verbatim": "C-H stretching (methyl and methylene groups)"
           },
           {
-            "obs_id": "OBS06843",
+            "obs_id": "OBS06835",
             "cite_key": "Kru24",
             "doi": "10.3390/molecules29051158",
             "year": 2024,
@@ -5383,7 +5383,7 @@
             "assignment_verbatim": "ν(CH2)aliph"
           },
           {
-            "obs_id": "OBS06845",
+            "obs_id": "OBS06837",
             "cite_key": "Kru24",
             "doi": "10.3390/molecules29051158",
             "year": 2024,
@@ -5407,7 +5407,7 @@
             "assignment_verbatim": "C-H stretching [ν CH3]"
           },
           {
-            "obs_id": "OBS01955",
+            "obs_id": "OBS01954",
             "cite_key": "Zha18",
             "doi": "10.1186/s13068-018-1072-5",
             "year": 2018,
@@ -5581,7 +5581,7 @@
             "assignment_verbatim": "COOH (a shoulder around 2600 cm-1)"
           },
           {
-            "obs_id": "OBS07599",
+            "obs_id": "OBS07591",
             "cite_key": "Ela25",
             "doi": "10.1038/s41598-025-30302-z",
             "year": 2025,
@@ -5593,7 +5593,7 @@
             "assignment_verbatim": "Unique functional groups (multiple bonds) [Bonding in activated carbon and the compost material’s structure, or highly strained molecular structures]"
           },
           {
-            "obs_id": "OBS07600",
+            "obs_id": "OBS07592",
             "cite_key": "Ela25",
             "doi": "10.1038/s41598-025-30302-z",
             "year": 2025,
@@ -5794,7 +5794,7 @@
             "assignment_verbatim": "C=O stretch"
           },
           {
-            "obs_id": "OBS08435",
+            "obs_id": "OBS08427",
             "cite_key": "Asi26",
             "doi": "10.1016/j.ultsonch.2026.107962",
             "year": 2026,
@@ -6590,6 +6590,7 @@
         "svora2022",
         "teixeira2022",
         "tian2022",
+        "torres2020",
         "tutek2022",
         "urucu2025",
         "valchev2024",
@@ -6610,11 +6611,11 @@
         "zhong2016"
       ],
       "empirical_stats": {
-        "n_obs": 141,
-        "n_observations": 141,
-        "n_sources": 109,
-        "n_papers_empirical": 109,
-        "n_papers_total": 114,
+        "n_obs": 142,
+        "n_observations": 142,
+        "n_sources": 110,
+        "n_papers_empirical": 110,
+        "n_papers_total": 115,
         "median_wn": 1715.0,
         "median_cm1": 1715.0,
         "paper_weighted_median_wn": 1715.0,
@@ -6652,7 +6653,7 @@
           "cereal_straw_grass": 10,
           "agro_pomace_husk": 8,
           "bamboo": 6,
-          "nutshell_fruit_stone": 5,
+          "nutshell_fruit_stone": 6,
           "bast_leaf_fiber": 2,
           "rice_husk_straw": 1
         },
@@ -6661,7 +6662,7 @@
           "pyrolysis_biochar": 18,
           "biological_decay": 14,
           "activated_carbon": 10,
-          "steam_hydrothermal": 6,
+          "steam_hydrothermal": 7,
           "alkali": 5,
           "organosolv_ionic": 4,
           "hydrochar_htc": 3,
@@ -6813,6 +6814,7 @@
         "krishnan2026",
         "kubovsky2020",
         "laconi2024",
+        "li2021_2",
         "lima2025",
         "luo2023",
         "mahmud2026",
@@ -6850,11 +6852,11 @@
         "zarrinbakhsh2016"
       ],
       "empirical_stats": {
-        "n_obs": 65,
-        "n_observations": 65,
-        "n_sources": 57,
-        "n_papers_empirical": 57,
-        "n_papers_total": 61,
+        "n_obs": 66,
+        "n_observations": 66,
+        "n_sources": 58,
+        "n_papers_empirical": 58,
+        "n_papers_total": 62,
         "median_wn": 1700.0,
         "median_cm1": 1700.0,
         "paper_weighted_median_wn": 1700.0,
@@ -6884,7 +6886,7 @@
         "shift_mechanism_note_en": "",
         "shift_mechanism_note_tr": "",
         "feedstock_breakdown": {
-          "lignocellulosic_general": 19,
+          "lignocellulosic_general": 20,
           "nutshell_fruit_stone": 12,
           "wood_general": 9,
           "softwood": 8,
@@ -6895,7 +6897,7 @@
           "bamboo": 2
         },
         "treatment_breakdown": {
-          "raw": 32,
+          "raw": 33,
           "pyrolysis_biochar": 13,
           "activated_carbon": 8,
           "steam_hydrothermal": 4,
@@ -6990,7 +6992,7 @@
             "assignment_verbatim": "The unconjugated carbonyl region consists of two visible bands at around 1705 and 1765 cm−1 wavenumbers."
           },
           {
-            "obs_id": "OBS08436",
+            "obs_id": "OBS08428",
             "cite_key": "Asi26",
             "doi": "10.1016/j.ultsonch.2026.107962",
             "year": 2026,
@@ -7406,7 +7408,7 @@
             "assignment_verbatim": "the conjugated carbonyls”; “an influence from carbonyls"
           },
           {
-            "obs_id": "OBS08451",
+            "obs_id": "OBS08443",
             "cite_key": "Mar26",
             "doi": "10.1021/acsomega.5c06041",
             "year": 2026,
@@ -7418,7 +7420,7 @@
             "assignment_verbatim": "ν CC–OH phenolic"
           },
           {
-            "obs_id": "OBS08596",
+            "obs_id": "OBS08588",
             "cite_key": "Pau26",
             "doi": "10.1038/s41598-026-56263-5",
             "year": 2026,
@@ -7430,7 +7432,7 @@
             "assignment_verbatim": "Amide I band (C = O stretching) [Protein structural rearrangements - peptide bond in different protein conformations]"
           },
           {
-            "obs_id": "OBS08701",
+            "obs_id": "OBS08693",
             "cite_key": "Mah26",
             "doi": "10.1039/d6ra07518e",
             "year": 2026,
@@ -7442,7 +7444,7 @@
             "assignment_verbatim": "Amide I/urea CO [Overlapping keratin peptide in FH and urea carbonyl environment]"
           },
           {
-            "obs_id": "OBS08736",
+            "obs_id": "OBS08728",
             "cite_key": "Moh26",
             "doi": "10.1039/d6ra08488e",
             "year": 2026,
@@ -7454,7 +7456,7 @@
             "assignment_verbatim": "CO-containing envelope [Conjugated carbonyl and adsorbed-water bending (∼1640 cm−1) may overlap; individual species unresolved29]"
           },
           {
-            "obs_id": "OBS09033",
+            "obs_id": "OBS09025",
             "cite_key": "Pie26",
             "doi": "10.3390/polym18202530",
             "year": 2026,
@@ -8308,7 +8310,7 @@
             "assignment_verbatim": "two negative, 1,630 and 1,410 cm−1, typical for pectins and cellulose, respectively"
           },
           {
-            "obs_id": "OBS08346",
+            "obs_id": "OBS08338",
             "cite_key": "Bay26",
             "doi": "10.1002/fsn3.72072",
             "year": 2026,
@@ -9651,7 +9653,7 @@
             "assignment_verbatim": "Peaks of 1539, 1558 and 1618 cm−1; and 1558 and 3319 cm−1 indicate the presence of N–H stretch on the CS and PKS bioadsorbent, respectively [71]."
           },
           {
-            "obs_id": "OBS08437",
+            "obs_id": "OBS08429",
             "cite_key": "Asi26",
             "doi": "10.1016/j.ultsonch.2026.107962",
             "year": 2026,
@@ -9939,7 +9941,6 @@
         "elashry2025",
         "gaafer2026",
         "gupta2020",
-        "munoz2019",
         "parihar2019",
         "pierpaoli2026",
         "skolik2019",
@@ -9947,46 +9948,45 @@
         "wojtkowska2025",
         "xie2020",
         "xie2026",
-        "zarrinbakhsh2016",
-        "zhang2022"
+        "zarrinbakhsh2016"
       ],
       "empirical_stats": {
-        "n_obs": 29,
-        "n_observations": 29,
-        "n_sources": 24,
-        "n_papers_empirical": 24,
-        "n_papers_total": 26,
+        "n_obs": 27,
+        "n_observations": 27,
+        "n_sources": 22,
+        "n_papers_empirical": 22,
+        "n_papers_total": 24,
         "median_wn": 1525.0,
         "median_cm1": 1525.0,
-        "paper_weighted_median_wn": 1524.75,
-        "q25_wn": 1521.0,
-        "q25_cm1": 1521.0,
+        "paper_weighted_median_wn": 1525.0,
+        "q25_wn": 1521.49,
+        "q25_cm1": 1521.49,
         "q75_wn": 1530.0,
         "q75_cm1": 1530.0,
         "min_wn": 1520.0,
         "min_cm1": 1520.0,
         "max_wn": 1534.0,
         "max_cm1": 1534.0,
-        "atr_n": 13,
-        "atr_n_sources": 10,
-        "atr_median": 1527.0,
-        "atr_median_cm1": 1527.0,
-        "paper_weighted_atr_median": 1525.0,
-        "kbr_n": 4,
-        "kbr_n_sources": 4,
+        "atr_n": 12,
+        "atr_n_sources": 9,
+        "atr_median": 1527.25,
+        "atr_median_cm1": 1527.25,
+        "paper_weighted_atr_median": 1525.5,
+        "kbr_n": 3,
+        "kbr_n_sources": 3,
         "kbr_median": 1520.0,
         "kbr_median_cm1": 1520.0,
         "paper_weighted_kbr_median": 1520.0,
         "drifts_n": 2,
         "drifts_median": 1529.34,
         "drifts_median_cm1": 1529.34,
-        "atr_minus_kbr_cm1": 7.0,
-        "paper_weighted_atr_minus_kbr_cm1": 5.0,
+        "atr_minus_kbr_cm1": 7.25,
+        "paper_weighted_atr_minus_kbr_cm1": 5.5,
         "shift_mechanism_note_en": "",
         "shift_mechanism_note_tr": "",
         "feedstock_breakdown": {
-          "lignocellulosic_general": 8,
-          "isolated_lignocellulosic_polymer": 6,
+          "lignocellulosic_general": 7,
+          "isolated_lignocellulosic_polymer": 5,
           "wood_general": 3,
           "agro_pomace_husk": 3,
           "nutshell_fruit_stone": 3,
@@ -9995,7 +9995,7 @@
           "cereal_straw_grass": 1
         },
         "treatment_breakdown": {
-          "raw": 19,
+          "raw": 17,
           "pyrolysis_biochar": 4,
           "activated_carbon": 4,
           "hydrochar_htc": 2
@@ -10026,7 +10026,7 @@
             "assignment_verbatim": "The absorption bands between 1500 and 1700 cm-1 can be attributed to C=O stretching, C–N stretching, and N–H bending of protein molecules (Kong and Yu 2007)."
           },
           {
-            "obs_id": "OBS08357",
+            "obs_id": "OBS08349",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -10038,7 +10038,7 @@
             "assignment_verbatim": "νasCOO−; overlapped with νC=C of flavonoids"
           },
           {
-            "obs_id": "OBS08358",
+            "obs_id": "OBS08350",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -10050,7 +10050,7 @@
             "assignment_verbatim": "νasCOO−; overlapped with νC=C of flavonoids"
           },
           {
-            "obs_id": "OBS08479",
+            "obs_id": "OBS08471",
             "cite_key": "Xie26",
             "doi": "10.1021/acsomega.5c08838",
             "year": 2026,
@@ -10062,7 +10062,7 @@
             "assignment_verbatim": "–CC– [lignin]"
           },
           {
-            "obs_id": "OBS08627",
+            "obs_id": "OBS08619",
             "cite_key": "Gaa26",
             "doi": "10.1038/s41598-026-64814-z",
             "year": 2026,
@@ -10074,7 +10074,7 @@
             "assignment_verbatim": "aromatic ring"
           },
           {
-            "obs_id": "OBS09038",
+            "obs_id": "OBS09030",
             "cite_key": "Pie26",
             "doi": "10.3390/polym18202530",
             "year": 2026,
@@ -10086,7 +10086,7 @@
             "assignment_verbatim": "aromatic skeletal vibrations plus C=O stretching [39,41]"
           },
           {
-            "obs_id": "OBS09040",
+            "obs_id": "OBS09032",
             "cite_key": "Pie26",
             "doi": "10.3390/polym18202530",
             "year": 2026,
@@ -10123,7 +10123,6 @@
       ],
       "source_ids": [
         "achinivu2018",
-        "afifi2023",
         "ali2025",
         "ang2012",
         "anisko2024",
@@ -10220,15 +10219,14 @@
         "ying2018",
         "ying2024",
         "yue2017",
-        "zhang2018_2",
-        "zhang2022"
+        "zhang2018_2"
       ],
       "empirical_stats": {
-        "n_obs": 114,
-        "n_observations": 114,
-        "n_sources": 96,
-        "n_papers_empirical": 96,
-        "n_papers_total": 100,
+        "n_obs": 111,
+        "n_observations": 111,
+        "n_sources": 94,
+        "n_papers_empirical": 94,
+        "n_papers_total": 98,
         "median_wn": 1513.0,
         "median_cm1": 1513.0,
         "paper_weighted_median_wn": 1513.5,
@@ -10240,13 +10238,13 @@
         "min_cm1": 1511.0,
         "max_wn": 1518.0,
         "max_cm1": 1518.0,
-        "atr_n": 44,
-        "atr_n_sources": 36,
+        "atr_n": 43,
+        "atr_n_sources": 35,
         "atr_median": 1514.0,
         "atr_median_cm1": 1514.0,
         "paper_weighted_atr_median": 1514.0,
-        "kbr_n": 41,
-        "kbr_n_sources": 34,
+        "kbr_n": 39,
+        "kbr_n_sources": 33,
         "kbr_median": 1513.0,
         "kbr_median_cm1": 1513.0,
         "paper_weighted_kbr_median": 1514.0,
@@ -10261,8 +10259,8 @@
           "hardwood": 22,
           "lignocellulosic_general": 19,
           "cereal_straw_grass": 16,
-          "isolated_lignocellulosic_polymer": 13,
-          "softwood": 12,
+          "softwood": 11,
+          "isolated_lignocellulosic_polymer": 11,
           "wood_general": 9,
           "bamboo": 6,
           "nutshell_fruit_stone": 5,
@@ -10271,7 +10269,7 @@
           "bast_leaf_fiber": 3
         },
         "treatment_breakdown": {
-          "raw": 78,
+          "raw": 75,
           "steam_hydrothermal": 11,
           "pyrolysis_biochar": 9,
           "biological_decay": 7,
@@ -10487,7 +10485,6 @@
         "li2020_biores_rubber",
         "li2023_2",
         "liszka2025",
-        "litefti2019",
         "liu2020_2",
         "liu2021_2",
         "lupoi2014",
@@ -10561,11 +10558,11 @@
         "zimniewska2018"
       ],
       "empirical_stats": {
-        "n_obs": 154,
-        "n_observations": 154,
-        "n_sources": 131,
-        "n_papers_empirical": 131,
-        "n_papers_total": 143,
+        "n_obs": 153,
+        "n_observations": 153,
+        "n_sources": 130,
+        "n_papers_empirical": 130,
+        "n_papers_total": 142,
         "median_wn": 1509.0,
         "median_cm1": 1509.0,
         "paper_weighted_median_wn": 1509.0,
@@ -10582,23 +10579,23 @@
         "atr_median": 1510.0,
         "atr_median_cm1": 1510.0,
         "paper_weighted_atr_median": 1510.0,
-        "kbr_n": 43,
-        "kbr_n_sources": 34,
+        "kbr_n": 42,
+        "kbr_n_sources": 33,
         "kbr_median": 1509.0,
         "kbr_median_cm1": 1509.0,
-        "paper_weighted_kbr_median": 1508.75,
+        "paper_weighted_kbr_median": 1508.5,
         "drifts_n": 12,
         "drifts_median": 1507.25,
         "drifts_median_cm1": 1507.25,
         "atr_minus_kbr_cm1": 1.0,
-        "paper_weighted_atr_minus_kbr_cm1": 1.25,
+        "paper_weighted_atr_minus_kbr_cm1": 1.5,
         "shift_mechanism_note_en": "Spectroscopically stable aromatic skeletal anchor (~0 cm-1 ATR vs KBr offset); ideal internal reference band.",
         "shift_mechanism_note_tr": "Spektroskopik olarak kararli aromatik iskelet capasi (~0 cm-1 ATR-KBr farki); ideal ic referans bandi.",
         "feedstock_breakdown": {
           "hardwood": 29,
           "cereal_straw_grass": 29,
           "lignocellulosic_general": 23,
-          "softwood": 22,
+          "softwood": 21,
           "wood_general": 13,
           "bast_leaf_fiber": 12,
           "isolated_lignocellulosic_polymer": 8,
@@ -10608,7 +10605,7 @@
           "rice_husk_straw": 2
         },
         "treatment_breakdown": {
-          "raw": 83,
+          "raw": 82,
           "pyrolysis_biochar": 20,
           "alkali": 14,
           "steam_hydrothermal": 13,
@@ -11173,7 +11170,7 @@
             "assignment_verbatim": "Aragonite CaCO3 CO3(2-) nu3 antisymmetric stretch"
           },
           {
-            "obs_id": "OBS08585",
+            "obs_id": "OBS08577",
             "cite_key": "Gur26",
             "doi": "10.1038/s41598-026-45204-x",
             "year": 2026,
@@ -11781,7 +11778,7 @@
             "assignment_verbatim": "C-H bond, extractives, 0-H in plane deformation (cellulose) (Morohoshi 1991)."
           },
           {
-            "obs_id": "OBS08552",
+            "obs_id": "OBS08544",
             "cite_key": "Dan26",
             "doi": "10.1038/s41598-025-34120-1",
             "year": 2026,
@@ -11793,7 +11790,7 @@
             "assignment_verbatim": "C–O Stretch (alcohols, esters, ethers)"
           },
           {
-            "obs_id": "OBS08567",
+            "obs_id": "OBS08559",
             "cite_key": "Din26",
             "doi": "10.1038/s41598-026-40608-1",
             "year": 2026,
@@ -12251,7 +12248,8 @@
         "citrus_apple_grape_pomace",
         "coffee_tea_agro_husks",
         "tropical_shells_palm_coconut",
-        "activated_biomass_carbon"
+        "activated_biomass_carbon",
+        "raw_lignocellulosic_general"
       ],
       "source_ids": [
         "chia2012",
@@ -12384,7 +12382,7 @@
             "assignment_verbatim": "Calcite CaCO3 CO3(2-) nu3 antisymmetric stretch"
           },
           {
-            "obs_id": "OBS07685",
+            "obs_id": "OBS07677",
             "cite_key": "Vuo25",
             "doi": "10.1039/d5ra00912j",
             "year": 2025,
@@ -12396,7 +12394,7 @@
             "assignment_verbatim": "CO32− stretching vibration [Indicates carbonate groups; important for complexation and adsorption of cations like Pb2+ and Zn2+]"
           },
           {
-            "obs_id": "OBS02679",
+            "obs_id": "OBS02676",
             "cite_key": "Wan20",
             "doi": "10.1021/acsomega.9b03945",
             "year": 2020,
@@ -12617,7 +12615,7 @@
             "assignment_verbatim": "the carboxyl groups of polysaccharides"
           },
           {
-            "obs_id": "OBS08359",
+            "obs_id": "OBS08351",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -12629,7 +12627,7 @@
             "assignment_verbatim": "δasCH3; ester"
           },
           {
-            "obs_id": "OBS08361",
+            "obs_id": "OBS08353",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -12641,7 +12639,7 @@
             "assignment_verbatim": "δasCH3; ester"
           },
           {
-            "obs_id": "OBS08920",
+            "obs_id": "OBS08912",
             "cite_key": "Zhu26",
             "doi": "10.3390/polym18020218",
             "year": 2026,
@@ -13096,7 +13094,7 @@
             "assignment_verbatim": "The band at 1380 cm-1 corresponds to the C-O stretching of ether and alcohol groups."
           },
           {
-            "obs_id": "OBS08362",
+            "obs_id": "OBS08354",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -13108,7 +13106,7 @@
             "assignment_verbatim": "δsCH3;"
           },
           {
-            "obs_id": "OBS08363",
+            "obs_id": "OBS08355",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -13120,7 +13118,7 @@
             "assignment_verbatim": "δsCH3;"
           },
           {
-            "obs_id": "OBS08490",
+            "obs_id": "OBS08482",
             "cite_key": "Kri26",
             "doi": "10.1021/acsomega.5c09694",
             "year": 2026,
@@ -13258,6 +13256,7 @@
         "lee2019",
         "li2017",
         "li2018",
+        "li2021_2",
         "li2023_2",
         "liang2023",
         "lionetto2012",
@@ -13363,18 +13362,18 @@
         "zulnazri2024"
       ],
       "empirical_stats": {
-        "n_obs": 267,
-        "n_observations": 267,
-        "n_sources": 185,
-        "n_papers_empirical": 185,
-        "n_papers_total": 191,
+        "n_obs": 268,
+        "n_observations": 268,
+        "n_sources": 186,
+        "n_papers_empirical": 186,
+        "n_papers_total": 192,
         "median_wn": 1371.0,
         "median_cm1": 1371.0,
-        "paper_weighted_median_wn": 1371.5,
+        "paper_weighted_median_wn": 1371.75,
         "q25_wn": 1369.0,
         "q25_cm1": 1369.0,
-        "q75_wn": 1374.5,
-        "q75_cm1": 1374.5,
+        "q75_wn": 1375.0,
+        "q75_cm1": 1375.0,
         "min_wn": 1362.0,
         "min_cm1": 1362.0,
         "max_wn": 1382.0,
@@ -13398,7 +13397,7 @@
         "shift_mechanism_note_tr": "",
         "feedstock_breakdown": {
           "hardwood": 54,
-          "lignocellulosic_general": 50,
+          "lignocellulosic_general": 51,
           "softwood": 28,
           "wood_general": 26,
           "isolated_lignocellulosic_polymer": 23,
@@ -13410,7 +13409,7 @@
           "agro_pomace_husk": 8
         },
         "treatment_breakdown": {
-          "raw": 170,
+          "raw": 171,
           "pyrolysis_biochar": 32,
           "biological_decay": 19,
           "alkali": 18,
@@ -13670,7 +13669,7 @@
             "assignment_verbatim": "The negative impact had values around 1,430 and 1,360 cm−1 which are characteristic for cellulose."
           },
           {
-            "obs_id": "OBS08455",
+            "obs_id": "OBS08447",
             "cite_key": "Mar26",
             "doi": "10.1021/acsomega.5c06041",
             "year": 2026,
@@ -13682,7 +13681,7 @@
             "assignment_verbatim": "νs CH in OC–CH3"
           },
           {
-            "obs_id": "OBS08528",
+            "obs_id": "OBS08520",
             "cite_key": "Meh26",
             "doi": "10.1021/acsomega.6c02449",
             "year": 2026,
@@ -13694,7 +13693,7 @@
             "assignment_verbatim": "OH deformation"
           },
           {
-            "obs_id": "OBS08800",
+            "obs_id": "OBS08792",
             "cite_key": "Gar26",
             "doi": "10.3390/foods15071165",
             "year": 2026,
@@ -13706,7 +13705,7 @@
             "assignment_verbatim": "Aromatic C=C stretching vibrations."
           },
           {
-            "obs_id": "OBS07239",
+            "obs_id": "OBS07231",
             "cite_key": "Ren25",
             "doi": "10.1016/j.fochx.2025.102828",
             "year": 2025,
@@ -13718,7 +13717,7 @@
             "assignment_verbatim": "C–H bending (trigonelline methyls) and C–OH stretching of crystalline cellulose; overlaps with lignin C—H deformations."
           },
           {
-            "obs_id": "OBS07261",
+            "obs_id": "OBS07253",
             "cite_key": "Kav25",
             "doi": "10.1021/acsomega.4c02715",
             "year": 2025,
@@ -13947,7 +13946,7 @@
             "assignment_verbatim": "Numerous absorption bands are possibly associated with hemicelluloses due to the vast structural diversity i.e., 1462, 1419, 1384, 1330, 1244, 1162, 1122, 1090, 1040, 986, and 897 cm⁻¹"
           },
           {
-            "obs_id": "OBS08941",
+            "obs_id": "OBS08933",
             "cite_key": "Mar26a",
             "doi": "10.3390/polym18131600",
             "year": 2026,
@@ -13959,7 +13958,7 @@
             "assignment_verbatim": "C–N stretching or O–H bending [May arise from CR amine groups or cellulose]"
           },
           {
-            "obs_id": "OBS09019",
+            "obs_id": "OBS09011",
             "cite_key": "Rac26",
             "doi": "10.3390/polym18182242",
             "year": 2026,
@@ -14700,7 +14699,7 @@
             "assignment_verbatim": "Additionally, the general increase in band intensities with activation treatment from around 600 to 1300 cm−1 is indicative of phosphorus-containing groups being formed during thermal activation [76]."
           },
           {
-            "obs_id": "OBS08365",
+            "obs_id": "OBS08357",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -14712,7 +14711,7 @@
             "assignment_verbatim": "δsCH3;"
           },
           {
-            "obs_id": "OBS08600",
+            "obs_id": "OBS08592",
             "cite_key": "Pau26",
             "doi": "10.1038/s41598-026-56263-5",
             "year": 2026,
@@ -14724,7 +14723,7 @@
             "assignment_verbatim": "Amide III: C − N and C − O stretching, N − H and O═C − N bending"
           },
           {
-            "obs_id": "OBS08784",
+            "obs_id": "OBS08776",
             "cite_key": "Hum26",
             "doi": "10.3389/fbioe.2026.1972304",
             "year": 2026,
@@ -14736,7 +14735,7 @@
             "assignment_verbatim": "C–H bending and C–O stretching [Interactions between cellulose and lignin such as ether bonds in the lignocellulosic structure]"
           },
           {
-            "obs_id": "OBS08933",
+            "obs_id": "OBS08925",
             "cite_key": "Liu26",
             "doi": "10.3390/polym18080964",
             "year": 2026,
@@ -14748,7 +14747,7 @@
             "assignment_verbatim": "C-O bond in phenol [C-O deformation vibration]"
           },
           {
-            "obs_id": "OBS07240",
+            "obs_id": "OBS07232",
             "cite_key": "Ren25",
             "doi": "10.1016/j.fochx.2025.102828",
             "year": 2025,
@@ -14760,7 +14759,7 @@
             "assignment_verbatim": "C–O–C/C–O stretching of chlorogenic-acid esters, polysaccharides and lignin ether linkages; phenyl-ring vibrations and O—H deformation modes."
           },
           {
-            "obs_id": "OBS07563",
+            "obs_id": "OBS07555",
             "cite_key": "Sar25",
             "doi": "10.1038/s41598-025-19210-4",
             "year": 2025,
@@ -15233,7 +15232,7 @@
             "assignment_verbatim": "Table 1: “C–O stretching in xylan” — “Hemicellulose"
           },
           {
-            "obs_id": "OBS08368",
+            "obs_id": "OBS08360",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -15245,7 +15244,7 @@
             "assignment_verbatim": "νC–O–C; ester"
           },
           {
-            "obs_id": "OBS08794",
+            "obs_id": "OBS08786",
             "cite_key": "Oko26",
             "doi": "10.3389/fchem.2026.1889310",
             "year": 2026,
@@ -15257,7 +15256,7 @@
             "assignment_verbatim": "C–O (aryl ether)"
           },
           {
-            "obs_id": "OBS07395",
+            "obs_id": "OBS07387",
             "cite_key": "Som25",
             "doi": "10.1038/s41598-025-08772-y",
             "year": 2025,
@@ -15269,7 +15268,7 @@
             "assignment_verbatim": "Guaiacyl lignin43"
           },
           {
-            "obs_id": "OBS07480",
+            "obs_id": "OBS07472",
             "cite_key": "Ige25",
             "doi": "10.1038/s41598-025-11351-w",
             "year": 2025,
@@ -15281,7 +15280,7 @@
             "assignment_verbatim": "δNH, νC-Namide band III"
           },
           {
-            "obs_id": "OBS07810",
+            "obs_id": "OBS07802",
             "cite_key": "Loz25",
             "doi": "10.3390/biology14080935",
             "year": 2025,
@@ -15293,7 +15292,7 @@
             "assignment_verbatim": "Strong C–O–C and a carboxylic ester"
           },
           {
-            "obs_id": "OBS07991",
+            "obs_id": "OBS07983",
             "cite_key": "Mac25",
             "doi": "10.3390/ma18204716",
             "year": 2025,
@@ -15305,7 +15304,7 @@
             "assignment_verbatim": "C-OC aromatic ethers, asymmetric stretch"
           },
           {
-            "obs_id": "OBS08114",
+            "obs_id": "OBS08106",
             "cite_key": "Ant25",
             "doi": "10.3390/molecules30244705",
             "year": 2025,
@@ -16370,7 +16369,7 @@
             "assignment_verbatim": "C–O stretching in Cellulose (Zhou et al. 2015)"
           },
           {
-            "obs_id": "OBS08374",
+            "obs_id": "OBS08366",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -16382,7 +16381,7 @@
             "assignment_verbatim": "νC–O"
           },
           {
-            "obs_id": "OBS08440",
+            "obs_id": "OBS08432",
             "cite_key": "Asi26",
             "doi": "10.1016/j.ultsonch.2026.107962",
             "year": 2026,
@@ -16394,7 +16393,7 @@
             "assignment_verbatim": "O-H bending vibration [Polyphenols]"
           },
           {
-            "obs_id": "OBS08530",
+            "obs_id": "OBS08522",
             "cite_key": "Meh26",
             "doi": "10.1021/acsomega.6c02449",
             "year": 2026,
@@ -16406,7 +16405,7 @@
             "assignment_verbatim": "C–O deformation"
           },
           {
-            "obs_id": "OBS08587",
+            "obs_id": "OBS08579",
             "cite_key": "Gur26",
             "doi": "10.1038/s41598-026-45204-x",
             "year": 2026,
@@ -16418,7 +16417,7 @@
             "assignment_verbatim": "C–N stretching of amines"
           },
           {
-            "obs_id": "OBS09004",
+            "obs_id": "OBS08996",
             "cite_key": "Tur26",
             "doi": "10.3390/polym18172135",
             "year": 2026,
@@ -16430,7 +16429,7 @@
             "assignment_verbatim": "ν(C-O-C), glycosidic"
           },
           {
-            "obs_id": "OBS09062",
+            "obs_id": "OBS09054",
             "cite_key": "Pie26",
             "doi": "10.3390/polym18202530",
             "year": 2026,
@@ -16442,7 +16441,7 @@
             "assignment_verbatim": "typical for HGS lignins; C=O in ester groups, conj. [39]"
           },
           {
-            "obs_id": "OBS07572",
+            "obs_id": "OBS07564",
             "cite_key": "Rao25",
             "doi": "10.1038/s41598-025-20103-9",
             "year": 2025,
@@ -16648,7 +16647,7 @@
             "assignment_verbatim": "C=O stretch in ester group of HGS lignin”; “the C=O stretching in the ester group of HGS lignin"
           },
           {
-            "obs_id": "OBS08518",
+            "obs_id": "OBS08510",
             "cite_key": "Zak26",
             "doi": "10.1021/acsomega.6c00219",
             "year": 2026,
@@ -16660,7 +16659,7 @@
             "assignment_verbatim": "C–O–C stretching (ester linkage)"
           },
           {
-            "obs_id": "OBS09063",
+            "obs_id": "OBS09055",
             "cite_key": "Pie26",
             "doi": "10.3390/polym18202530",
             "year": 2026,
@@ -18136,7 +18135,7 @@
             "assignment_verbatim": "Si-O-Si bonds [biogenic silica]"
           },
           {
-            "obs_id": "OBS08460",
+            "obs_id": "OBS08452",
             "cite_key": "Mar26",
             "doi": "10.1021/acsomega.5c06041",
             "year": 2026,
@@ -18959,7 +18958,7 @@
             "assignment_verbatim": "the typical absorption band of α-glucan at 1042 cm⁻¹, common components of hemicelluloses"
           },
           {
-            "obs_id": "OBS08609",
+            "obs_id": "OBS08601",
             "cite_key": "Gaa26",
             "doi": "10.1038/s41598-026-64814-z",
             "year": 2026,
@@ -18971,7 +18970,7 @@
             "assignment_verbatim": "C–O–C asymmetric ring stretching"
           },
           {
-            "obs_id": "OBS08785",
+            "obs_id": "OBS08777",
             "cite_key": "Hum26",
             "doi": "10.3389/fbioe.2026.1972304",
             "year": 2026,
@@ -18983,7 +18982,7 @@
             "assignment_verbatim": "C–O–C and C–O stretching [Polysaccharide backbone and β-(1→4)-glycosidic connections in cellulose and hemicellulose]"
           },
           {
-            "obs_id": "OBS08795",
+            "obs_id": "OBS08787",
             "cite_key": "Oko26",
             "doi": "10.3389/fchem.2026.1889310",
             "year": 2026,
@@ -19079,14 +19078,12 @@
         "doczekalska2025",
         "domingues2017",
         "dong2023",
-        "elnaggar2018",
         "esmaeili2019",
         "esteves2013",
         "faix1991",
         "fan2022",
         "feleke2023",
         "fernandes2022",
-        "fristak2022",
         "fu2019",
         "gallio2018",
         "garskaite2019",
@@ -19206,7 +19203,6 @@
         "sachadynkrol2023",
         "sammons2013_biores",
         "sanchezhernandez2021",
-        "sanchezhernandez2023",
         "santos2022",
         "santos2025",
         "scurria2022",
@@ -19217,7 +19213,6 @@
         "shahinur2021",
         "shaikh2022",
         "sharma2016",
-        "sheeba2023",
         "sheeba2023_2",
         "shen2019",
         "shi2024",
@@ -19277,11 +19272,11 @@
         "zoia2021"
       ],
       "empirical_stats": {
-        "n_obs": 352,
-        "n_observations": 352,
-        "n_sources": 237,
-        "n_papers_empirical": 237,
-        "n_papers_total": 242,
+        "n_obs": 347,
+        "n_observations": 347,
+        "n_sources": 233,
+        "n_papers_empirical": 233,
+        "n_papers_total": 238,
         "median_wn": 1031.0,
         "median_cm1": 1031.0,
         "paper_weighted_median_wn": 1031.0,
@@ -19293,8 +19288,8 @@
         "min_cm1": 1020.0,
         "max_wn": 1042.0,
         "max_cm1": 1042.0,
-        "atr_n": 172,
-        "atr_n_sources": 104,
+        "atr_n": 168,
+        "atr_n_sources": 101,
         "atr_median": 1030.0,
         "atr_median_cm1": 1030.0,
         "paper_weighted_atr_median": 1030.0,
@@ -19311,9 +19306,9 @@
         "shift_mechanism_note_en": "",
         "shift_mechanism_note_tr": "",
         "feedstock_breakdown": {
-          "lignocellulosic_general": 77,
-          "hardwood": 54,
+          "lignocellulosic_general": 75,
           "wood_general": 52,
+          "hardwood": 51,
           "isolated_lignocellulosic_polymer": 42,
           "softwood": 34,
           "cereal_straw_grass": 26,
@@ -19324,11 +19319,11 @@
           "rice_husk_straw": 3
         },
         "treatment_breakdown": {
-          "raw": 224,
+          "raw": 220,
           "pyrolysis_biochar": 43,
           "alkali": 26,
           "steam_hydrothermal": 23,
-          "activated_carbon": 14,
+          "activated_carbon": 13,
           "biological_decay": 10,
           "torrefaction": 8,
           "organosolv_ionic": 3,
@@ -19624,7 +19619,7 @@
             "assignment_verbatim": "negative at 1,015 cm−1 (cellulose)"
           },
           {
-            "obs_id": "OBS08389",
+            "obs_id": "OBS08381",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -19636,7 +19631,7 @@
             "assignment_verbatim": "νC–O–C + νC–C; pyranose modes"
           },
           {
-            "obs_id": "OBS08390",
+            "obs_id": "OBS08382",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -20056,7 +20051,7 @@
             "assignment_verbatim": "-CH=CH- bending”; “the -CH=CH out-of-plane deformation"
           },
           {
-            "obs_id": "OBS08429",
+            "obs_id": "OBS08421",
             "cite_key": "Cir26",
             "doi": "10.1002/open.70206",
             "year": 2026,
@@ -20068,7 +20063,7 @@
             "assignment_verbatim": "ν(C–OH)pyranose +ν(C–C)pyranose"
           },
           {
-            "obs_id": "OBS09029",
+            "obs_id": "OBS09021",
             "cite_key": "Rac26",
             "doi": "10.3390/polym18182242",
             "year": 2026,
@@ -20080,7 +20075,7 @@
             "assignment_verbatim": "C–O stretching/pyranose ring vibrations"
           },
           {
-            "obs_id": "OBS07959",
+            "obs_id": "OBS07951",
             "cite_key": "Ste25",
             "doi": "10.3390/ma18163914",
             "year": 2025,
@@ -20220,7 +20215,7 @@
             "assignment_verbatim": "negative at 970, 927 and 888 cm−1, which could be assigned to pectins"
           },
           {
-            "obs_id": "OBS08711",
+            "obs_id": "OBS08703",
             "cite_key": "Mah26",
             "doi": "10.1039/d6ra07518e",
             "year": 2026,
@@ -20232,7 +20227,7 @@
             "assignment_verbatim": "C–H/out-of-plane vibrations"
           },
           {
-            "obs_id": "OBS07725",
+            "obs_id": "OBS07717",
             "cite_key": "Ban25",
             "doi": "10.1039/d5ra07500a",
             "year": 2025,
@@ -20244,7 +20239,7 @@
             "assignment_verbatim": "Si–O–Si symmetric stretching – siloxane linkage (APTES bonded to silica surface)"
           },
           {
-            "obs_id": "OBS07774",
+            "obs_id": "OBS07766",
             "cite_key": "Sha25",
             "doi": "10.1186/s13065-024-01363-4",
             "year": 2025,
@@ -20256,7 +20251,7 @@
             "assignment_verbatim": "C–H out-of-plane bending in alkenes or S = O stretching"
           },
           {
-            "obs_id": "OBS07819",
+            "obs_id": "OBS07811",
             "cite_key": "Loz25",
             "doi": "10.3390/biology14080935",
             "year": 2025,
@@ -20268,7 +20263,7 @@
             "assignment_verbatim": "Out-of-plane C–H bending (aromatics, trans alkenes)"
           },
           {
-            "obs_id": "OBS07820",
+            "obs_id": "OBS07812",
             "cite_key": "Loz25",
             "doi": "10.3390/biology14080935",
             "year": 2025,
@@ -20280,7 +20275,7 @@
             "assignment_verbatim": "Out-of-plane C–H bending (aromatics, trans alkenes)"
           },
           {
-            "obs_id": "OBS07875",
+            "obs_id": "OBS07867",
             "cite_key": "Aou25",
             "doi": "10.3390/foods14234115",
             "year": 2025,
@@ -20606,7 +20601,7 @@
             "assignment_verbatim": "negative at 970, 927 and 888 cm−1, which could be assigned to pectins"
           },
           {
-            "obs_id": "OBS08837",
+            "obs_id": "OBS08829",
             "cite_key": "Kal26",
             "doi": "10.3390/foods15132404",
             "year": 2026,
@@ -20618,7 +20613,7 @@
             "assignment_verbatim": "defC-Hring [glucans, chitins, aromatic compounds]"
           },
           {
-            "obs_id": "OBS08838",
+            "obs_id": "OBS08830",
             "cite_key": "Kal26",
             "doi": "10.3390/foods15132404",
             "year": 2026,
@@ -20630,7 +20625,7 @@
             "assignment_verbatim": "defC-Hring [glucans, chitins, aromatic compounds]"
           },
           {
-            "obs_id": "OBS09075",
+            "obs_id": "OBS09067",
             "cite_key": "Pie26",
             "doi": "10.3390/polym18202530",
             "year": 2026,
@@ -20642,7 +20637,7 @@
             "assignment_verbatim": "C-H out of plane; aromatic [39]"
           },
           {
-            "obs_id": "OBS07243",
+            "obs_id": "OBS07235",
             "cite_key": "Ren25",
             "doi": "10.1016/j.fochx.2025.102828",
             "year": 2025,
@@ -20654,7 +20649,7 @@
             "assignment_verbatim": "C–O–C glycosidic stretch of β-(1 → 4) polysaccharides (cellulose, hemicellulose); overlaps with arabinogalactan and carbohydrate signals."
           },
           {
-            "obs_id": "OBS07489",
+            "obs_id": "OBS07481",
             "cite_key": "Ige25",
             "doi": "10.1038/s41598-025-11351-w",
             "year": 2025,
@@ -20666,7 +20661,7 @@
             "assignment_verbatim": "νC-O, νC-C"
           },
           {
-            "obs_id": "OBS07490",
+            "obs_id": "OBS07482",
             "cite_key": "Ige25",
             "doi": "10.1038/s41598-025-11351-w",
             "year": 2025,
@@ -21433,7 +21428,7 @@
             "assignment_verbatim": "Differences between samples with regard to the relative amounts of amorphous and crystalline cellulose have earlier been described through infrared peak ratios. … only the peak pair 1429 cm⁻¹ (crystal"
           },
           {
-            "obs_id": "OBS07355",
+            "obs_id": "OBS07347",
             "cite_key": "Zhu25",
             "doi": "10.1021/acsomega.5c08042",
             "year": 2025,
@@ -21445,7 +21440,7 @@
             "assignment_verbatim": "content of aromatic hydrogen bonding [A aromatic hydrogen/A total]"
           },
           {
-            "obs_id": "OBS07360",
+            "obs_id": "OBS07352",
             "cite_key": "Zhu25",
             "doi": "10.1021/acsomega.5c08042",
             "year": 2025,
@@ -21457,7 +21452,7 @@
             "assignment_verbatim": "aromaticity of aromatic ring [A aromatic hydrogen/A aromatic ring CC]"
           },
           {
-            "obs_id": "OBS07973",
+            "obs_id": "OBS07965",
             "cite_key": "Man25b",
             "doi": "10.3390/ma18194557",
             "year": 2025,
@@ -21853,7 +21848,7 @@
             "assignment_verbatim": "The band at 872 cm–1 in ATR spectrum also indicates the presence of aromatic groups and is particularly well visible in this spectrum"
           },
           {
-            "obs_id": "OBS08505",
+            "obs_id": "OBS08497",
             "cite_key": "Pir26",
             "doi": "10.1021/acsomega.5c10258",
             "year": 2026,
@@ -21865,7 +21860,7 @@
             "assignment_verbatim": "Aromatic ring/lignin"
           },
           {
-            "obs_id": "OBS07878",
+            "obs_id": "OBS07870",
             "cite_key": "Aou25",
             "doi": "10.3390/foods14234115",
             "year": 2025,
@@ -21877,7 +21872,7 @@
             "assignment_verbatim": "δ (C-H) [Para (1,4)-substituted aromatic rings]"
           },
           {
-            "obs_id": "OBS07907",
+            "obs_id": "OBS07899",
             "cite_key": "Daf25",
             "doi": "10.3390/ijms26178499",
             "year": 2025,
@@ -22715,7 +22710,7 @@
             "assignment_verbatim": "an increasing degree of condensation at charring temperatures of 500˚C and beyond (loss of intensity at 1650-1500 cm-1 relative to 885-752 cm-1)."
           },
           {
-            "obs_id": "OBS08667",
+            "obs_id": "OBS08659",
             "cite_key": "Agu26",
             "doi": "10.1039/d6ra03103j",
             "year": 2026,
@@ -22727,7 +22722,7 @@
             "assignment_verbatim": "Chlorogenic acids and carbohydrates (mostly C–O stretching, –OH stretching vibrations and C–H)"
           },
           {
-            "obs_id": "OBS08717",
+            "obs_id": "OBS08709",
             "cite_key": "Mah26",
             "doi": "10.1039/d6ra07518e",
             "year": 2026,
@@ -22739,7 +22734,7 @@
             "assignment_verbatim": "C–H/out-of-plane"
           },
           {
-            "obs_id": "OBS08731",
+            "obs_id": "OBS08723",
             "cite_key": "Mah26",
             "doi": "10.1039/d6ra07518e",
             "year": 2026,
@@ -22751,7 +22746,7 @@
             "assignment_verbatim": "C–H/fingerprint vibrations"
           },
           {
-            "obs_id": "OBS07244",
+            "obs_id": "OBS07236",
             "cite_key": "Ren25",
             "doi": "10.1016/j.fochx.2025.102828",
             "year": 2025,
@@ -23328,7 +23323,7 @@
             "assignment_verbatim": "The peaks of 742, 812 and 899 cm−1 in CS bioadsorbent and 723, 781, 814 and 916 cm−1 might be due to the presence of C–H out of plane bending in benzene derivatives."
           },
           {
-            "obs_id": "OBS08465",
+            "obs_id": "OBS08457",
             "cite_key": "Xie26",
             "doi": "10.1021/acsomega.5c08838",
             "year": 2026,
@@ -23340,7 +23335,7 @@
             "assignment_verbatim": "C–H in pinene"
           },
           {
-            "obs_id": "OBS08466",
+            "obs_id": "OBS08458",
             "cite_key": "Xie26",
             "doi": "10.1021/acsomega.5c08838",
             "year": 2026,
@@ -23352,7 +23347,7 @@
             "assignment_verbatim": "uronic acid [hemicellulose]"
           },
           {
-            "obs_id": "OBS08506",
+            "obs_id": "OBS08498",
             "cite_key": "Pir26",
             "doi": "10.1021/acsomega.5c10258",
             "year": 2026,
@@ -23364,7 +23359,7 @@
             "assignment_verbatim": "Aromatic ring/lignin"
           },
           {
-            "obs_id": "OBS07277",
+            "obs_id": "OBS07269",
             "cite_key": "Kav25",
             "doi": "10.1021/acsomega.4c02715",
             "year": 2025,
@@ -23376,7 +23371,7 @@
             "assignment_verbatim": "β-glycosidic bond connecting the monosaccharide ring"
           },
           {
-            "obs_id": "OBS07278",
+            "obs_id": "OBS07270",
             "cite_key": "Kav25",
             "doi": "10.1021/acsomega.4c02715",
             "year": 2025,
@@ -23508,7 +23503,7 @@
             "assignment_verbatim": "the band at 763 cm− 1 is related to the rocking vibration of CH2, typically of phenolic compounds"
           },
           {
-            "obs_id": "OBS08908",
+            "obs_id": "OBS08900",
             "cite_key": "Tim26",
             "doi": "10.3390/molecules31213863",
             "year": 2026,
@@ -23520,7 +23515,7 @@
             "assignment_verbatim": "C–H bonds"
           },
           {
-            "obs_id": "OBS07245",
+            "obs_id": "OBS07237",
             "cite_key": "Ren25",
             "doi": "10.1016/j.fochx.2025.102828",
             "year": 2025,
@@ -23532,7 +23527,7 @@
             "assignment_verbatim": "C–H out-of-plane bending in lignin aromatic rings, characteristic of the lignocellulosic matrix."
           },
           {
-            "obs_id": "OBS07276",
+            "obs_id": "OBS07268",
             "cite_key": "Kav25",
             "doi": "10.1021/acsomega.4c02715",
             "year": 2025,
@@ -23544,7 +23539,7 @@
             "assignment_verbatim": "β-glycosidic bond connecting the monosaccharide ring"
           },
           {
-            "obs_id": "OBS07497",
+            "obs_id": "OBS07489",
             "cite_key": "Ige25",
             "doi": "10.1038/s41598-025-11351-w",
             "year": 2025,
@@ -23556,7 +23551,7 @@
             "assignment_verbatim": "γNH, γCH"
           },
           {
-            "obs_id": "OBS07880",
+            "obs_id": "OBS07872",
             "cite_key": "Aou25",
             "doi": "10.3390/foods14234115",
             "year": 2025,
@@ -23568,7 +23563,7 @@
             "assignment_verbatim": "δ (OH) [C-OH group]"
           },
           {
-            "obs_id": "OBS07881",
+            "obs_id": "OBS07873",
             "cite_key": "Aou25",
             "doi": "10.3390/foods14234115",
             "year": 2025,
@@ -23916,7 +23911,7 @@
             "assignment_verbatim": "Dolomite CaMg(CO3)2 CO3(2-) nu4 in-plane bend"
           },
           {
-            "obs_id": "OBS05886",
+            "obs_id": "OBS05880",
             "cite_key": "Coc23",
             "doi": "10.3390/ijms24043892",
             "year": 2023,
@@ -23928,7 +23923,7 @@
             "assignment_verbatim": "CH2 rocking [24];C=C bending in alkene disubstituted (cis) in the carboxylic acids [24]O-H out-of-plane bending [24]C-H bending [24] [Cellulosep-coumaric and ferulic acids]"
           },
           {
-            "obs_id": "OBS04484",
+            "obs_id": "OBS04481",
             "cite_key": "Tei22",
             "doi": "10.3390/foods11172661",
             "year": 2022,
@@ -24444,7 +24439,7 @@
         },
         "sample_observations": [
           {
-            "obs_id": "OBS08936",
+            "obs_id": "OBS08928",
             "cite_key": "Liu26",
             "doi": "10.3390/polym18080964",
             "year": 2026,
@@ -24456,7 +24451,7 @@
             "assignment_verbatim": "C-H bond in aromatic ring structures [C-H deformation stretching]"
           },
           {
-            "obs_id": "OBS07325",
+            "obs_id": "OBS07317",
             "cite_key": "Agg25",
             "doi": "10.1021/acsomega.4c08281",
             "year": 2025,
@@ -24468,7 +24463,7 @@
             "assignment_verbatim": "Si–O–Al stretching, AS; Si–O stretching in quartz"
           },
           {
-            "obs_id": "OBS07353",
+            "obs_id": "OBS07345",
             "cite_key": "Zhu25",
             "doi": "10.1021/acsomega.5c08042",
             "year": 2025,
@@ -24480,7 +24475,7 @@
             "assignment_verbatim": "content of aromatic hydrogen bonding [A aromatic hydrogen/A total]"
           },
           {
-            "obs_id": "OBS07358",
+            "obs_id": "OBS07350",
             "cite_key": "Zhu25",
             "doi": "10.1021/acsomega.5c08042",
             "year": 2025,
@@ -24492,7 +24487,7 @@
             "assignment_verbatim": "aromaticity of aromatic ring [A aromatic hydrogen/A aromatic ring CC]"
           },
           {
-            "obs_id": "OBS05863",
+            "obs_id": "OBS05857",
             "cite_key": "Gie23",
             "doi": "10.3390/ijms24032630",
             "year": 2023,
@@ -24504,7 +24499,7 @@
             "assignment_verbatim": "CH2 out of plane vibration"
           },
           {
-            "obs_id": "OBS05888",
+            "obs_id": "OBS05882",
             "cite_key": "Coc23",
             "doi": "10.3390/ijms24043892",
             "year": 2023,
@@ -24516,7 +24511,7 @@
             "assignment_verbatim": "C-H bending and ring bending [24];C=C bending in alkene disubstituted (cis) in the carboxylic acids [24] C–H aromatic bending-out-of-plane modes [26]Adsorbed molecular CO2 [26]O-H out-of-plane bending"
           },
           {
-            "obs_id": "OBS03300",
+            "obs_id": "OBS03298",
             "cite_key": "Mua21",
             "doi": "10.1021/acsomega.0c05387",
             "year": 2021,
@@ -24528,7 +24523,7 @@
             "assignment_verbatim": "out-of-plane =CH deformation"
           },
           {
-            "obs_id": "OBS03093",
+            "obs_id": "OBS03091",
             "cite_key": "Ion20",
             "doi": "10.3390/molecules25214921",
             "year": 2020,
@@ -24696,7 +24691,7 @@
             "assignment_verbatim": "Table 1 assignment: “δCOH out of plane.” The results text says the peaks shifting lower include “peaks no.: 2, 3, 4, 6”."
           },
           {
-            "obs_id": "OBS08993",
+            "obs_id": "OBS08985",
             "cite_key": "Ram26",
             "doi": "10.3390/polym18151921",
             "year": 2026,
@@ -24708,7 +24703,7 @@
             "assignment_verbatim": "Aromatic C–H out-of-plane bending, hydroxyl deformation, skeletal vibration [Cellulose, hemicellulose, lignin]"
           },
           {
-            "obs_id": "OBS07279",
+            "obs_id": "OBS07271",
             "cite_key": "Kav25",
             "doi": "10.1021/acsomega.4c02715",
             "year": 2025,
@@ -24720,7 +24715,7 @@
             "assignment_verbatim": "vibration of out-of-plane bending involving rings"
           },
           {
-            "obs_id": "OBS07280",
+            "obs_id": "OBS07272",
             "cite_key": "Kav25",
             "doi": "10.1021/acsomega.4c02715",
             "year": 2025,
@@ -24732,7 +24727,7 @@
             "assignment_verbatim": "vibration of out-of-plane bending involving rings"
           },
           {
-            "obs_id": "OBS07413",
+            "obs_id": "OBS07405",
             "cite_key": "Sis25",
             "doi": "10.1038/s41598-025-09460-7",
             "year": 2025,
@@ -24744,7 +24739,7 @@
             "assignment_verbatim": "C–H out-of-plane bending [Aromatic substituents/lignin rings]"
           },
           {
-            "obs_id": "OBS07450",
+            "obs_id": "OBS07442",
             "cite_key": "Ige25",
             "doi": "10.1038/s41598-025-11351-w",
             "year": 2025,
@@ -24893,7 +24888,7 @@
             "assignment_verbatim": "might come from OH out-of-plain vibrations."
           },
           {
-            "obs_id": "OBS08639",
+            "obs_id": "OBS08631",
             "cite_key": "Sha26",
             "doi": "10.1039/d6ra00367b",
             "year": 2026,
@@ -24905,7 +24900,7 @@
             "assignment_verbatim": "Si–O–Si rocking"
           },
           {
-            "obs_id": "OBS08846",
+            "obs_id": "OBS08838",
             "cite_key": "Kal26",
             "doi": "10.3390/foods15132404",
             "year": 2026,
@@ -24917,7 +24912,7 @@
             "assignment_verbatim": "deformational, skeletal"
           },
           {
-            "obs_id": "OBS08994",
+            "obs_id": "OBS08986",
             "cite_key": "Ram26",
             "doi": "10.3390/polym18151921",
             "year": 2026,
@@ -24929,7 +24924,7 @@
             "assignment_verbatim": "C–OH bending, β-glycosidic linkage, skeletal vibration [Cellulose, hemicellulose, lignin]"
           },
           {
-            "obs_id": "OBS07281",
+            "obs_id": "OBS07273",
             "cite_key": "Kav25",
             "doi": "10.1021/acsomega.4c02715",
             "year": 2025,
@@ -24941,7 +24936,7 @@
             "assignment_verbatim": "C–X stretching of organic halogen compounds"
           },
           {
-            "obs_id": "OBS07453",
+            "obs_id": "OBS07445",
             "cite_key": "Ige25",
             "doi": "10.1038/s41598-025-11351-w",
             "year": 2025,
@@ -24953,7 +24948,7 @@
             "assignment_verbatim": "Aromatic compound/lignin [γCCring, γCHring]"
           },
           {
-            "obs_id": "OBS07455",
+            "obs_id": "OBS07447",
             "cite_key": "Ige25",
             "doi": "10.1038/s41598-025-11351-w",
             "year": 2025,
@@ -25147,7 +25142,7 @@
             "assignment_verbatim": "purge the instrumentation with dry air or nitrogen and/or desiccants to remove any water vapor that may contaminate spectra between 1,350 and 1,950 cm−1, and between 3,600 and 3,900 cm−1"
           },
           {
-            "obs_id": "OBS08845",
+            "obs_id": "OBS08837",
             "cite_key": "Kal26",
             "doi": "10.3390/foods15132404",
             "year": 2026,
@@ -25284,7 +25279,7 @@
             "assignment_verbatim": "The higher-wavenumber region (2,550–3,500 cm−1) is associated with stretching vibrations such as S-H, C-H, N-H and O-H"
           },
           {
-            "obs_id": "OBS08890",
+            "obs_id": "OBS08882",
             "cite_key": "Cac26",
             "doi": "10.3390/molecules31020263",
             "year": 2026,
@@ -25296,7 +25291,7 @@
             "assignment_verbatim": "ν(C–C)"
           },
           {
-            "obs_id": "OBS08965",
+            "obs_id": "OBS08957",
             "cite_key": "Mar26a",
             "doi": "10.3390/polym18131600",
             "year": 2026,
@@ -25308,7 +25303,7 @@
             "assignment_verbatim": "Low-strain vibrations/metal–oxygen bonds [Evidence of Mn2+ chemisorption through the formation of Mn-O coordination bonds]"
           },
           {
-            "obs_id": "OBS08966",
+            "obs_id": "OBS08958",
             "cite_key": "Mar26a",
             "doi": "10.3390/polym18131600",
             "year": 2026,
@@ -25320,7 +25315,7 @@
             "assignment_verbatim": "Low-strain vibrations/metal–oxygen bonds [Evidence of Mn2+ chemisorption through the formation of Mn-O coordination bonds]"
           },
           {
-            "obs_id": "OBS07283",
+            "obs_id": "OBS07275",
             "cite_key": "Kav25",
             "doi": "10.1021/acsomega.4c02715",
             "year": 2025,
@@ -25332,7 +25327,7 @@
             "assignment_verbatim": "OH bending out of plane"
           },
           {
-            "obs_id": "OBS07680",
+            "obs_id": "OBS07672",
             "cite_key": "Vuo25",
             "doi": "10.1039/d5ra00912j",
             "year": 2025,
@@ -25344,7 +25339,7 @@
             "assignment_verbatim": "PO43− bending vibrations [Associated with P–O bonds, key for adsorption mechanisms with heavy metals in soil solution]"
           },
           {
-            "obs_id": "OBS07908",
+            "obs_id": "OBS07900",
             "cite_key": "Daf25",
             "doi": "10.3390/ijms26178499",
             "year": 2025,
@@ -25493,7 +25488,7 @@
             "assignment_verbatim": "The regions 1,604 cm-1, 1,515 cm-1, and 1,458 cm-1 relating to the lignin macromolecule have noticeable changes after alkaline hydrolysis (blue line). These changes are good evidence of effective lign"
           },
           {
-            "obs_id": "OBS08848",
+            "obs_id": "OBS08840",
             "cite_key": "Kal26",
             "doi": "10.3390/foods15132404",
             "year": 2026,
@@ -25505,7 +25500,7 @@
             "assignment_verbatim": "deformational, skeletal"
           },
           {
-            "obs_id": "OBS08849",
+            "obs_id": "OBS08841",
             "cite_key": "Kal26",
             "doi": "10.3390/foods15132404",
             "year": 2026,
@@ -25517,7 +25512,7 @@
             "assignment_verbatim": "deformational, skeletal"
           },
           {
-            "obs_id": "OBS08850",
+            "obs_id": "OBS08842",
             "cite_key": "Kal26",
             "doi": "10.3390/foods15132404",
             "year": 2026,
@@ -25529,7 +25524,7 @@
             "assignment_verbatim": "deformational, skeletal"
           },
           {
-            "obs_id": "OBS08964",
+            "obs_id": "OBS08956",
             "cite_key": "Mar26a",
             "doi": "10.3390/polym18131600",
             "year": 2026,
@@ -25541,7 +25536,7 @@
             "assignment_verbatim": "Low-strain vibrations/metal–oxygen bonds [Evidence of Mn2+ chemisorption through the formation of Mn-O coordination bonds]"
           },
           {
-            "obs_id": "OBS08995",
+            "obs_id": "OBS08987",
             "cite_key": "Ram26",
             "doi": "10.3390/polym18151921",
             "year": 2026,
@@ -25859,7 +25854,7 @@
             "assignment_verbatim": "For the RH and RS biochars, the peaks at 1092 cm−1, 782 cm−1, and 471 cm−1 were assigned to the Si-O-Si groups"
           },
           {
-            "obs_id": "OBS08640",
+            "obs_id": "OBS08632",
             "cite_key": "Sha26",
             "doi": "10.1039/d6ra00367b",
             "year": 2026,
@@ -25871,7 +25866,7 @@
             "assignment_verbatim": "Si–O–Si bending"
           },
           {
-            "obs_id": "OBS08687",
+            "obs_id": "OBS08679",
             "cite_key": "Rah26",
             "doi": "10.1039/d6ra04282a",
             "year": 2026,
@@ -25883,7 +25878,7 @@
             "assignment_verbatim": "Si–O bending vibration"
           },
           {
-            "obs_id": "OBS07681",
+            "obs_id": "OBS07673",
             "cite_key": "Vuo25",
             "doi": "10.1039/d5ra00912j",
             "year": 2025,
@@ -25895,7 +25890,7 @@
             "assignment_verbatim": "PO43− bending vibrations [Associated with P–O bonds, key for adsorption mechanisms with heavy metals in soil solution]"
           },
           {
-            "obs_id": "OBS06436",
+            "obs_id": "OBS06428",
             "cite_key": "Ama24",
             "doi": "10.1007/s11356-024-35594-8",
             "year": 2024,
@@ -25907,7 +25902,7 @@
             "assignment_verbatim": "υbend(Si–O-Si, ZnO)"
           },
           {
-            "obs_id": "OBS06437",
+            "obs_id": "OBS06429",
             "cite_key": "Ama24",
             "doi": "10.1007/s11356-024-35594-8",
             "year": 2024,
@@ -25919,7 +25914,7 @@
             "assignment_verbatim": "υbend(Si–O-Si, ZnO)"
           },
           {
-            "obs_id": "OBS05548",
+            "obs_id": "OBS05544",
             "cite_key": "Sha23a",
             "doi": "10.1038/s41598-023-41446-1",
             "year": 2023,
@@ -26066,7 +26061,7 @@
             "assignment_verbatim": "Si-O-Si bonds [biogenic silica]"
           },
           {
-            "obs_id": "OBS08914",
+            "obs_id": "OBS08906",
             "cite_key": "Cao26",
             "doi": "10.3390/nano16211374",
             "year": 2026,
@@ -26078,7 +26073,7 @@
             "assignment_verbatim": "Si–O bending [Silica-related bonding vibration]"
           },
           {
-            "obs_id": "OBS07778",
+            "obs_id": "OBS07770",
             "cite_key": "Sha25",
             "doi": "10.1186/s13065-024-01363-4",
             "year": 2025,
@@ -26090,7 +26085,7 @@
             "assignment_verbatim": "Si–O bending vibrations"
           },
           {
-            "obs_id": "OBS07963",
+            "obs_id": "OBS07955",
             "cite_key": "Ste25",
             "doi": "10.3390/ma18163914",
             "year": 2025,
@@ -26102,7 +26097,7 @@
             "assignment_verbatim": "stretching vibration of Mn-O [39]"
           },
           {
-            "obs_id": "OBS06435",
+            "obs_id": "OBS06427",
             "cite_key": "Ama24",
             "doi": "10.1007/s11356-024-35594-8",
             "year": 2024,
@@ -26205,7 +26200,7 @@
             "assignment_verbatim": "The region between 1,450 to 1,300 cm-1 was omitted. According to literature, this region exhibits a high molecular coupling, which makes the area quite complex, involving a superposition of several mo"
           },
           {
-            "obs_id": "OBS08948",
+            "obs_id": "OBS08940",
             "cite_key": "Mar26a",
             "doi": "10.3390/polym18131600",
             "year": 2026,
@@ -26217,7 +26212,7 @@
             "assignment_verbatim": "Skeletal bending or metal–oxygen vibrations [Possibly weak lattice or inorganic vibrations]"
           },
           {
-            "obs_id": "OBS07608",
+            "obs_id": "OBS07600",
             "cite_key": "Ela25",
             "doi": "10.1038/s41598-025-30302-z",
             "year": 2025,
@@ -26229,7 +26224,7 @@
             "assignment_verbatim": "C–H bending [Vibrations in alkanes, alkynes, or aromatic compounds are attributed to characteristic interactions]"
           },
           {
-            "obs_id": "OBS07830",
+            "obs_id": "OBS07822",
             "cite_key": "Loz25",
             "doi": "10.3390/biology14080935",
             "year": 2025,
@@ -26241,7 +26236,7 @@
             "assignment_verbatim": "Skeletal deformation, out-of-plane ring torsion"
           },
           {
-            "obs_id": "OBS05549",
+            "obs_id": "OBS05545",
             "cite_key": "Sha23a",
             "doi": "10.1038/s41598-023-41446-1",
             "year": 2023,
@@ -26253,7 +26248,7 @@
             "assignment_verbatim": "C–H out-of-plane stretching"
           },
           {
-            "obs_id": "OBS05550",
+            "obs_id": "OBS05546",
             "cite_key": "Sha23a",
             "doi": "10.1038/s41598-023-41446-1",
             "year": 2023,
@@ -26265,7 +26260,7 @@
             "assignment_verbatim": "C–H out-of-plane stretching"
           },
           {
-            "obs_id": "OBS05551",
+            "obs_id": "OBS05547",
             "cite_key": "Sha23a",
             "doi": "10.1038/s41598-023-41446-1",
             "year": 2023,
@@ -26277,7 +26272,7 @@
             "assignment_verbatim": "C–H out-of-plane stretching"
           },
           {
-            "obs_id": "OBS05554",
+            "obs_id": "OBS05550",
             "cite_key": "Sha23a",
             "doi": "10.1038/s41598-023-41446-1",
             "year": 2023,
@@ -28855,7 +28850,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Scientific Reports, 2023).",
       "sampling_mode": "ATR",
       "feedstock_class": "softwood",
-      "observation_count": 4,
+      "observation_count": 3,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -34282,7 +34277,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Scientific Reports, 2018).",
       "sampling_mode": "mixed_KBr_DRIFTS",
       "feedstock_class": "lignocellulosic_general",
-      "observation_count": 17,
+      "observation_count": 16,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -34731,7 +34726,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Materials, 2022).",
       "sampling_mode": "ATR",
       "feedstock_class": "lignocellulosic_general",
-      "observation_count": 7,
+      "observation_count": 6,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -39601,7 +39596,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Polymers, 2021).",
       "sampling_mode": "unspecified",
       "feedstock_class": "lignocellulosic_general",
-      "observation_count": 8,
+      "observation_count": 10,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -40000,7 +39995,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Scientific Reports, 2019).",
       "sampling_mode": "KBr",
       "feedstock_class": "softwood",
-      "observation_count": 20,
+      "observation_count": 19,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -42129,7 +42124,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Molecules, 2019).",
       "sampling_mode": "ATR",
       "feedstock_class": "lignocellulosic_general",
-      "observation_count": 40,
+      "observation_count": 39,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -45602,7 +45597,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Plants, 2023).",
       "sampling_mode": "ATR-Diamond",
       "feedstock_class": "hardwood",
-      "observation_count": 19,
+      "observation_count": 17,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -46361,7 +46356,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Scientific Reports, 2023).",
       "sampling_mode": "ATR",
       "feedstock_class": "hardwood",
-      "observation_count": 11,
+      "observation_count": 10,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -48365,7 +48360,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (Molecules, 2020).",
       "sampling_mode": "unspecified",
       "feedstock_class": "nutshell_fruit_stone",
-      "observation_count": 38,
+      "observation_count": 39,
       "topic_tags": [
         "biomass",
         "ftir"
@@ -51132,7 +51127,7 @@
       "verified_scope_tr": "Aktif-SCIE hakemli lignoselulozik biyokutle FTIR calismasi (BMC Plant Biology, 2022).",
       "sampling_mode": "KBr",
       "feedstock_class": "isolated_lignocellulosic_polymer",
-      "observation_count": 27,
+      "observation_count": 24,
       "topic_tags": [
         "biomass",
         "ftir"

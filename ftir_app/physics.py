@@ -1,4 +1,4 @@
-"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.3.
+"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.4.
 
 Implements first-principles optical and chemometric utilities using Python 3.9+ stdlib only:
   1. compute_phase_simplex: Universal bounded 3-axis vibrational phase simplex
@@ -355,14 +355,18 @@ def _estimate_quant_noise_fp(
 
 
 # ---------------------------------------------------------------------------
-# 1. Universal Bounded 3-Axis Vibrational Phase Simplex
+# 1. Universal Bounded 3-Axis Vibrational Phase Space (Unit Cube [0, 1]^3)
 # ---------------------------------------------------------------------------
 
 
 def compute_phase_simplex(
     points: Sequence[Sequence[float]], y_mode: str = "absorbance"
 ) -> Dict[str, Any]:
-    """Compute bounded 3-axis phase coordinates (Phi_L/C, Phi_cond, Phi_C=O) in [0, 1]^3.
+    """Compute bounded 3-axis phase coordinates (Phi_L/C, Phi_cond, Phi_C=O) in the unit cube [0, 1]^3.
+
+    Note: The three axes have distinct denominators and map onto the bounded unit cube [0, 1]^3
+    (not a compositional simplex summing to 1). Function name retained for API backward compatibility
+    alongside the alias ``compute_phase_cube``.
 
     - Phi_L/C  = A_1510 / (A_1510 + A_1158)         (Delignification / fungal decay axis)
     - Phi_cond = A_1600 / (A_1600 + A_1510 + A_1158) (Aromatic condensation / charring axis)
@@ -375,8 +379,8 @@ def compute_phase_simplex(
             "phi_cond": None,
             "phi_co": None,
             "regime_code": "insufficient_range",
-            "regime_en": "Insufficient spectral coverage for phase simplex",
-            "regime_tr": "Faz simpleksi için spektral kapsam yetersiz",
+            "regime_en": "Insufficient spectral coverage for 3-axis phase space",
+            "regime_tr": "3-eksenli faz uzayı için spektral kapsam yetersiz",
             "components": {},
         }
 
@@ -394,8 +398,8 @@ def compute_phase_simplex(
             "phi_cond": None,
             "phi_co": None,
             "regime_code": "outside_fingerprint_window",
-            "regime_en": "Spectrum does not span 1122-1785 cm-1 required for 3-axis phase simplex",
-            "regime_tr": "Spektrum 3-eksenli faz simpleksi için gereken 1122–1785 cm⁻¹ aralığını kapsamıyor",
+            "regime_en": "Spectrum does not span 1122-1785 cm-1 required for 3-axis phase space",
+            "regime_tr": "Spektrum 3-eksenli faz uzayı için gereken 1122–1785 cm⁻¹ aralığını kapsamıyor",
             "components": {},
         }
 
@@ -460,6 +464,9 @@ def compute_phase_simplex(
             "wn_1735": round(x1735, 1) if x1735 is not None else None,
         },
     }
+
+
+compute_phase_cube = compute_phase_simplex
 
 
 # ---------------------------------------------------------------------------
@@ -751,6 +758,32 @@ def compute_loi_star(
             "kararsız oran şişmesini önlemek için LOI ve LOI* bastırıldı. TCI veya daha yüksek SNR ölçümü kullanın."
             % (a897 or 0.0, eps_897)
         )
+    elif not valid_897:
+        warning = True
+        warning_code = "weak_897_denominator"
+        reason_en = (
+            "Cellulose 897 cm-1 beta-glycosidic peak is absent, monotonic, or below the local baseline/noise floor "
+            "(A897 = %.4f < %.4f); LOI and LOI* are suppressed to prevent unstable denominator blow-up."
+            % (a897 or 0.0, eps_897)
+        )
+        reason_tr = (
+            "Selüloz 897 cm⁻¹ β-glikozidik piki eksik, monoton veya yerel taban/gürültü eşiğinin altında "
+            "(A897 = %.4f < %.4f); kararsız payda şişmesini önlemek için LOI ve LOI* bastırıldı."
+            % (a897 or 0.0, eps_897)
+        )
+    elif not valid_1429:
+        warning = True
+        warning_code = "weak_1429_band"
+        reason_en = (
+            "Cellulose/lignin ~1429 cm-1 peak lacks a valid interior maximum above the local baseline floor "
+            "(A1429 = %.4f < %.4f); LOI and LOI* are suppressed."
+            % (a1429 or 0.0, eps)
+        )
+        reason_tr = (
+            "Selüloz/lignin ~1429 cm⁻¹ piki yerel taban eşiği üzerinde geçerli bir iç maksimum oluşturmuyor "
+            "(A1429 = %.4f < %.4f); LOI ve LOI* bastırıldı."
+            % (a1429 or 0.0, eps)
+        )
     elif loi is not None and loi_star is not None and lignin_frac_1429 is not None:
         if lignin_frac_1429 >= 0.20:
             warning = True
@@ -780,6 +813,7 @@ def compute_loi_star(
         "calcite_712_support": calcite_712_support,
         "non_cellulosic_domain": non_cellulosic_domain,
         "weak_897_denominator": bool(weak_quantized_897 or carbonate_overwhelms_897 or not valid_897),
+        "weak_1429_band": bool(not valid_1429),
         "loi_inversion_warning": warning,
         "warning_code": warning_code,
         "warning_en": reason_en,
@@ -955,20 +989,33 @@ def inverse_fresnel_kk_atr(
             val = ys[j]
         a_obs.append(val)
 
-    # Subtract minimum floor BEFORE non-negative clamping so negative-baseline peaks are preserved
-    floor = min(a_obs)
+    # Guard against non-TIR optical geometry before running ATR phase retrieval
+    th = math.radians(theta_deg)
+    sin_t = math.sin(th)
+    cos_t = math.cos(th)
+    if n1 <= 0.0 or sin_t <= 0.0 or cos_t <= 0.0 or n_inf >= (n1 * sin_t - 1e-6):
+        return {
+            "available": False,
+            "applicable": False,
+            "reason": (
+                "Non-TIR ATR geometry: background index n_inf (%.3f) must be strictly below "
+                "n1*sin(theta) (%.3f) for total internal reflection." % (n_inf, n1 * sin_t)
+            ),
+        }
+
+    # Subtract robust 2nd-percentile floor so global negative baselines are preserved while
+    # isolated negative edge glitches / baseline dips cannot artificially lift the entire spectrum
+    sorted_obs = sorted(a_obs)
+    floor = sorted_obs[max(0, int(0.02 * grid_n))]
     a_net = [max(0.0, v - floor) for v in a_obs]
     a_max = max(a_net)
     if a_max < 1e-6:
-        return {"available": False, "reason": "Flat absorbance signal."}
+        return {"available": False, "applicable": False, "reason": "Flat absorbance signal."}
 
     # Exact Bertie-Eysel / Yamamoto-Ishida complex-reflectivity KK inversion (unscaled physical A_ATR)
     high_abs_warning = bool(a_max > 0.60)
     a_target = [min(3.0, v) for v in a_net]
 
-    th = math.radians(theta_deg)
-    sin_t = math.sin(th)
-    cos_t = math.cos(th)
     n1_sq_sin2 = (n1 * sin_t) ** 2
     n1_cos = n1 * cos_t
     # Lossless TIR baseline phase phi_s,inf for real background refractive index n_inf
@@ -979,14 +1026,18 @@ def inverse_fresnel_kk_atr(
     phi_inf = cmath.phase(rs_inf)
 
     r_obs = [max(1e-6, min(1.0, 10.0 ** (-a))) for a in a_target]
-    # Near 45 deg, Rp ~ Rs^2, so R_unpol = 0.5*(Rs + Rs^2) -> analytical initial Rs
+    # By Abeles' optical identity at theta = 45 deg, r_p === r_s^2 (R_p === R_s^2) holds identically
+    # for all complex n_2, so R_unpol = 0.5*(R_s + R_s^2) yields the EXACT s-reflectance in one pass.
+    # For off-45-degree angles, iterative unpolarized s/p re-partitioning converges the coupling.
     rs2 = [max(1e-6, min(1.0, 0.5 * (-1.0 + math.sqrt(1.0 + 8.0 * r)))) for r in r_obs]
     k_est = [0.0] * grid_n
 
-    iters = max(4, min(12, int(n_iter)))
-    for _ in range(iters):
+    is_abeles_45 = abs(theta_deg - 45.0) < 1e-6
+    iters = 1 if is_abeles_45 else max(2, min(12, int(n_iter)))
+    for it in range(iters):
         h_lnr = _hilbert_transform_padded([0.5 * math.log(r) for r in rs2])
         rs2_next: List[float] = []
+        need_next = (it + 1) < iters
         for i in range(grid_n):
             phi = phi_inf + h_lnr[i]
             rs_c = cmath.rect(math.sqrt(rs2[i]), phi)
@@ -1002,18 +1053,20 @@ def inverse_fresnel_kk_atr(
             k2 = max(0.0, nk.imag)
             k_est[i] = k2
 
-            eps_c = complex(n2, k2) ** 2
-            qz_c = cmath.sqrt(eps_c - n1_sq_sin2)
-            if qz_c.imag < 0.0:
-                qz_c = -qz_c
-            rs_m = (n1_cos - qz_c) / (n1_cos + qz_c)
-            rp_m = (eps_c * cos_t - n1 * qz_c) / (eps_c * cos_t + n1 * qz_c)
-            rs_m2 = abs(rs_m) ** 2
-            rp_m2 = abs(rp_m) ** 2
-            r_m = 0.5 * (rs_m2 + rp_m2)
-            ratio = rs_m2 / max(1e-9, r_m)
-            rs2_next.append(max(1e-6, min(1.0, r_obs[i] * ratio)))
-        rs2 = rs2_next
+            if need_next:
+                eps_c = complex(n2, k2) ** 2
+                qz_c = cmath.sqrt(eps_c - n1_sq_sin2)
+                if qz_c.imag < 0.0:
+                    qz_c = -qz_c
+                rs_m = (n1_cos - qz_c) / (n1_cos + qz_c)
+                rp_m = (eps_c * cos_t - n1 * qz_c) / (eps_c * cos_t + n1 * qz_c)
+                rs_m2 = abs(rs_m) ** 2
+                rp_m2 = abs(rp_m) ** 2
+                r_m = 0.5 * (rs_m2 + rp_m2)
+                ratio = rs_m2 / max(1e-9, r_m)
+                rs2_next.append(max(1e-6, min(1.0, r_obs[i] * ratio)))
+        if need_next:
+            rs2 = rs2_next
 
     # Transmission-equivalent absorbance A_KBr_eq(nu) ~ nu * k(nu), rescaled to observed peak scale
     a_corr_raw = [(grid_x[i] / 1000.0) * k_est[i] for i in range(grid_n)]
@@ -1079,6 +1132,7 @@ def inverse_fresnel_kk_atr(
             "theta_deg": theta_deg,
             "n_inf": n_inf,
             "n_iter": iters,
+            "abeles_exact_45": is_abeles_45,
             "grid_n": grid_n,
             "grid_step_cm1": round(step, 3),
         },
@@ -1288,18 +1342,30 @@ def detect_dark_matter_bands(
 
 _LINTER_CO2_MIS_RE = re.compile(r"(c\s*[≡#]\s*c|alkyne|alkin|c\s*[≡#]\s*n|nitrile|nitril|si[-–]h|silane|silan|c\s*=\s*o\s+(?:stretch|geril)|ketene|keten|isocyanate|izosiyanat|isothiocyanate)", re.I)
 _LINTER_CO2_RAW_RE = re.compile(r"(o\s*=\s*c\s*=\s*o|carbon\s+dioxide|karbondioksit|\bco2\b)", re.I)
+_LINTER_CO2_CAPTURE_RE = re.compile(r"(captur|adsorb|sorpt|sequest|yakala|tutma|desorb|uptake|chemisorb|physisorb)", re.I)
 _LINTER_ART_OK_RE = re.compile(r"(artifact|artefakt|background|arka\s*plan|atmospher|atmosfer|noise|g[uü]r[uü]lt[uü]|diamond|elmas|contamin|kirlen)", re.I)
 _LINTER_DIAM_RE = re.compile(r"(alkyne|alkin|c\s*[≡#]\s*c|metal\s+carbon\w*|isothiocyanate|izosiyanat|n\s*=\s*c\s*=\s*s|carbodiimide|karbodiimid|allene|allen|c\s*[≡#]\s*n|\bco2\b)", re.I)
+_LINTER_NITRILE_OK_RE = re.compile(r"(cyanoethyl|\bpan\b|polyacrylonitrile|acrylonitrile|nitrile[- ]?graft|cyano[- ]?modif|cyano[- ]?group)", re.I)
 _LINTER_CH_STRETCH_RE = re.compile(r"(?:c[-–−]h\s+(?:asym\w*\s+|sym\w*\s+|asimetrik\s+|simetrik\s+|alifatik\s+)?(?:stretch|geril\w*)|(?:stretch\w*|geril\w*)\s+(?:of\s+)?c[-–−]h)", re.I)
 _LINTER_OH_STRETCH_RE = re.compile(r"(?:(?<!c[-–−])o[-–−]h\s+(?:stretch|geril\w*)|(?:hydroxyl|hidroksil)\s+(?:stretch|geril\w*))", re.I)
+_LINTER_OH_COMPARE_RE = re.compile(r"(compare|versus|\bvs\.?\b|instead\s+of|rather\s+than|not\s+o[-–−]h|shifted\s+from)", re.I)
 _LINTER_MULTI_PEAK_RE = re.compile(r"\b(?:2[5-9]\d{2}|3\d{3})\b")
 _LINTER_SYR_RE = re.compile(r"\bsyringyl\b|\bsiringil\b|\bs[-–]ring\b|\bs[-–]lignin\b|\bs[-–]halka\w*", re.I)
 _LINTER_METHOXY_CEL_RE = re.compile(r"(?:methox\w*|metoksil\w*).*(?:cellulose|sel[uü]loz)|(?:cellulose|sel[uü]loz).*(?:methox\w*|metoksil\w*)", re.I)
+_LINTER_METHOXY_EX_RE = re.compile(r"(lignin|syringyl|guaiacyl|\bs[-–]unit|\bg[-–]unit|\bh[-–]unit|\bs[-–]ring|\bg[-–]ring|aromatic|aromatik|methyl\s*cellulos|hydroxypropyl|ethyl\s*cellulos)", re.I)
 _LINTER_CEL_ESTER_RE = re.compile(r"\b(?:cellulose|sel[uü]loz\w*)\b", re.I)
-_LINTER_CEL_ESTER_EX_RE = re.compile(r"(hemicellulos|hemisel[uü]loz|lignin|pectin|pektin|oxid|oksit|acetyl|asetil|holocellulos|holosel[uü]loz|esterif|esterle[sş]|xylan|ksilan|wax|mum|lipid|lipit|carboxy|karboksi|tempo|succin|graft|maleat|phthal)", re.I)
+_LINTER_CEL_ESTER_EX_RE = re.compile(r"(hemicellulos|hemisel[uü]loz|lignin|pectin|pektin|oxid|oksit|acetyl|asetil|acetat|asetat|nitrat|benzoylat|dialdehyd|keton|aldehyd|carboxymethyl|\bcmc\b|holocellulos|holosel[uü]loz|esterif|esterle[sş]|xylan|ksilan|wax|mum|lipid|lipit|carboxy|karboksi|tempo|tocnf|succin|graft|maleat|phthal|modif|derivati|crosslink)", re.I)
 _LINTER_FAIX_TYPO_RE = re.compile(r"(hgs\s+lignin|conj\w*\s+ester|konjuge\s+ester)", re.I)
 _LINTER_OMe_MUTATION_RE = re.compile(r"(?:ch3.*stretch.*(?<!not\s)in\s+ome|(?<!not\s)stretch\w*\s+in\s+ome|och3.*phen\w*\s+o[-–−]h\s+stretch)", re.I)
+_LINTER_LIGNIN1510_WRONG_RE = re.compile(r"(c\s*=\s*o|carbonyl|karbonil|\bamide\b|\bamid\b|\bamine\b|\bamin\b|\bn[-–−]h\b)", re.I)
+_LINTER_LIGNIN1510_OK_RE = re.compile(r"(aromatic|aromatik|skeletal|iskelet|c\s*=\s*c|\bring\b|halka|protein|chitin|kitin|chitosan|kitosan|algae|\balg\b|sludge|[çc]amur|manure|g[üu]bre|urea|[üu]re|amino|n[- ]?doped|ammon|peptide|peptit|collagen|nitrogen)", re.I)
+_LINTER_CARB_CO_WRONG_RE = re.compile(r"(\bc\s*=\s*o\b|carbonyl|karbonil)", re.I)
+_LINTER_CARB_CO_OK_RE = re.compile(r"(c[-–−]o(?!\s*=)|ester\s+c[-–−]o|ether)", re.I)
 _LINTER_WN_HDR_RE = re.compile(r"(wavenumber|cm\s*-?\s*1|dalga|freq|band\s*pos|peak\s*pos|\bwn\b|ν)", re.I)
+_LINTER_ASSIGN_HDR_RE = re.compile(r"(assign|band\s*assign|functional|group|vibration|description|verbatim|atama|grup|a[çc][ıi]klama)", re.I)
+_LINTER_MODE_HDR_RE = re.compile(r"(sampling|opt\w*\s*mode|^\s*mode\s*$|method|y[öo]ntem)", re.I)
+_LINTER_META_HDR_RE = re.compile(r"(sampling|opt\w*\s*mode|^\s*mode\s*$|method|correct|audit|cite|doi|journal|year|locator|category|severity|\bref\b|reference|source|citation|note|remark|comment|id$|y[öo]ntem)", re.I)
+_LINTER_PURE_MODE_VAL_RE = re.compile(r"^(?:atr(?:[-\s]*(?:diamond|znse|ge|ftir))?|diamond\s*atr|kbr(?:\s*pellet)?|drifts|transmission|gas[-\s]*phase(?:[-\s]*transmission)?|unspecified|n/?a)$", re.I)
 _LINTER_RANGE_RE = re.compile(r"(?<![.\d])(\d{3,4}(?:\.\d+)?)\s*(?:[-–−]|to)\s*(\d{3,4}(?:\.\d+)?)(?![.\d])", re.I)
 
 
@@ -1372,18 +1438,34 @@ def audit_ftir_peak_table(
         if parts and len(parts) >= 2:
             raw_rows.append((idx, parts))
 
-    # Determine wavenumber column across multi-column tables (e.g. | # | Wavenumber | Band | Assignment | Ref |)
+    # Determine wavenumber, assignment, mode, and metadata columns across multi-column tables
     wn_col: Optional[int] = None
+    assign_col: Optional[int] = None
+    mode_col: Optional[int] = None
+    meta_cols: set = set()
+    has_header = False
     if raw_rows:
         max_cols = max(len(p) for _, p in raw_rows)
         first_parts = raw_rows[0][1]
         for ci, cell in enumerate(first_parts):
-            if _LINTER_WN_HDR_RE.search(cell):
+            if _LINTER_WN_HDR_RE.search(cell) and wn_col is None:
                 wn_col = ci
-                break
+                has_header = True
+            elif _LINTER_ASSIGN_HDR_RE.search(cell) and not re.search(r"correct", cell, re.I) and assign_col is None:
+                assign_col = ci
+                has_header = True
+            elif _LINTER_MODE_HDR_RE.search(cell) and mode_col is None:
+                mode_col = ci
+                meta_cols.add(ci)
+                has_header = True
+            elif _LINTER_META_HDR_RE.search(cell):
+                meta_cols.add(ci)
+                has_header = True
         if wn_col is None:
             best_score = -1.0
             for ci in range(max_cols):
+                if ci in meta_cols or ci == assign_col:
+                    continue
                 wns_in_col: List[float] = []
                 for _, parts in raw_rows:
                     if ci < len(parts):
@@ -1399,34 +1481,52 @@ def audit_ftir_peak_table(
                     best_score = score_c
                     wn_col = ci
 
-    parsed_rows: List[Tuple[int, float, str, bool]] = []
-    for row_no, parts in raw_rows:
+    parsed_rows: List[Tuple[int, float, str, bool, str]] = []
+    start_idx = 1 if (has_header and raw_rows and (wn_col is None or _extract_wn_cell(raw_rows[0][1][wn_col])[0] is None)) else 0
+    for row_no, parts in raw_rows[start_idx:]:
         wn_val: Optional[float] = None
         is_rng = False
         used_ci = wn_col
         if wn_col is not None and wn_col < len(parts):
             wn_val, is_rng = _extract_wn_cell(parts[wn_col])
-        if wn_val is None:
+        if wn_val is None and not has_header:
             for ci, cell in enumerate(parts):
+                if ci in meta_cols or ci == assign_col:
+                    continue
                 cand, cand_rng = _extract_wn_cell(cell)
                 if cand is not None:
                     wn_val, is_rng, used_ci = cand, cand_rng, ci
                     break
         if wn_val is None:
             continue
-        text_cells = [
-            p.strip()
-            for ci, p in enumerate(parts)
-            if ci != used_ci and p.strip() and not re.fullmatch(r"\d{1,4}(?:\.\d+)?", p.strip())
-        ]
-        assign = " | ".join(text_cells)
+
+        row_mode = ""
+        if mode_col is not None and mode_col < len(parts):
+            row_mode = parts[mode_col].strip().lower()
+
+        if assign_col is not None and assign_col < len(parts) and assign_col != used_ci:
+            assign = parts[assign_col].strip()
+        else:
+            text_cells: List[str] = []
+            for ci, p in enumerate(parts):
+                ps = p.strip()
+                if ci == used_ci or ci in meta_cols or not ps:
+                    continue
+                if re.fullmatch(r"\d{1,4}(?:\.\d+)?", ps):
+                    continue
+                if _LINTER_PURE_MODE_VAL_RE.fullmatch(ps):
+                    if not row_mode:
+                        row_mode = ps.lower()
+                    continue
+                text_cells.append(ps)
+            assign = " | ".join(text_cells)
         if len(assign) < 3:
             continue
-        parsed_rows.append((row_no, wn_val, assign, is_rng))
+        parsed_rows.append((row_no, wn_val, assign, is_rng, row_mode))
 
     flags: List[Dict[str, Any]] = []
     sm = (sampling_mode or "unspecified").strip().lower()
-    is_kbr_mode = "kbr" in sm or "trans" in sm
+    is_kbr_global = "kbr" in sm or "trans" in sm
     fc = (feedstock_hint or "").strip().lower()
     is_softwood = any(k in fc for k in ("softwood", "wood_softwood_g", "pine", "spruce", "fir", "çam", "ladin", "göknar", "iğne"))
 
@@ -1435,7 +1535,8 @@ def audit_ftir_peak_table(
     round05 = 0
     non_range_rows = 0
 
-    for row_no, wn, assign, is_rng in parsed_rows:
+    for row_no, wn, assign, is_rng, row_mode in parsed_rows:
+        is_kbr_mode = is_kbr_global or ("kbr" in row_mode or "trans" in row_mode)
         if not is_rng:
             non_range_rows += 1
             if int(round(wn)) % 5 == 0:
@@ -1447,14 +1548,14 @@ def audit_ftir_peak_table(
 
         # Rule 1: CO2 artifact region (2280-2420 cm-1)
         if 2280.0 <= wn <= 2420.0 and not _LINTER_ART_OK_RE.search(assign):
-            if _LINTER_CO2_MIS_RE.search(assign):
+            if _LINTER_CO2_MIS_RE.search(assign) and not _LINTER_NITRILE_OK_RE.search(assign):
                 flags.append({
                     "row": row_no, "wn_cm1": wn, "severity": "high", "code": "CO2_ARTIFACT_MISASSIGNED",
                     "assignment": assign,
                     "message_en": "2380-2310 cm-1 is atmospheric CO2 antisymmetric stretching, not an organic alkyne/nitrile/Si-H/carbonyl group.",
                     "message_tr": "2380–2310 cm⁻¹ atmosferik CO₂ asimetrik gerilmesidir; organik alkin/nitril/Si–H/karbonil değildir.",
                 })
-            elif _LINTER_CO2_RAW_RE.search(assign):
+            elif _LINTER_CO2_RAW_RE.search(assign) and not _LINTER_CO2_CAPTURE_RE.search(assign):
                 flags.append({
                     "row": row_no, "wn_cm1": wn, "severity": "medium", "code": "CO2_UNSUBTRACTED",
                     "assignment": assign,
@@ -1463,7 +1564,13 @@ def audit_ftir_peak_table(
                 })
 
         # Rule 2: Diamond ATR 2-phonon window (1860-2279 cm-1)
-        if 1860.0 <= wn <= 2279.0 and not is_kbr_mode and _LINTER_DIAM_RE.search(assign) and not _LINTER_ART_OK_RE.search(assign):
+        if (
+            1860.0 <= wn <= 2279.0
+            and not is_kbr_mode
+            and _LINTER_DIAM_RE.search(assign)
+            and not _LINTER_ART_OK_RE.search(assign)
+            and not _LINTER_NITRILE_OK_RE.search(assign)
+        ):
             flags.append({
                 "row": row_no, "wn_cm1": wn, "severity": "high", "code": "DIAMOND_ATR_2PHONON",
                 "assignment": assign,
@@ -1480,8 +1587,13 @@ def audit_ftir_peak_table(
                 "message_tr": "C–H gerilmesi 3100–2800 cm⁻¹ aralığındadır; 1800 cm⁻¹ altındaki bantlar C–H eğilme/deformasyon modlarıdır.",
             })
 
-        # Rule 4: O-H stretching below 2500 cm-1 (excluding C-OH and multi-peak text)
-        if wn < 2500.0 and _LINTER_OH_STRETCH_RE.search(assign) and not _LINTER_MULTI_PEAK_RE.search(assign):
+        # Rule 4: O-H stretching below 2500 cm-1 (excluding C-OH, comparative notes, and multi-peak text)
+        if (
+            wn < 2500.0
+            and _LINTER_OH_STRETCH_RE.search(assign)
+            and not _LINTER_MULTI_PEAK_RE.search(assign)
+            and not _LINTER_OH_COMPARE_RE.search(assign)
+        ):
             flags.append({
                 "row": row_no, "wn_cm1": wn, "severity": "high", "code": "OH_STRETCH_BELOW_2500",
                 "assignment": assign,
@@ -1498,8 +1610,12 @@ def audit_ftir_peak_table(
                 "message_tr": "İğne yapraklı (softwood) lignini neredeyse tamamen guaiasil (G-tipi) yapısındadır; saf softwood için siringil (S) ataması kimyasal olarak geçersizdir.",
             })
 
-        # Rule 6: Cellulose + methoxyl impossibility
-        if 1310.0 <= wn <= 1355.0 and _LINTER_METHOXY_CEL_RE.search(assign) and "lignin" not in assign.lower():
+        # Rule 6: Cellulose + methoxyl impossibility (exempting lignin / S,G-units / methylcellulose)
+        if (
+            1310.0 <= wn <= 1355.0
+            and _LINTER_METHOXY_CEL_RE.search(assign)
+            and not _LINTER_METHOXY_EX_RE.search(assign)
+        ):
             flags.append({
                 "row": row_no, "wn_cm1": wn, "severity": "high", "code": "METHOXY_IN_CELLULOSE",
                 "assignment": assign,
@@ -1507,7 +1623,7 @@ def audit_ftir_peak_table(
                 "message_tr": "Doğal selüloz metoksil grubu içermez (~1335 cm⁻¹ selüloz C–O–H düzlem içi eğilmesidir).",
             })
 
-        # Rule 7: Native cellulose ester C=O at 1720-1755
+        # Rule 7: Native cellulose ester C=O at 1720-1755 (exempting modified/oxidized/esterified celluloses)
         if 1720.0 <= wn <= 1755.0 and _LINTER_CEL_ESTER_RE.search(assign) and not _LINTER_CEL_ESTER_EX_RE.search(assign):
             flags.append({
                 "row": row_no, "wn_cm1": wn, "severity": "medium", "code": "NATIVE_CELLULOSE_CARBONYL_1740",
@@ -1530,6 +1646,33 @@ def audit_ftir_peak_table(
                 "assignment": assign,
                 "message_en": "Known citation-chain mutation: ~1370 cm-1 is aliphatic C-H bending (not stretching) in CH3 (not in OMe) and phenolic O-H bending.",
                 "message_tr": "Bilinen atıf-zinciri mutasyonu: ~1370 cm⁻¹ CH₃ (OMe değil) alifatik C–H eğilmesi ve fenolik O–H eğilmesidir (gerilme değil).",
+            })
+
+        # Rule 9: Lignin ~1510 cm-1 aromatic skeletal band misassigned as C=O / amide / amine
+        if (
+            1495.0 <= wn <= 1525.0
+            and _LINTER_LIGNIN1510_WRONG_RE.search(assign)
+            and not _LINTER_LIGNIN1510_OK_RE.search(assign)
+            and not _LINTER_LIGNIN1510_OK_RE.search(fc)
+        ):
+            flags.append({
+                "row": row_no, "wn_cm1": wn, "severity": "high", "code": "LIGNIN_1510_WRONG_BOND",
+                "assignment": assign,
+                "message_en": "~1510 cm-1 in lignocellulose is lignin aromatic skeletal C=C ring stretching, not a carbonyl C=O or amide/amine band (unless explicitly N-rich/proteinaceous).",
+                "message_tr": "Lignoselülozda ~1510 cm⁻¹ lignin aromatik iskelet C=C halka gerilmesidir; karbonil C=O veya amid/amin değildir.",
+            })
+
+        # Rule 10: Carbohydrate C-O (~1020-1070 cm-1) misprinted as C=O carbonyl
+        if (
+            1020.0 <= wn <= 1070.0
+            and _LINTER_CARB_CO_WRONG_RE.search(assign)
+            and not _LINTER_CARB_CO_OK_RE.search(assign)
+        ):
+            flags.append({
+                "row": row_no, "wn_cm1": wn, "severity": "high", "code": "CARB_CO_AS_CARBONYL",
+                "assignment": assign,
+                "message_en": "1020-1070 cm-1 is carbohydrate C-O single-bond stretching, not a C=O carbonyl stretch (~1740-1650 cm-1).",
+                "message_tr": "1020–1070 cm⁻¹ karbonhidrat C–O tek bağ gerilmesidir; C=O karbonil gerilmesi (~1740–1650 cm⁻¹) değildir.",
             })
 
     # Table-level metadata & rounding diagnostics

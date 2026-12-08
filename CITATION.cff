@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use EZFTIR or EZFTIR DB in your research, please cite the software as below."
+type: software
+title: "EZFTIR: Physics-guided open-source software and verified spectral database for reproducible biomass FTIR analysis"
+version: "0.4.4"
+date-released: "2026-12-08"
+license: MIT
+repository-code: "https://github.com/mehmetsolakedu/EzFTIR"
+url: "https://ftir.mehmetsolak.cc"
+authors:
+  - family-names: Solak
+    given-names: Mehmet
+    email: mehmetsolak@siirt.edu.tr
+    affiliation: "Department of Biosystems Engineering, Siirt University, 56100 Siirt, Türkiye"
+    orcid: "https://orcid.org/0000-0002-0800-0334"
+keywords:
+  - FTIR spectroscopy
+  - lignocellulosic biomass
+  - Kramers-Kronig ATR correction
+  - cellulose crystallinity
+  - chemometrics software
+  - reproducible spectral auditing

@@ -185,7 +185,7 @@ def _settings(settings: Any, complete: bool, schema_version: int = SCHEMA_VERSIO
         raise ValueError("Invalid smoothing window in project settings.")
     if type(result["poly_order"]) is not int or result["poly_order"] not in VALID_POLY_ORDERS:
         raise ValueError("Invalid polynomial order in project settings.")
-    if result["window"] > 1 and result["poly_order"] == 3 and result["window"] < 7:
+    if result["window"] > 1 and result["poly_order"] == 3 and result["window"] < 11:
         raise ValueError("Cubic local polynomial requires window >= 11.")
     if result["peak_min_prominence"] is not None and (
         not _finite(result["peak_min_prominence"]) or float(result["peak_min_prominence"]) < 0

@@ -454,6 +454,8 @@ def main() -> None:
                 for np in added_ps:
                     if np in valid_profile_ids and np not in prof_set:
                         prof_set.append(np)
+        if bc["id"] == "BIO25" and "raw_lignocellulosic_general" not in prof_set:
+            prof_set.append("raw_lignocellulosic_general")
         bc["profiles"] = prof_set
         bands.append(bc)
 
@@ -1234,7 +1236,7 @@ def main() -> None:
 
     meta_kv = {
         "schema_version": DB_SCHEMA_VERSION,
-        "db_version": "4.0.3",
+        "db_version": "4.0.4",
         "built_utc": built_utc,
         "scope": "strictly_lignocellulosic_biomass",
         "license_code": "MIT",
@@ -1289,7 +1291,7 @@ def main() -> None:
 
     kb_meta = json.loads(json.dumps(kb_v1["meta"]))
     kb_meta.update({
-        "kb_version": "4.0.3",
+        "kb_version": "4.0.4",
         "schema_version": DB_SCHEMA_VERSION,
         "release_date": "2026-12-08",
         "built_utc": built_utc,
@@ -1427,7 +1429,7 @@ def main() -> None:
     assert all(ord(ch) < 128 for ch in bib_text), "Non-ASCII character leaked into BibTeX!"
     (DATA_DIR / "scie_biomass_ftir_sources.bib").write_text(bib_text, encoding="ascii")
 
-    print("\n=== EZFTIR DB v4.0.3 BUILD COMPLETE ===")
+    print("\n=== EZFTIR DB v4.0.4 BUILD COMPLETE ===")
     print("  SQLite file:", SQLITE_OUT, "(%.2f MiB, SHA256=%s)" % (SQLITE_OUT.stat().st_size / (1024 * 1024), db_sha[:16]))
     print("  Layer 1 Real Open-Access Spectra:", len(spectra_db_rows))
     print("  Layer 2 Active-SCIE Observations:", len(all_obs))

@@ -1,8 +1,8 @@
-"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.3.
+"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.4.
 
 Combines:
   - Unified spectrum normalization & peak-preserving curve downsampling
-  - Physics diagnostics (3-axis Phase Simplex, LOI*, Inverse Fresnel-KK ATR, Modality Hint, Dark Matter)
+  - Physics diagnostics (bounded 3-axis Phase Space [0,1]^3, LOI*, Inverse Fresnel-KK ATR, Modality Hint, Dark Matter)
   - Layer-1 2,238-spectrum 1st-derivative fingerprint matching with top-5 overlay curves
   - Layer-2 103-band Active-SCIE Knowledge Base annotation + corroboration + artifact guards
   - Bilingual (TR/EN) scientifically honest executive summary + CSV/Markdown/7-bit ASCII BibTeX exports.
@@ -33,8 +33,8 @@ CURATED_PRESETS: List[Dict[str, Any]] = [
         "spectrum_id": "SPEC0001",
         "title_en": "Avicel Cellulose (ATR .SPA)",
         "title_tr": "Avicel Selüloz (ATR .SPA)",
-        "subtitle_en": "Pure cellulose reference — demonstrates Fresnel-KK C-O recovery (1027 -> 1055 cm-1)",
-        "subtitle_tr": "Saf selüloz referansı — Fresnel–KK C–O kayma düzeltmesi (1027 → 1055 cm⁻¹)",
+        "subtitle_en": "Pure cellulose reference — demonstrates Fresnel-KK C-O recovery (1029.1 -> 1055.7 cm-1)",
+        "subtitle_tr": "Saf selüloz referansı — Fresnel–KK C–O kayma düzeltmesi (1029.1 → 1055.7 cm⁻¹)",
         "tag_en": "Cellulose / ATR",
         "tag_tr": "Selüloz / ATR",
     },
@@ -53,8 +53,8 @@ CURATED_PRESETS: List[Dict[str, Any]] = [
         "spectrum_id": "SPEC0075",
         "title_en": "Acetylated Pine (9% WPG)",
         "title_tr": "Asetillenmiş Çam (%9 WPG)",
-        "subtitle_en": "Esterified softwood — high carbonyl axis (Phi_C=O = 0.62) in Phase Simplex",
-        "subtitle_tr": "Esterleşmiş iğne yapraklı odun — Faz Simpleksinde yüksek karbonil ekseni",
+        "subtitle_en": "Esterified softwood — high carbonyl axis (Phi_C=O = 0.62) in 3-Axis Phase Space",
+        "subtitle_tr": "Esterleşmiş iğne yapraklı odun — 3-Eksenli Faz Uzayında yüksek karbonil ekseni",
         "tag_en": "Acetylated / C=O",
         "tag_tr": "Asetilasyon / C=O",
     },
@@ -308,19 +308,27 @@ def auto_select_kb_profile(
     elif regime == "lignin_enriched_or_decayed":
         selected = "wood_weathered_fungal_decay"
 
-    # When carbonate/calcite (1420+873 cm-1) is present, avoid profiles that exclude BIO25 (Calcite v3) or BIO46 (v2)
-    if has_carbonate and selected in (
-        DEFAULT_KB_PROFILE,
-        "wood_softwood_G",
-        "wood_hardwood_GS",
-        "cellulose_pretreated",
-        "isolated_lignin",
-        "wood_weathered_fungal_decay",
-        "alkali_acid_pretreated_biomass",
-        "olive_pomace_fruit_stones",
-        "nutshells_temperate",
-    ):
-        return "herbaceous_grass_HGS"
+    # When carbonate/calcite (1420+873 cm-1) is present, ensure calcite bands BIO25/BIO46 are
+    # included without relabeling woody/general lignocellulose as herbaceous grass:
+    # condensed/charred matrices -> pyrolysis_biochar_ash; others -> raw_lignocellulosic_general.
+    phi_cond_v = simplex.get("phi_cond")
+    if has_carbonate:
+        if (
+            regime in ("pyrolysis_biochar", "mineral_or_depleted_char", "thermochemical_hydrochar_torrefied")
+            or (phi_cond_v is not None and phi_cond_v >= 0.45)
+        ):
+            return "pyrolysis_biochar_ash"
+        if selected in (
+            "wood_softwood_G",
+            "wood_hardwood_GS",
+            "cellulose_pretreated",
+            "isolated_lignin",
+            "wood_weathered_fungal_decay",
+            "alkali_acid_pretreated_biomass",
+            "olive_pomace_fruit_stones",
+            "nutshells_temperate",
+        ):
+            return DEFAULT_KB_PROFILE
     return selected
 
 
@@ -403,7 +411,7 @@ def _build_markdown_reports(
             input_summary.get("peak_min_prominence", 0.02),
         ),
         "- **KB Profile:** `%s`" % input_summary["profile_used"],
-        "- **Phase Simplex:** Φ_L/C = `%s`, Φ_cond = `%s`, Φ_C=O = `%s` — *%s*" % (
+        "- **3-Axis Phase Space ([0,1]^3):** Φ_L/C = `%s`, Φ_cond = `%s`, Φ_C=O = `%s` — *%s*" % (
             _fmt_md_opt(simplex["phi_lc"]), _fmt_md_opt(simplex["phi_cond"]), _fmt_md_opt(simplex["phi_co"]), simplex["regime_en"],
         ),
         "- **Crystallinity Indices:** LOI = `%s`, LOI* = `%s`, TCI = `%s`" % (
@@ -466,7 +474,7 @@ def _build_markdown_reports(
             input_summary.get("peak_min_prominence", 0.02),
         ),
         "- **KB Profili:** `%s`" % input_summary["profile_used"],
-        "- **Faz Simpleksi:** Φ_L/C = `%s`, Φ_cond = `%s`, Φ_C=O = `%s` — *%s*" % (
+        "- **3-Eksenli Faz Uzayı ([0,1]³):** Φ_L/C = `%s`, Φ_cond = `%s`, Φ_C=O = `%s` — *%s*" % (
             _fmt_md_opt(simplex["phi_lc"]), _fmt_md_opt(simplex["phi_cond"]), _fmt_md_opt(simplex["phi_co"]), simplex["regime_tr"],
         ),
         "- **Kristallik İndeksleri:** LOI = `%s`, LOI* = `%s`, TCI = `%s`" % (
@@ -635,10 +643,11 @@ def run_quick_interpret(
         resolve_tied_plateaus=True,
     )
 
-    # 4. Inverse Fresnel-KK ATR preview (only physically applicable to uncorrected ATR or unspecified mode)
+    # 4. Inverse Fresnel-KK ATR preview (strictly opt-in when sampling mode is unspecified/inconclusive,
+    # so unlabeled KBr, DRIFTS, or gas-phase uploads are never artificially blue-shifted)
     fresnel_applicable = (
         kb_mode_hint not in ("kbr_transmission", "drifts", "atr_corrected")
-        and db_mode not in ("KBr", "DRIFTS", "Gas-Phase-Transmission")
+        and db_mode in ("ATR-Diamond", "ATR-ZnSe", "ATR-Ge")
     )
     if include_fresnel_kk and fresnel_applicable:
         kk_n1 = 4.00 if db_mode == "ATR-Ge" else (2.42 if db_mode == "ATR-ZnSe" else 2.40)
@@ -649,18 +658,21 @@ def run_quick_interpret(
                 fresnel_kk["points"], "absorbance", max_pts=450
             )
     else:
+        mode_lbl = db_mode if db_mode != "unspecified" else "unspecified / inconclusive"
         fresnel_kk = {
             "available": False,
             "applicable": False,
             "reason_en": (
-                "Inverse Fresnel-KK ATR correction is disabled for %s spectra because it applies only to "
-                "uncorrected ATR measurements; applying it to KBr, DRIFTS, or gas-phase spectra introduces artificial blue-shifts."
-                % db_mode
+                "Inverse Fresnel-KK ATR correction is disabled for %s spectra. Select ATR-Diamond, ATR-ZnSe, or "
+                "ATR-Ge explicitly if this spectrum was acquired in uncorrected ATR mode; running ATR inversion "
+                "on KBr, DRIFTS, or gas-phase spectra introduces artificial blue-shifts."
+                % mode_lbl
             ),
             "reason_tr": (
-                "Ters Fresnel–KK ATR düzeltmesi %s spektrumları için devre dışı bırakıldı; yalnızca düzeltilmemiş ATR "
-                "ölçümleri için fiziksel olarak geçerlidir (KBr, DRIFTS veya gaz fazında yapay mavi kayma üretir)."
-                % db_mode
+                "Ters Fresnel–KK ATR düzeltmesi %s spektrumları için kapalıdır. Spektrum düzeltilmemiş ATR "
+                "modunda ölçüldüyse ATR-Diamond, ATR-ZnSe veya ATR-Ge seçeneğini açıkça seçin (KBr, DRIFTS "
+                "veya gaz fazında yapay mavi kayma oluşur)."
+                % mode_lbl
             ),
         }
 
@@ -699,8 +711,19 @@ def run_quick_interpret(
         if fm:
             pc["quarantined_artifact"] = bool(fm.get("quarantined_artifact"))
             pc["artifact_flags"] = fm.get("artifact_flags", [])
-            cands = fm.get("candidates") or []
+            cands = list(fm.get("candidates") or [])
             if cands:
+                wn_cand = float(p.get("wavenumber_cm1") or 0.0)
+                if has_carbonate:
+                    prefer_bid = (
+                        "BIO25"
+                        if 1405.0 <= wn_cand <= 1450.0
+                        else ("BIO46" if 865.0 <= wn_cand <= 884.0 else "")
+                    )
+                    if prefer_bid:
+                        hit_idx = next((i for i, cx in enumerate(cands) if cx.get("band_id") == prefer_bid), None)
+                        if hit_idx is not None and hit_idx > 0:
+                            cands.insert(0, cands.pop(hit_idx))
                 c0 = cands[0]
                 st0 = c0.get("empirical_stats") or {}
                 pc["kb_primary"] = {
@@ -724,18 +747,7 @@ def run_quick_interpret(
                     },
                 }
                 if len(cands) > 1:
-                    wn_cand = float(p.get("wavenumber_cm1") or 0.0)
                     c1 = cands[1]
-                    if has_carbonate:
-                        prefer_bid = (
-                            "BIO25"
-                            if 1405.0 <= wn_cand <= 1450.0
-                            else ("BIO46" if 865.0 <= wn_cand <= 884.0 else "")
-                        )
-                        if prefer_bid and c0.get("band_id") != prefer_bid:
-                            hit_c = next((cx for cx in cands[1:] if cx.get("band_id") == prefer_bid), None)
-                            if hit_c is not None:
-                                c1 = hit_c
                     pc["kb_secondary"] = {
                         "band_id": c1.get("band_id"),
                         "constituent": c1.get("constituent"),

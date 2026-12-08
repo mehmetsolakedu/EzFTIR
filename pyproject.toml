@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ezftir"
+version = "0.4.4"
+description = "Zero-external-dependency, physics-guided open-source software and verified dual-core database for reproducible lignocellulosic biomass FTIR analysis."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = []
+authors = [
+  {name = "Mehmet Solak", email = "mehmetsolak@siirt.edu.tr"}
+]
+keywords = [
+  "FTIR",
+  "infrared spectroscopy",
+  "lignocellulosic biomass",
+  "Kramers-Kronig",
+  "ATR correction",
+  "chemometrics",
+  "cellulose crystallinity",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Chemistry",
+]
+
+[project.urls]
+Homepage = "https://ftir.mehmetsolak.cc"
+Repository = "https://github.com/mehmetsolakedu/EzFTIR"
+Portal = "https://mehmetsolak.cc"
+
+[project.scripts]
+ezftir = "ftir_app.server:main"
+
+[tool.setuptools.packages.find]
+include = ["ftir_app*"]
+
+[tool.setuptools.package-data]
+ftir_app = ["static/*", "data/*"]

@@ -322,7 +322,10 @@ def _normalize_for_lab(
         scale = 100.0 if max_y > 1.5 else 1.0
         km_pts: List[List[float]] = []
         for p in points:
-            r = min(0.9999, max(1e-4, float(p[1]) / scale))
+            y_val = float(p[1])
+            if not math.isfinite(y_val) or y_val <= 0.0:
+                continue
+            r = min(0.9999, max(1e-4, y_val / scale))
             km_pts.append([float(p[0]), ((1.0 - r) ** 2) / (2.0 * r)])
         return (
             km_pts,
@@ -643,7 +646,7 @@ class Handler(BaseHTTPRequestHandler):
                         "kb_id": kb_meta["meta"]["kb_id"],
                         "kb_version": kb_meta["meta"]["kb_version"],
                         "kb_sha256": kb_meta["kb_sha256"],
-                        "db_version": db_meta.get("db_version", "4.0.3"),
+                        "db_version": db_meta.get("db_version", "4.0.4"),
                         "spectra_count": counts.get("spectra", 0),
                         "observations_count": counts.get("band_observations", 0),
                         "max_upload_mib": max(1, self.cfg.get("max_upload_bytes", MAX_UPLOAD_BYTES) // (1024 * 1024)),
@@ -857,8 +860,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(429, {"error": "Rate limit exceeded; retry shortly."}, extra_headers={"Retry-After": "10"})
                 return
 
+            cl_headers = self.headers.get_all("Content-Length") or []
+            if len(cl_headers) > 1:
+                self.send_data(400, {"error": "Multiple Content-Length headers are not allowed."})
+                return
             try:
-                length = int(self.headers.get("Content-Length", "0"))
+                length = int(cl_headers[0] if cl_headers else "0")
             except ValueError:
                 raise ValueError("Invalid Content-Length header.")
             max_raw = self.cfg.get("max_upload_bytes", MAX_UPLOAD_BYTES)
@@ -1201,7 +1208,7 @@ def create_server(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="EZFTIR v0.4.3 — Physics-Aware Biomass FTIR Server")
+    parser = argparse.ArgumentParser(description="EZFTIR v0.4.4 — Physics-Aware Biomass FTIR Server")
     default_port = int(os.environ.get("PORT", "8766"))
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--host", type=str, default=None, help="Bind address (default 127.0.0.1 local, 0.0.0.0 public)")

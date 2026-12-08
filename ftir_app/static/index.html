@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="EZFTIR — Free, open-source, traceable one-click FTIR spectral analysis research software.">
-  <title>EZFTIR v0.4.3 · Physics-Aware Biomass FTIR Interpreter &amp; Database</title>
+  <title>EZFTIR v0.4.4 · Physics-Aware Biomass FTIR Interpreter &amp; Database</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2e44'/%3E%3Cpath d='M3 24h5l3-14 3 12 3-17 4 19 3-8 2 8h3' fill='none' stroke='%233bdfc0' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
   <script src="/i18n.js" defer></script>
@@ -50,7 +50,7 @@
 
     <div class="side-bottom">
       <span class="local-indicator" id="mode-indicator" data-i18n="sidebar.localMode">Yerel sunucu</span>
-      <span class="version" id="engine-version">v0.4.3</span>
+      <span class="version" id="engine-version">v0.4.4</span>
       <p data-i18n="sidebar.privacyNote">Dosyalar yalnızca bellekte işlenir; diske yazılmaz.</p>
     </div>
   </aside>
@@ -59,7 +59,7 @@
     <header class="topbar">
       <div class="topbar-brand-group">
         <a href="/" class="topbar-brand"><span>EZ<span class="brand-light">FTIR</span></span></a>
-        <span class="topbar-ver" id="topbar-version-badge">v0.4.3</span>
+        <span class="topbar-ver" id="topbar-version-badge">v0.4.4</span>
         <nav class="v04-nav" role="tablist" aria-label="Workspace mode">
           <button type="button" role="tab" id="v04-tab-quick" class="v04-nav-btn" data-v04-tab="quick" aria-controls="v04-panel-quick" aria-selected="true" tabindex="0" data-i18n="nav.quick">Hızlı Yorumla</button>
           <button type="button" role="tab" id="v04-tab-db" class="v04-nav-btn" data-v04-tab="db" aria-controls="v04-panel-db" aria-selected="false" tabindex="-1" data-i18n="nav.db">Veritabanı Tarayıcısı</button>
@@ -101,7 +101,7 @@
               <h2 data-i18n="qi.heroTitle">1–2 Tıkla Fizik-Tabanlı Biyokütle FTIR Yorumlayıcı</h2>
               <p class="quiet" data-i18n="qi.heroSub">Spektrum dosyanızı bırakın (.SPA, .jdx, .csv, .tsv, .xlsx) veya aşağıdan gerçek bir açık-erişim biyokütle örneği seçin. Sütun eşleme gerektirmez; dosyalar yalnızca bellekte işlenir.</p>
             </div>
-            <div class="qi-db-pill" id="qi-db-pill">DB v4.0.3 · 2.238 Spektrum · 9.076 SCIE Gözlem</div>
+            <div class="qi-db-pill" id="qi-db-pill">DB v4.0.4 · 2.238 Spektrum · 9.076 SCIE Gözlem</div>
           </div>
 
           <div class="qi-input-grid">
@@ -124,6 +124,7 @@
                   <option value="DRIFTS">DRIFTS (Kubelka–Munk)</option>
                   <option value="ATR-ZnSe">ATR-ZnSe (n₁ = 2.42)</option>
                   <option value="ATR-Ge">ATR-Ge (n₁ = 4.00)</option>
+                  <option value="Gas-Phase-Transmission">Gas-Phase Transmission</option>
                   <option value="unspecified" data-i18n="samp.unspecified">Belirtilmedi</option>
                 </select>
               </label>
@@ -166,7 +167,7 @@
             <p id="qi-exec-caveat" class="qi-caveat"></p>
           </section>
 
-          <!-- Main Visuals: Spectrum + 2,239-Point Phase Simplex -->
+          <!-- Main Visuals: Spectrum + 2,238-Point 3-Axis Phase Space (Unit Cube) -->
           <div class="qi-visuals-grid">
             <section class="panel qi-plot-card">
               <div class="qi-card-head">
@@ -196,12 +197,12 @@
             <section class="panel qi-simplex-card">
               <div class="qi-card-head">
                 <div>
-                  <h3 data-i18n="qi.simplexTitle">3-Eksenli Faz Simpleksi (2.239 Biyokütle Spektrumu)</h3>
+                  <h3 data-i18n="qi.simplexTitle">3-Eksenli Faz Uzayı · Birim Küp (2.238 Biyokütle Spektrumu)</h3>
                   <p class="quiet" data-i18n="qi.simplexSub">Φ_L/C (Lignin/Karbonhidrat) × Φ_cond (Aromatik Kondansasyon), renk = Φ_C=O</p>
                 </div>
               </div>
               <div class="qi-svg-wrap">
-                <svg id="qi-simplex-svg" viewBox="0 0 520 380" role="img" aria-label="2239-spectrum biomass phase simplex"></svg>
+                <svg id="qi-simplex-svg" viewBox="0 0 520 380" role="img" aria-label="2238-spectrum biomass 3-axis phase space"></svg>
               </div>
               <div id="qi-simplex-readout" class="qi-simplex-readout"></div>
             </section>
@@ -235,15 +236,15 @@
         <div class="panel db-header-panel">
           <div class="qi-hero-head">
             <div>
-              <h2 data-i18n="db.title">EZFTIR DB v4.0.3 · Lignoselülozik Biyokütle FTIR Veritabanı Tarayıcısı</h2>
-              <p class="quiet" data-i18n="db.sub">2.239 açık-erişim ham deneysel spektrum + 9.076 aktif-SCIE literatür gözlemi + 103 kanonik bant + 65 karantina hatalı atama.</p>
+              <h2 data-i18n="db.title">EZFTIR DB v4.0.4 · Lignoselülozik Biyokütle FTIR Veritabanı Tarayıcısı</h2>
+              <p class="quiet" data-i18n="db.sub">2.238 açık-erişim ham deneysel spektrum + 9.076 aktif-SCIE literatür gözlemi + 103 kanonik bant + 65 karantina hatalı atama.</p>
             </div>
             <div id="db-exports-bar" class="db-exports-bar"></div>
           </div>
           <div id="db-kpi-strip" class="db-kpi-strip"></div>
 
           <div class="tabs db-subtabs" role="tablist" aria-label="Database Explorer views">
-            <button type="button" role="tab" id="db-subtab-spectra" data-db-tab="spectra" aria-controls="db-view-spectra" aria-selected="true" tabindex="0" data-i18n="db.tabSpectra">Ham Spektrumlar (2.239)</button>
+            <button type="button" role="tab" id="db-subtab-spectra" data-db-tab="spectra" aria-controls="db-view-spectra" aria-selected="true" tabindex="0" data-i18n="db.tabSpectra">Ham Spektrumlar (2.238)</button>
             <button type="button" role="tab" id="db-subtab-obs" data-db-tab="obs" aria-controls="db-view-obs" aria-selected="false" tabindex="-1" data-i18n="db.tabObs">SCIE Gözlemler (9.076)</button>
             <button type="button" role="tab" id="db-subtab-bands" data-db-tab="bands" aria-controls="db-view-bands" aria-selected="false" tabindex="-1" data-i18n="db.tabBands">103 Bant &amp; ATR–KBr Kayması</button>
             <button type="button" role="tab" id="db-subtab-mis" data-db-tab="mis" aria-controls="db-view-mis" aria-selected="false" tabindex="-1" data-i18n="db.tabMis">65 Karantina Hatalı Atama</button>
@@ -799,7 +800,7 @@
 
         <footer>
           <span id="source-footer"></span>
-          <span id="footer-engine">EZFTIR v0.4.3 · MIT License</span>
+          <span id="footer-engine">EZFTIR v0.4.4 · MIT License</span>
         </footer>
       </section>
       </div> <!-- /#v04-panel-advanced -->

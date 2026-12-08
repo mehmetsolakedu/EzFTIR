@@ -65,7 +65,7 @@ class TestBiomassKBIntegrity(unittest.TestCase):
         self.assertEqual(len(canon_sha), 64)
         self.assertEqual(len(file_sha), 64)
         self.assertEqual(canon_sha, canonical_kb_sha256(kb))
-        self.assertEqual(stats["kb_version"], "4.0.3")
+        self.assertEqual(stats["kb_version"], "4.0.4")
         self.assertEqual(stats["domain"], "biomass_ftir_only")
         self.assertGreaterEqual(stats["source_count"], 450)
         self.assertGreaterEqual(stats["full_text_undermind_pdf_count"], 55)

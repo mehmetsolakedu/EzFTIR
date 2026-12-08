@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
-DB_SCHEMA_VERSION = "4.0.3"
+DB_SCHEMA_VERSION = "4.0.4"
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "biomass_ftir_db.sqlite"
 
 # Canonical 1st-derivative fingerprint grid: 1800 -> 650 cm-1 in 2.0 cm-1 steps (576 points)

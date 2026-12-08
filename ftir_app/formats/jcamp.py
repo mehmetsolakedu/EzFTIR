@@ -33,10 +33,11 @@ _ASDF_STRICT_TOKEN_RE = re.compile(
     r"[S-Zs]\d*"
 )
 
-# When no other ASDF letters appear, require an explicit exponent sign ([eE][+-]\d+) for scientific
-# AFFN floats so unsigned SQZ E/e tokens (e.g., 4000 100E123 or 4000E123e456) still split cleanly.
+# When no other ASDF letters appear, accept signed exponents on integers/decimals AND unsigned
+# exponents on decimal floats (e.g., 1.23E5) while keeping integer SQZ E/e tokens (4000E123) intact.
 _ASDF_AFFN_TOKEN_RE = re.compile(
-    r"[+-]?\d+(?:\.\d+)?(?:[eE][+-]\d+)?|"
+    r"[+-]?\d+\.\d+(?:[eE][+-]?\d+)?|"
+    r"[+-]?\d+(?:[eE][+-]\d+)?|"
     r"[@A-Ia-i]\d*|"
     r"[%J-Rj-r]\d*|"
     r"[S-Zs]\d*"

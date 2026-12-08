@@ -49,7 +49,7 @@ class TestDBv3AndSPA(unittest.TestCase):
             self.assertEqual(counts["canonical_bands"], 103)
             self.assertEqual(counts["profiles"], 21)
             self.assertGreaterEqual(counts["misassignment_audit"], 60)
-            self.assertEqual(summ["meta"]["db_version"], "4.0.3")
+            self.assertEqual(summ["meta"]["db_version"], "4.0.4")
             self.assertEqual(counts["spectra"], 2238)
             self.assertEqual(summ["meta"]["scope"], "strictly_lignocellulosic_biomass")
             self.assertEqual(_sampling_family("mixed_ATR_KBr"), "mixed")

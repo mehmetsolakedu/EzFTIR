@@ -460,6 +460,84 @@ class PhysicsEngineTests(unittest.TestCase):
         self.assertTrue(lo2234["carbonate_interference"])
         self.assertEqual(lo2234["warning_code"], "carbonate_1420_873_interference")
 
+    def test_v044_root_cause_audit_fixes(self) -> None:
+        from ftir_app.formats.jcamp import parse_jcamp_bytes
+        from ftir_app.physics import compute_phase_cube
+        from ftir_app.quick_interpret import run_quick_interpret
+
+        # 1. Abeles exact single-pass identity at theta=45 deg vs iterative off-angle theta=60 deg
+        kk45 = inverse_fresnel_kk_atr(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"], theta_deg=45.0)
+        self.assertTrue(kk45["available"])
+        self.assertTrue(kk45["parameters"]["abeles_exact_45"])
+        self.assertEqual(kk45["parameters"]["n_iter"], 1)
+        kk60 = inverse_fresnel_kk_atr(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"], theta_deg=60.0)
+        self.assertTrue(kk60["available"])
+        self.assertFalse(kk60["parameters"]["abeles_exact_45"])
+        self.assertGreaterEqual(kk60["parameters"]["n_iter"], 2)
+
+        # 2. Non-TIR geometry guard (n_inf >= n1*sin(theta)) must reject cleanly
+        kk_nontir = inverse_fresnel_kk_atr(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"], n1=2.40, theta_deg=45.0, n_inf=1.80)
+        self.assertFalse(kk_nontir["available"])
+        self.assertFalse(kk_nontir["applicable"])
+
+        # 3. Robust 2nd-percentile floor: isolated -0.20 edge glitch must not shift C-O peak
+        glitched = [[x, (-0.20 if abs(x - 3990.0) < 3.0 else y)] for x, y in self.avicel_atr["points"]]
+        kk_gl = inverse_fresnel_kk_atr(glitched, self.avicel_atr["y_mode_orig"])
+        self.assertAlmostEqual(kk_gl["co_peak_corrected_cm1"], kk45["co_peak_corrected_cm1"], delta=0.2)
+
+        # 4. Unlabeled KBr upload (sampling_mode="auto") must NOT run Diamond-ATR KK
+        sp6 = self.db.get_spectrum("SPEC0006", include_points=True)
+        qi_unlab = run_quick_interpret(
+            self.db,
+            {"points": sp6["points"], "y_mode_orig": sp6["y_mode_orig"], "label": "unlabeled_kbr"},
+            sampling_mode="auto",
+        )
+        self.assertFalse(qi_unlab["fresnel_kk"]["applicable"])
+
+        # 5. Guard 3 must always emit an explicit non-empty warning_code (never silent)
+        sp_bad = self.db.get_spectrum("SPEC0220", include_points=True)
+        lo_bad = compute_loi_star(sp_bad["points"], sp_bad["y_mode_orig"])
+        if lo_bad["loi_star"] is None:
+            self.assertTrue(bool(lo_bad["warning_code"]))
+            self.assertTrue(lo_bad["loi_inversion_warning"])
+
+        # 6. Multi-column Table Auditor separation + 10 former FP exemptions + Rules 9 & 10
+        tbl_mode = "Wavenumber\tMode\tAssignment\n2180\tATR-Diamond\tC#C alkyne stretching\n2350\tATR-Diamond\tC#C alkyne stretching\n"
+        aud_mode = audit_ftir_peak_table(tbl_mode)
+        self.assertEqual(aud_mode["error_count"], 2)
+
+        tbl_r9_10 = "Wavenumber\tAssignment\n1516\tC=O stretching in amide II\n1056\tC=O stretching in carbohydrate\n"
+        aud_r9_10 = audit_ftir_peak_table(tbl_r9_10)
+        codes = {f["code"] for f in aud_r9_10["flags"]}
+        self.assertIn("LIGNIN_1510_WRONG_BOND", codes)
+        self.assertIn("CARB_CO_AS_CARBONYL", codes)
+
+        tbl_clean = (
+            "Wavenumber\tAssignment\n"
+            "1740\tCellulose acetate ester C=O stretch\n"
+            "1735\tDialdehyde cellulose aldehyde carbonyl\n"
+            "1330\tMethoxyl C-O in S-units\n"
+            "2350\tAdsorbed CO2 capture peak in biochar\n"
+            "2240\tCyanoethylated cellulose nitrile C#N\n"
+            "1640\tAdsorbed water H-O-H bend (compare O-H stretching)\n"
+        )
+        aud_clean = audit_ftir_peak_table(tbl_clean)
+        self.assertEqual(aud_clean["error_count"], 0, f"Unexpected FPs: {aud_clean['flags']}")
+
+        # 7. Unsigned scientific decimal float in JCAMP-DX AFFN (1.23E-1 / 1.23E0) + phase cube alias
+        sci_lines = "\n".join(
+            f"{400 + i * 20} 1.23E-1 2.50E-1 1.10E-1 0.50E-1 1.05E0"
+            for i in range(5)
+        )
+        jdx_sci = (
+            "##TITLE=SciFloat\n##JCAMP-DX=4.24\n##XUNITS=1/CM\n##YUNITS=ABSORBANCE\n"
+            "##FIRSTX=400\n##LASTX=1000\n##XFACTOR=1\n##YFACTOR=1\n##NPOINTS=25\n"
+            f"##XYDATA=(X++(Y..Y))\n{sci_lines}\n##END=\n"
+        ).encode("ascii")
+        parsed_sci = parse_jcamp_bytes(jdx_sci, "sci.jdx")
+        self.assertEqual(len(parsed_sci["points"]), 25)
+        self.assertEqual(compute_phase_cube(self.avicel_atr["points"], self.avicel_atr["y_mode_orig"])["regime_code"], "cellulose_rich_or_delignified")
+
 
 if __name__ == "__main__":
     unittest.main()

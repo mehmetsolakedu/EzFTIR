@@ -1,6 +1,6 @@
 "use strict";
 
-/* EZFTIR v0.4.3 — 1-2 Click Quick Interpret, Phase Simplex, Database Explorer & Table Auditor
+/* EZFTIR v0.4.4 — 1-2 Click Quick Interpret, 3-Axis Phase Space, Database Explorer & Table Auditor
  * Strict CSP compliant: ZERO inline style attributes, ZERO inline scripts, pure SVG/DOM rendering.
  */
 (function () {

@@ -851,7 +851,7 @@ def analyze(
         raise ValueError("Smoothing / derivative window must be one of %s." % (VALID_WINDOWS,))
     if type(poly_order) is not int or poly_order not in VALID_POLY_ORDERS:
         raise ValueError("Polynomial order must be 2 (quadratic) or 3 (cubic).")
-    if window > 1 and poly_order == 3 and window < 7:
+    if window > 1 and poly_order == 3 and window < 11:
         raise ValueError("Cubic local polynomial (order 3) requires a window of at least 11 points.")
 
     if not _finite(asls_lambda) or not (1e2 <= float(asls_lambda) <= 1e9):
