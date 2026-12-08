@@ -2,6 +2,13 @@
 
 All notable changes to **EZFTIR** and **EZFTIR DB** are documented in this file.
 
+## [0.4.5] - 2026-12-09 (DB v4.0.4 / KB v4.0.4)
+
+### UI, Documentation & Release Hygiene (Zero DB/Physics Changes)
+- **Synced SCIE observation count (`9,068`):** Replaced stale pre-deduplication `9,076` / `9.076` / `9076` UI fallbacks and documentation counts across `index.html`, `i18n.js`, `app.js`, `README.md`, and `deploy/DEPLOY_MEHMETSOLAK_CC.md` to match the verified `EZFTIR DB v4.0.4` count (`9,068`).
+- **Residual docstring cleanup:** Replaced remaining `Phase Simplex` docstring phrases in `ftir_app/physics.py` and `ftir_app/quick_interpret.py` with `Bounded 3-Axis Phase Space ([0,1]^3)` while preserving full JSON key and API backward compatibility.
+- **Reviewer quick verification docs:** Added a `Reproducing Manuscript Benchmarks (Reviewer Quick Verification)` section to `README.md` covering DB integrity, source/KB SHA-256 checks, full Python (`68/68`) and Node UI (`15/15`) test suites, and local web workspace launch.
+
 ## [0.4.4] - 2026-12-08 (DB v4.0.4 / KB v4.0.4)
 
 ### Physics & Numerical Engine

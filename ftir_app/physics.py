@@ -1,8 +1,8 @@
-"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.4.
+"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.5.
 
 Implements first-principles optical and chemometric utilities using Python 3.9+ stdlib only:
-  1. compute_phase_simplex: Universal bounded 3-axis vibrational phase simplex
-     (Phi_L/C, Phi_cond, Phi_C=O) in [0, 1]^3 with biochar NaN/None domain guards.
+  1. compute_phase_simplex: Universal Bounded 3-Axis Phase Space ([0,1]^3)
+     coordinates (Phi_L/C, Phi_cond, Phi_C=O) with biochar NaN/None domain guards.
   2. compute_loi_star: Lignin-decontaminated crystallinity index LOI* alongside classic LOI
      and TCI, with automatic inversion warning and baseline/S-G sensitivity transparency.
   3. inverse_fresnel_kk_atr: Fast radix-2 FFT Hilbert transform + iterative unpolarized

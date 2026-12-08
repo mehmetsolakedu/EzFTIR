@@ -1,4 +1,4 @@
-"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.4.
+"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.5.
 
 Combines:
   - Unified spectrum normalization & peak-preserving curve downsampling
@@ -267,7 +267,7 @@ def auto_select_kb_profile(
     top_match: Optional[Dict[str, Any]],
     loi_star: Optional[Dict[str, Any]] = None,
 ) -> str:
-    """Select the most appropriate KB profile from Phase Simplex regime + top DB reference."""
+    """Select the most appropriate KB profile from Bounded 3-Axis Phase Space ([0,1]^3) regime + top DB reference."""
     regime = simplex.get("regime_code", "")
     has_carbonate = bool((loi_star or {}).get("carbonate_interference"))
     if regime == "pyrolysis_biochar":

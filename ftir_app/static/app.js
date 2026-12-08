@@ -23,8 +23,8 @@ const state = {
   maxUploadMib: 24,
   dbVersion: "4.0.4",
   spectraCount: 2238,
-  observationsCount: 9076,
-  engineVersion: "0.4.4",
+  observationsCount: 9068,
+  engineVersion: "0.4.5",
   advLoaded: false,
 };
 
@@ -174,7 +174,7 @@ function applyLanguage(lang) {
   const pillEl = $("qi-db-pill");
   if (pillEl) {
     const spTxt = fmtInt(state.spectraCount || 2238);
-    const obTxt = fmtInt(state.observationsCount || 9076);
+    const obTxt = fmtInt(state.observationsCount || 9068);
     pillEl.textContent = state.lang === "tr"
       ? `DB v${state.dbVersion || "4.0.4"} · ${spTxt} Spektrum · ${obTxt} SCIE Gözlem`
       : `DB v${state.dbVersion || "4.0.4"} · ${spTxt} Spectra · ${obTxt} SCIE Obs`;
@@ -2230,8 +2230,8 @@ async function init() {
     state.maxUploadMib = health.max_upload_mib || (state.healthMode === "public" ? 8 : 24);
     state.dbVersion = health.db_version || "4.0.4";
     state.spectraCount = health.spectra_count || 2238;
-    state.observationsCount = health.observations_count || 9076;
-    state.engineVersion = health.version || "0.4.4";
+    state.observationsCount = health.observations_count || 9068;
+    state.engineVersion = health.version || "0.4.5";
     if ($("engine-version")) $("engine-version").textContent = "v" + state.engineVersion;
     if ($("topbar-version-badge")) $("topbar-version-badge").textContent = "v" + state.engineVersion;
     state.sources = sources;

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ezftir"
-version = "0.4.4"
+version = "0.4.5"
 description = "Zero-external-dependency, physics-guided open-source software and verified dual-core database for reproducible lignocellulosic biomass FTIR analysis."
 readme = "README.md"
 license = {text = "MIT"}
