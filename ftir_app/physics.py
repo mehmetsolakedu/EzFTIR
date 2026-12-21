@@ -1,20 +1,22 @@
-"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.4.5.
+"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.5.0 (v1.5).
 
 Implements first-principles optical and chemometric utilities using Python 3.9+ stdlib only:
   1. compute_phase_simplex: Universal Bounded 3-Axis Phase Space ([0,1]^3)
      coordinates (Phi_L/C, Phi_cond, Phi_C=O) with biochar NaN/None domain guards.
   2. compute_loi_star: Lignin-decontaminated crystallinity index LOI* alongside classic LOI
-     and TCI, with automatic inversion warning and baseline/S-G sensitivity transparency.
-  3. inverse_fresnel_kk_atr: Fast radix-2 FFT Hilbert transform + iterative unpolarized
-     diamond Fresnel-Kramers-Kronig ATR-to-transmission preview (corrects anomalous
-     dispersion peak shifts while explicitly documenting rough-solid ratio limits).
+     and 3-tier CBF-interlocked TCI (Guards 1-6: non-cellulosic/char corner, carbonate,
+     weak-897, lignin overlap, acetylation G5, and cuticular wax G6).
+  3. inverse_fresnel_kk_atr: Mid-IR Sellmeier dispersion (Diamond/ZnSe/Ge) + exact ATR-TIR
+     anti-Hermitian odd-u Kramers-Kronig phase retrieval + principal-branch complex Fresnel
+     inversion + Lyapunov-safeguarded Type-II Anderson Acceleration (AA(m=3)) for off-45 deg
+     + pre-KK parity-space FDI scattering separation + full 5-channel optical export
+     (n2, k2, alpha, eps_re, eps_im, nu*eps_im, Clausius-Mossotti cm_im).
   4. infer_optical_modality_hint: Heuristic optical-mode detector (ATR vs. KBr) from
      O-H peak shift, C-O fingerprint dispersion, and diamond 2-phonon window.
   5. detect_dark_matter_bands: High-information, low-modality-error diagnostic bands
      (BIO06/58/07/62/70) paired with high-distortion "zombie" band cautions (BIO41/24).
-  6. audit_ftir_peak_table: Instant pre-review FTIR assignment table linter flagging
-     CO2/diamond artifacts, physical impossibilities, softwood-syringyl errors, and
-     rounding heaping.
+  6. audit_ftir_peak_table: Instant pre-review FTIR assignment table linter bound to the
+     single-source PROVENANCE_CONTRACT.
 """
 
 import cmath
@@ -23,6 +25,8 @@ import io
 import math
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from .metrology import PROVENANCE_CONTRACT
 
 # ---------------------------------------------------------------------------
 # Basic spectral helpers (pure stdlib)
@@ -61,6 +65,74 @@ def _despike_isolated_outliers(ys: List[float]) -> Tuple[List[float], int]:
     return out, replaced
 
 
+def to_absorbance_asc_with_telemetry(
+    points: Sequence[Sequence[float]], y_mode: str = "absorbance"
+) -> Tuple[List[float], List[float], Dict[str, Any]]:
+    """Return sorted ascending (wavenumber_cm1, absorbance_like, telemetry) with zero silent clamping.
+
+    Non-positive transmittance/reflectance points are omitted and counted in telemetry;
+    reflectance values > 99.99% (R > 0.9999) are clamped for Kubelka-Munk stability and
+    explicitly counted in telemetry['reflectance_clamped_count'] (P-05 / P-07).
+    """
+    pairs: List[Tuple[float, float]] = []
+    nonfinite_omitted = 0
+    for p in points:
+        if len(p) < 2:
+            continue
+        x = float(p[0])
+        y = float(p[1])
+        if not (math.isfinite(x) and math.isfinite(y)):
+            nonfinite_omitted += 1
+            continue
+        pairs.append((x, y))
+    pairs.sort(key=lambda t: t[0])
+    xs: List[float] = []
+    ys: List[float] = []
+    ym = (y_mode or "absorbance").strip().lower()
+    refl_scale = 100.0 if (ym == "reflectance" and pairs and max(y for _, y in pairs) > 1.5) else 1.0
+    nonpositive_omitted = 0
+    reflectance_clamped = 0
+    for x, y in pairs:
+        if ym == "transmittance_pct":
+            if y <= 0.0:
+                nonpositive_omitted += 1
+                continue
+            a = -math.log10(y / 100.0)
+        elif ym == "transmittance_frac":
+            if y <= 0.0:
+                nonpositive_omitted += 1
+                continue
+            a = -math.log10(y)
+        elif ym == "reflectance":
+            if y <= 0.0:
+                nonpositive_omitted += 1
+                continue
+            r_raw = y / refl_scale
+            if r_raw > 0.9999:
+                reflectance_clamped += 1
+                r = 0.9999
+            else:
+                r = r_raw
+            a = ((1.0 - r) ** 2) / (2.0 * r)
+        else:
+            # absorbance, kubelka_munk, log_1_over_r
+            a = y
+        if math.isfinite(a):
+            xs.append(x)
+            ys.append(a)
+    despiked = 0
+    if len(ys) >= 20:
+        ys, despiked = _despike_isolated_outliers(ys)
+    telemetry = {
+        "y_mode_input": ym,
+        "nonfinite_omitted_count": nonfinite_omitted,
+        "nonpositive_omitted_count": nonpositive_omitted,
+        "reflectance_clamped_count": reflectance_clamped,
+        "despiked_count": despiked,
+    }
+    return xs, ys, telemetry
+
+
 def to_absorbance_asc(
     points: Sequence[Sequence[float]], y_mode: str = "absorbance"
 ) -> Tuple[List[float], List[float]]:
@@ -69,41 +141,7 @@ def to_absorbance_asc(
     Non-positive transmittance points (%T <= 0 or T <= 0) are omitted rather than silently
     clamped to A = 4.0, matching the 'never silently clamped' Beer-Lambert contract.
     """
-    pairs: List[Tuple[float, float]] = []
-    for p in points:
-        if len(p) < 2:
-            continue
-        x = float(p[0])
-        y = float(p[1])
-        if not (math.isfinite(x) and math.isfinite(y)):
-            continue
-        pairs.append((x, y))
-    pairs.sort(key=lambda t: t[0])
-    xs: List[float] = []
-    ys: List[float] = []
-    ym = (y_mode or "absorbance").strip().lower()
-    refl_scale = 100.0 if (ym == "reflectance" and pairs and max(y for _, y in pairs) > 1.5) else 1.0
-    for x, y in pairs:
-        if ym == "transmittance_pct":
-            if y <= 0.0:
-                continue
-            a = -math.log10(y / 100.0)
-        elif ym == "transmittance_frac":
-            if y <= 0.0:
-                continue
-            a = -math.log10(y)
-        elif ym == "reflectance":
-            if y <= 0.0:
-                continue
-            r = min(0.9999, y / refl_scale)
-            a = ((1.0 - r) ** 2) / (2.0 * r)
-        else:
-            a = y
-        if math.isfinite(a):
-            xs.append(x)
-            ys.append(a)
-    if len(ys) >= 20:
-        ys, _ = _despike_isolated_outliers(ys)
+    xs, ys, _ = to_absorbance_asc_with_telemetry(points, y_mode)
     return xs, ys
 
 
@@ -149,24 +187,39 @@ def _smooth_if_noisy(
     if n < 15 or fp_span <= 1e-12 or sigma_hf <= 0.002 * fp_span:
         return list(ys), fp_span, q_step, sigma_hf, False
 
-    steps = sorted(xs[i + 1] - xs[i] for i in range(n - 1) if xs[i + 1] > xs[i])
+    steps_raw = [xs[i + 1] - xs[i] for i in range(n - 1) if xs[i + 1] > xs[i]]
+    steps = sorted(steps_raw)
     dx = steps[len(steps) // 2] if steps else 2.0
     m = max(2, min(10, int(round((0.5 * target_width_cm1) / max(0.25, dx)))))
     if 2 * m + 1 > n:
         m = max(2, (n - 1) // 2)
     weights = _savgol_quad_weights(m)
-    out = [0.0] * n
-    for i in range(n):
-        acc = 0.0
-        for k, w in enumerate(weights, -m):
-            j = i + k
-            if j < 0:
-                j = -j
-            elif j >= n:
-                j = 2 * n - 2 - j
-            j = max(0, min(n - 1, j))
-            acc += w * ys[j]
-        out[i] = acc
+
+    # P-08: Route non-uniform wavenumber grids (CV > 1%) through metric-aware MGS QR regression
+    mean_dx = (sum(steps_raw) / len(steps_raw)) if steps_raw else dx
+    cv_dx = (
+        math.sqrt(sum((d - mean_dx) ** 2 for d in steps_raw) / len(steps_raw)) / mean_dx
+        if (steps_raw and mean_dx > 0.0)
+        else 0.0
+    )
+    if cv_dx > 0.01 and (2 * m + 1) >= 5:
+        from .analysis import local_polynomial_filter
+
+        out_qr, _, _, _, _, _, _ = local_polynomial_filter(list(xs), list(ys), window=2 * m + 1, degree=2)
+        out = [float(v) if v is not None else float(ys[idx]) for idx, v in enumerate(out_qr)]
+    else:
+        out = [0.0] * n
+        for i in range(n):
+            acc = 0.0
+            for k, w in enumerate(weights, -m):
+                j = i + k
+                if j < 0:
+                    j = -j
+                elif j >= n:
+                    j = 2 * n - 2 - j
+                j = max(0, min(n - 1, j))
+                acc += w * ys[j]
+            out[i] = acc
     noise_gain = math.sqrt(sum(w * w for w in weights))
     sigma_eff = sigma_hf * noise_gain
     fp_span_s = _robust_fp_span(xs, out, 700.0, 1800.0)
@@ -462,6 +515,7 @@ def compute_phase_simplex(
             "wn_1600": round(x1600, 1) if x1600 is not None else None,
             "A_1735": round(a1735, 5),
             "wn_1735": round(x1735, 1) if x1735 is not None else None,
+            "sigma_hf": round(sigma_eff, 6),
         },
     }
 
@@ -649,8 +703,11 @@ def compute_loi_star(
     a1510, _ = _local_min_baseline_height(xs, ys, 1495.0, 1525.0, 1475.0, 1495.0, 1525.0, 1555.0)
     a1158, _ = _local_min_baseline_height(xs, ys, 1142.0, 1176.0, 1122.0, 1142.0, 1176.0, 1198.0)
     a1600, _ = _local_min_baseline_height(xs, ys, 1578.0, 1626.0, 1550.0, 1578.0, 1626.0, 1665.0)
+    a1735, _ = _local_min_baseline_height(xs, ys, 1712.0, 1756.0, 1685.0, 1712.0, 1756.0, 1785.0)
     a1372, _ = _local_min_baseline_height(xs, ys, 1358.0, 1386.0, 1340.0, 1358.0, 1386.0, 1405.0)
     a2900, _ = _local_min_baseline_height(xs, ys, 2872.0, 2940.0, 2780.0, 2840.0, 2975.0, 3030.0)
+    a1235, _ = _local_min_baseline_height(xs, ys, 1210.0, 1260.0, 1175.0, 1208.0, 1265.0, 1305.0)
+    a1055, _ = _local_min_baseline_height(xs, ys, 1000.0, 1085.0, 920.0, 965.0, 1175.0, 1215.0)
 
     carb = detect_carbonate_interference_asc(
         xs, ys, q_step_override=q_step_raw, sigma_override=sigma_eff
@@ -666,20 +723,86 @@ def compute_loi_star(
     carbonate_overwhelms_897 = carb["carbonate_overwhelms_897"]
     calcite_712_support = carb["calcite_712_support"]
 
-    # Non-cellulosic domain guard (isolated lignin, S/G aromatic monomers, or condensed high-T biochar)
+    # Coupled CBF Guard 1-6 (v1.5 BC-08): closes biochar/activated-carbon corner escapes while
+    # preserving carbohydrate-bearing native spruce stem wood / foliage, and adds TCI interlocks.
+    cbf_cfg = PROVENANCE_CONTRACT["cbf_guard_thresholds"]
+    g1_lc_thr = float(cbf_cfg["g1_phi_lc_non_cellulosic"])
+    g1_char_thr = float(cbf_cfg["g1_phi_cond_char"])
+    g1_lc_char_thr = float(cbf_cfg["g1_phi_lc_char_coupled"])
+    g5_co_thr = float(cbf_cfg["g5_acetyl_phi_co"])
+    g5_r1235_thr = float(cbf_cfg["g5_acetyl_r1235_1055"])
+    g6_r2920_thr = float(cbf_cfg["g6_wax_h2920_h2900"])
+    g6_r2850_thr = float(cbf_cfg["g6_wax_h2850_h2900"])
+
     eps_simplex = max(1e-7, 0.015 * (fp_span_eval if fp_span_eval > 1e-12 else 1.0), 2.5 * sigma_eff)
     phi_lc_val: Optional[float] = None
     phi_cond_val: Optional[float] = None
+    phi_co_val: Optional[float] = None
     if a1510 is not None and a1158 is not None and (a1510 + a1158) >= eps_simplex:
         phi_lc_val = a1510 / (a1510 + a1158)
     if a1600 is not None and a1510 is not None and a1158 is not None and (a1600 + a1510 + a1158) >= eps_simplex:
         phi_cond_val = a1600 / (a1600 + a1510 + a1158)
+    if a1735 is not None and a1510 is not None and a1158 is not None and (a1735 + a1510 + a1158) >= eps_simplex:
+        phi_co_val = a1735 / (a1735 + a1510 + a1158)
+
+    h_g1_lc = (g1_lc_thr - phi_lc_val) if phi_lc_val is not None else 0.0
+    if phi_cond_val is not None:
+        h_g1_char = (
+            (g1_char_thr - phi_cond_val)
+            if phi_lc_val is None
+            else max(g1_char_thr - phi_cond_val, g1_lc_char_thr - phi_lc_val)
+        )
+    else:
+        h_g1_char = 1.0
     non_cellulosic_domain = bool(
-        (phi_lc_val is not None and phi_lc_val >= 0.85)
-        or (phi_lc_val is None and phi_cond_val is not None and phi_cond_val >= 0.70)
+        (phi_lc_val is not None and h_g1_lc <= 0.0)
+        or (h_g1_char <= 0.0)
     )
 
-    tci = round(a1372 / a2900, 4) if (a1372 is not None and a2900 is not None and a2900 >= eps) else None
+    # Guard 5 (Acetylation barrier for TCI): ester C=O (Phi_CO >= 0.55) AND acetate C-O (A1235/A1055 >= 0.12)
+    r_acet_1235 = (a1235 / a1055) if (a1235 is not None and a1055 is not None and a1055 > 1e-4) else 0.0
+    phi_co_eff = phi_co_val if phi_co_val is not None else 0.0
+    h_g5_acet = max(g5_co_thr - phi_co_eff, g5_r1235_thr - r_acet_1235)
+    acetylation_tci_interference = bool(h_g5_acet < 0.0)
+
+    # Guard 6 (Cuticular wax / suberin barrier for TCI): sharp CH2 2920/2850 dominating 2900 cm-1 C-H
+    bl_ch_l = [y for x, y in zip(xs, ys) if 2780.0 <= x <= 2820.0]
+    bl_ch_r = [y for x, y in zip(xs, ys) if 2980.0 <= x <= 3030.0]
+    y2920 = _interp_asc(xs, ys, 2920.0)
+    y2850 = _interp_asc(xs, ys, 2850.0)
+    y2900 = _interp_asc(xs, ys, 2900.0)
+    if bl_ch_l and bl_ch_r and y2920 is not None and y2850 is not None and y2900 is not None:
+        bl_ch = 0.5 * (min(bl_ch_l) + min(bl_ch_r))
+        h2920 = max(0.0, y2920 - bl_ch)
+        h2850 = max(0.0, y2850 - bl_ch)
+        h2900 = max(1e-6, y2900 - bl_ch)
+        h_g6_wax = max(g6_r2920_thr - (h2920 / h2900), g6_r2850_thr - (h2850 / h2900))
+    else:
+        h_g6_wax = 1.0
+    cuticular_wax_tci_interference = bool(h_g6_wax < 0.0)
+
+    # 3-tier CBF TCI interlock: SUPPRESSED under G1 or G5, DEGRADED under G6, VALID otherwise
+    tci_raw = round(a1372 / a2900, 4) if (a1372 is not None and a2900 is not None and a2900 >= eps) else None
+    if non_cellulosic_domain:
+        tci_state = "SUPPRESSED"
+        tci_warning_code = "tci_suppressed_non_cellulosic"
+        tci = None
+    elif acetylation_tci_interference:
+        tci_state = "SUPPRESSED"
+        tci_warning_code = "tci_suppressed_acetyl_1375_overlap"
+        tci = None
+    elif tci_raw is None:
+        tci_state = "UNAVAILABLE"
+        tci_warning_code = "tci_missing_bands"
+        tci = None
+    elif cuticular_wax_tci_interference:
+        tci_state = "DEGRADED"
+        tci_warning_code = "tci_degraded_cuticular_wax_ch2"
+        tci = tci_raw
+    else:
+        tci_state = "VALID"
+        tci_warning_code = ""
+        tci = tci_raw
 
     valid_1429 = bool(a1429 is not None and int1429 and a1429 >= eps)
     weak_quantized_897 = bool(
@@ -804,6 +927,9 @@ def compute_loi_star(
     return {
         "loi_classic": loi,
         "tci_classic": tci,
+        "tci_raw_unfiltered": tci_raw,
+        "tci_state": tci_state,
+        "tci_warning_code": tci_warning_code,
         "loi_star": loi_star,
         "loi_star_wide_alpha": loi_star_wide,
         "alpha_l_tight": alpha_l,
@@ -812,6 +938,14 @@ def compute_loi_star(
         "carbonate_interference": carbonate_interference,
         "calcite_712_support": calcite_712_support,
         "non_cellulosic_domain": non_cellulosic_domain,
+        "acetylation_tci_interference": acetylation_tci_interference,
+        "cuticular_wax_tci_interference": cuticular_wax_tci_interference,
+        "cbf_margins": {
+            "h_g1_lc": round(h_g1_lc, 4) if phi_lc_val is not None else None,
+            "h_g1_char": round(h_g1_char, 4),
+            "h_g5_acet": round(h_g5_acet, 4),
+            "h_g6_wax": round(h_g6_wax, 4),
+        },
         "weak_897_denominator": bool(weak_quantized_897 or carbonate_overwhelms_897 or not valid_897),
         "weak_1429_band": bool(not valid_1429),
         "loi_inversion_warning": warning,
@@ -821,6 +955,11 @@ def compute_loi_star(
         "diagnostics": {
             "A_1429": round(a1429, 5) if a1429 is not None else None,
             "wn_1429": round(x1429, 1) if x1429 is not None else None,
+            "A_1510": round(a1510, 5) if a1510 is not None else None,
+            "A_1372": round(a1372, 5) if a1372 is not None else None,
+            "A_2900": round(a2900, 5) if a2900 is not None else None,
+            "A_1235": round(a1235, 5) if a1235 is not None else None,
+            "A_1055": round(a1055, 5) if a1055 is not None else None,
             "A_897": round(a897, 5) if a897 is not None else None,
             "wn_897": round(x897, 1) if x897 is not None else None,
             "A_873": round(a873, 5) if a873 is not None else None,
@@ -828,6 +967,7 @@ def compute_loi_star(
             "A_712": round(a712, 5) if a712 is not None else None,
             "wn_712": round(x712, 1) if x712 is not None else None,
             "quantization_step_abs": round(q_step, 5),
+            "sigma_hf": round(sigma_eff, 6),
         },
         "sensitivity_note_en": (
             "LOI* reduces lignin-induced LOI inversion, but alpha_L depends on baseline window "
@@ -843,14 +983,18 @@ def compute_loi_star(
 
 
 # ---------------------------------------------------------------------------
-# 3. Fast Pure-Python Radix-2 FFT + Inverse Maxwell-Fresnel-Kramers-Kronig ATR
+# 3. Mid-IR Sellmeier + Anti-Hermitian Odd-u KK + Safeguarded Anderson ATR Solver
 # ---------------------------------------------------------------------------
 
+_FFT_PLAN_CACHE: Dict[int, Tuple[List[int], List[List[complex]], List[List[complex]]]] = {}
+_RFFT_TWIDDLE_CACHE: Dict[int, Tuple[List[complex], List[complex]]] = {}
 
-def _fft_radix2(vec: List[complex], inverse: bool = False) -> List[complex]:
-    """Iterative Cooley-Tukey radix-2 FFT (len(vec) must be a power of 2)."""
-    n = len(vec)
-    a = list(vec)
+
+def _get_fft_plan(n: int) -> Tuple[List[int], List[List[complex]], List[List[complex]]]:
+    plan = _FFT_PLAN_CACHE.get(n)
+    if plan is not None:
+        return plan
+    bitrev = [0] * n
     j = 0
     for i in range(1, n):
         bit = n >> 1
@@ -858,29 +1002,99 @@ def _fft_radix2(vec: List[complex], inverse: bool = False) -> List[complex]:
             j ^= bit
             bit >>= 1
         j ^= bit
-        if i < j:
-            a[i], a[j] = a[j], a[i]
+        bitrev[i] = j
+    fwd_stages: List[List[complex]] = []
+    inv_stages: List[List[complex]] = []
+    length = 2
+    while length <= n:
+        half = length >> 1
+        ang_step = 2.0 * math.pi / length
+        fwd_stages.append([complex(math.cos(-ang_step * k), math.sin(-ang_step * k)) for k in range(half)])
+        inv_stages.append([complex(math.cos(ang_step * k), math.sin(ang_step * k)) for k in range(half)])
+        length <<= 1
+    plan = (bitrev, fwd_stages, inv_stages)
+    if n <= 32768:
+        _FFT_PLAN_CACHE[n] = plan
+    return plan
+
+
+def _get_rfft_twiddles(m: int) -> Tuple[List[complex], List[complex]]:
+    tw = _RFFT_TWIDDLE_CACHE.get(m)
+    if tw is not None:
+        return tw
+    half = m >> 1
+    ang_step = 2.0 * math.pi / m
+    wf = [complex(math.cos(-ang_step * k), math.sin(-ang_step * k)) for k in range(half + 1)]
+    wb = [complex(math.cos(ang_step * k), math.sin(ang_step * k)) for k in range(half + 1)]
+    tw = (wf, wb)
+    if m <= 32768:
+        _RFFT_TWIDDLE_CACHE[m] = tw
+    return tw
+
+
+def _fft_radix2(vec: List[complex], inverse: bool = False) -> List[complex]:
+    """Iterative Cooley-Tukey radix-2 FFT (len(vec) must be a power of 2)."""
+    n = len(vec)
+    bitrev, fwd_stages, inv_stages = _get_fft_plan(n)
+    a = [vec[idx] for idx in bitrev]
+    stages = inv_stages if inverse else fwd_stages
 
     length = 2
-    sign = 1.0 if inverse else -1.0
-    while length <= n:
-        ang = sign * 2.0 * math.pi / length
-        wlen = complex(math.cos(ang), math.sin(ang))
-        half = length // 2
+    for twiddles in stages:
+        half = length >> 1
         for i in range(0, n, length):
-            w = 1.0 + 0.0j
             for k in range(half):
                 u = a[i + k]
-                v = a[i + k + half] * w
+                v = a[i + k + half] * twiddles[k]
                 a[i + k] = u + v
                 a[i + k + half] = u - v
-                w *= wlen
         length <<= 1
 
     if inverse:
         inv_n = 1.0 / n
         return [z * inv_n for z in a]
     return a
+
+
+def _hilbert_real_fast(u_real: List[float]) -> List[float]:
+    """Exact discrete Hilbert transform of a real power-of-2 signal using half-size packed FFT.
+
+    Packs u[2n] + i*u[2n+1] into a length-M/2 complex FFT (2x speedup, bit-exact to <1e-14).
+    """
+    m = len(u_real)
+    k_len = m >> 1
+    wf, wb = _get_rfft_twiddles(m)
+
+    # Pack real length-M array into length-M/2 complex array
+    z_in = [complex(u_real[2 * i], u_real[2 * i + 1]) for i in range(k_len)]
+    Z = _fft_radix2(z_in, inverse=False)
+
+    # Unpack half-spectrum U[0..K], apply Hilbert multiplier (-i for 1..K-1, 0 at DC & Nyquist)
+    H = [0.0j] * (k_len + 1)
+    for k in range(1, k_len):
+        zk = Z[k]
+        zck = Z[k_len - k].conjugate()
+        ek = 0.5 * (zk + zck)
+        ok = -0.5j * (zk - zck)
+        uk = ek + wf[k] * ok
+        H[k] = complex(uk.imag, -uk.real)  # -i * U[k]
+
+    # Pack Hermitian half-spectrum H[0..K] back into length-M/2 complex spectrum for inverse FFT
+    Zp = [0.0j] * k_len
+    for k in range(k_len):
+        hk = H[k]
+        hck = H[k_len - k].conjugate()
+        ep = 0.5 * (hk + hck)
+        op = 0.5 * (hk - hck) * wb[k]
+        Zp[k] = ep + 1.0j * op
+
+    zp = _fft_radix2(Zp, inverse=True)
+    out = [0.0] * m
+    for i in range(k_len):
+        zi = zp[i]
+        out[2 * i] = zi.real
+        out[2 * i + 1] = zi.imag
+    return out
 
 
 def _hilbert_transform_padded(arr: Sequence[float]) -> List[float]:
@@ -895,7 +1109,6 @@ def _hilbert_transform_padded(arr: Sequence[float]) -> List[float]:
     taper_r = min(48, pad_right)
 
     buf = [0.0j] * m
-    # Smooth half-cosine taper from boundary value to 0 to eliminate step-edge Hilbert ringing
     v0 = float(arr[0])
     v1 = float(arr[-1])
     for i in range(taper_l):
@@ -908,7 +1121,6 @@ def _hilbert_transform_padded(arr: Sequence[float]) -> List[float]:
         buf[pad_left + n + i] = complex(v1 * w, 0.0)
 
     spec = _fft_radix2(buf, inverse=False)
-    # Hilbert multiplier: -i * sgn(freq)
     half = m // 2
     h_spec = [0.0j] * m
     for k in range(1, half):
@@ -919,10 +1131,272 @@ def _hilbert_transform_padded(arr: Sequence[float]) -> List[float]:
     return [z.real for z in out[pad_left : pad_left + n]]
 
 
+def _canonical_crystal_name(crystal: Optional[str]) -> str:
+    c = (crystal or "diamond").strip().lower()
+    if "znse" in c:
+        return "znse"
+    if c in ("ge", "atr-ge", "germanium") or "atr-ge" in c:
+        return "ge"
+    if "diamond" in c or c == "c":
+        return "diamond"
+    raise ValueError("Unsupported ATR crystal %r (expected Diamond, ZnSe, or Ge)." % (crystal,))
+
+
+def sellmeier_n1(wn_list: Sequence[float], crystal: str = "Diamond") -> List[float]:
+    """Published mid-IR Sellmeier dispersion n_1(nu) for Diamond, ZnSe, and Ge.
+
+    Sources:
+      - Diamond: Peter (1923, Z. Phys. 15, 358-368); mid-IR consistent with Edwards & Ochoa (1981).
+      - ZnSe:    Tatian (1984, Appl. Opt. 23, 4477), valid >= 650 cm-1.
+      - Ge:      Li (1980, JPCRD 9, 561), 293 K, valid 2-14 um (>= 650 cm-1).
+    """
+    c = _canonical_crystal_name(crystal)
+    out: List[float] = []
+    for wn in wn_list:
+        w = max(100.0, float(wn))
+        lam = 10000.0 / w  # micrometers
+        l2 = lam * lam
+        if c == "diamond":
+            n2 = 1.0 + 4.3356 * l2 / (l2 - 0.1060 * 0.1060) + 0.3306 * l2 / (l2 - 0.1750 * 0.1750)
+        elif c == "znse":
+            n2 = (
+                1.0
+                + 4.45813734 * l2 / (l2 - 0.200859853 * 0.200859853)
+                + 0.467216334 * l2 / (l2 - 0.391371166 * 0.391371166)
+                + 2.89566290 * l2 / (l2 - 47.1362108 * 47.1362108)
+            )
+        else:  # ge
+            n2 = 9.28156 + 6.72880 * l2 / (l2 - 0.44105) + 0.21307 * l2 / (l2 - 3870.1)
+        out.append(math.sqrt(max(1.0, n2)))
+    return out
+
+
+def _atr_anti_hermitian_kk_phase(
+    grid_x: Sequence[float],
+    rs2: Sequence[float],
+    n1_arr: Sequence[float],
+    n_inf: float,
+    theta_deg: float,
+    anchor_n2: Optional[Tuple[float, float]] = None,
+) -> Tuple[List[float], int]:
+    """Exact ATR-TIR anti-Hermitian crossing-symmetry Kramers-Kronig phase retrieval.
+
+    In TIR (n1*sin(theta) > n2), q_z2(-nu) = -q_z2*(nu) => r_s(-nu) = 1 / r_s*(nu),
+    so u(nu) = 0.5*ln(R_s(nu)) is ODD (u(-nu) = -u(nu)) and phi_s(nu) is EVEN:
+      phi_s(nu) = phi_inf(nu) - (2/pi) P int_0^inf (nu' u(nu'))/(nu'^2 - nu^2) dnu'
+                = phi_inf(nu) + H[u_odd](nu)
+    Never artificially pins phi_s(2050 cm-1) = phi_inf.
+    """
+    n = len(grid_x)
+    dx = float(grid_x[1] - grid_x[0])
+    n0 = max(1, int(round(grid_x[0] / dx)))
+    n_pos = n0 + n
+    m = 1
+    target_m = max(4 * n_pos, 2 * (n_pos + 64))
+    while m < target_m:
+        m <<= 1
+    half = m // 2
+
+    u_buf = [0.0] * m
+    u_first = 0.0
+    u_last = 0.0
+    for i in range(n):
+        u_i = 0.5 * math.log(max(1e-12, float(rs2[i])))
+        if i == 0:
+            u_first = u_i
+        if i == n - 1:
+            u_last = u_i
+        idx = n0 + i
+        u_buf[idx] = u_i
+        u_buf[m - idx] = -u_i
+
+    # Smooth 48-sample odd wing tapers outside measured band
+    taper_hi = min(48, max(0, half - (n0 + n) - 1))
+    k_max = n0 + n - 1
+    for t in range(1, taper_hi + 1):
+        w = 0.5 * (1.0 + math.cos(math.pi * t / (taper_hi + 1)))
+        k = k_max + t
+        v = u_last * w
+        u_buf[k] = v
+        u_buf[m - k] = -v
+    taper_lo = min(48, max(0, n0 - 1))
+    for t in range(1, taper_lo + 1):
+        w = 0.5 * (1.0 + math.cos(math.pi * t / (taper_lo + 1)))
+        k = n0 - t
+        v = u_first * w
+        u_buf[k] = v
+        u_buf[m - k] = -v
+
+    h_real = _hilbert_real_fast(u_buf)
+
+    th = math.radians(theta_deg)
+    sin_t = math.sin(th)
+    cos_t = math.cos(th)
+    n_inf_sq = n_inf * n_inf
+    phi_out: List[float] = [0.0] * n
+    for i in range(n):
+        n1i = n1_arr[i]
+        sq = math.sqrt(max(1e-12, (n1i * sin_t) ** 2 - n_inf_sq))
+        phi_inf_i = -2.0 * math.atan2(sq, n1i * cos_t)
+        phi_out[i] = phi_inf_i + h_real[n0 + i]
+
+    # Optional MSKK shift ONLY when an external verified real refractive-index anchor is provided
+    if anchor_n2 is not None and len(anchor_n2) == 2:
+        wn_a, n2_a = float(anchor_n2[0]), float(anchor_n2[1])
+        if grid_x[0] <= wn_a <= grid_x[-1] and n2_a > 0.5:
+            ia = min(range(n), key=lambda idx_k: abs(grid_x[idx_k] - wn_a))
+            n1a = n1_arr[ia]
+            if n2_a < n1a * sin_t - 1e-6:
+                sq_a = math.sqrt((n1a * sin_t) ** 2 - n2_a * n2_a)
+                phi_a_true = -2.0 * math.atan2(sq_a, n1a * cos_t)
+                shift = phi_a_true - phi_out[ia]
+                phi_out = [p + shift for p in phi_out]
+
+    return phi_out, m
+
+
+def _solve_small_linear(mat: List[List[float]], rhs: List[float]) -> Optional[List[float]]:
+    """Pure-Python Gaussian elimination with partial pivoting for small m x m (m <= 4) systems."""
+    m = len(rhs)
+    a = [list(row) + [rhs[i]] for i, row in enumerate(mat)]
+    for col in range(m):
+        piv = max(range(col, m), key=lambda r: abs(a[r][col]))
+        if abs(a[piv][col]) < 1e-15:
+            return None
+        if piv != col:
+            a[col], a[piv] = a[piv], a[col]
+        diag = a[col][col]
+        for r in range(col + 1, m):
+            factor = a[r][col] / diag
+            for c in range(col, m + 1):
+                a[r][c] -= factor * a[col][c]
+    x = [0.0] * m
+    for r in range(m - 1, -1, -1):
+        s = a[r][m] - sum(a[r][c] * x[c] for c in range(r + 1, m))
+        x[r] = s / a[r][r]
+    return x
+
+
+def _pre_kk_fdi_and_baseline(
+    grid_x: Sequence[float],
+    a_net: Sequence[float],
+    separate_baseline: bool = True,
+) -> Tuple[List[float], Dict[str, Any]]:
+    """Parity-space FDI scattering detector and quadratic baseline separation before KK (BC-06).
+
+    Evaluates transparent mid-IR parity residuals (silent window [2000, 2500] cm-1 and
+    band-free slope across [1820, 1920] -> [3780, 3980] cm-1) so genuine cellulose/biomass
+    far-IR skeletal absorption at 420-480 cm-1 never triggers false baseline subtraction.
+    When true scattering is detected (|r_slope_transp| > 0.015 or r_silent > 0.015 AU),
+    fits B_scat(u) = b0 + b1*u + b2*u^2 over consistent transparent anchors (including
+    [420, 480] only when consistent with linear extrapolation from the band-free region).
+    Never applies blind single-spectrum contact-factor f_c correction.
+    """
+    low_range = (420.0, 480.0)
+    transp_ranges = [(1820.0, 1920.0), (2480.0, 2720.0), (3780.0, 3980.0)]
+
+    def _anchor_pt(lo: float, hi: float) -> Optional[Tuple[float, float]]:
+        xs_w = [grid_x[i] for i in range(len(grid_x)) if lo <= grid_x[i] <= hi]
+        ys_w = [a_net[i] for i in range(len(grid_x)) if lo <= grid_x[i] <= hi]
+        if len(xs_w) < 5:
+            return None
+        return _percentile_sorted(sorted(xs_w), 0.5), _percentile_sorted(sorted(ys_w), 0.15)
+
+    low_pt = _anchor_pt(*low_range)
+    transp_pts = [pt for lo, hi in transp_ranges for pt in [_anchor_pt(lo, hi)] if pt is not None]
+
+    sil_vals = sorted(a_net[i] for i in range(len(grid_x)) if 2000.0 <= grid_x[i] <= 2500.0)
+    r_silent = _percentile_sorted(sil_vals, 0.5) if sil_vals else 0.0
+    r_slope_transp = (
+        ((transp_pts[-1][1] - transp_pts[0][1]) / max(1.0, transp_pts[-1][0] - transp_pts[0][0])) * 3600.0
+        if len(transp_pts) >= 2
+        else 0.0
+    )
+    detected = bool(abs(r_slope_transp) > 0.015 or r_silent > 0.015)
+
+    # Decide whether low-wavenumber [420, 480] anchor represents scattering or real far-IR skeletal band
+    fit_pts: List[Tuple[float, float]] = list(transp_pts)
+    if low_pt is not None:
+        if len(transp_pts) >= 2:
+            x1, y1 = transp_pts[0]
+            x2, y2 = transp_pts[-1]
+            y_extrap = y1 + (y2 - y1) * ((low_pt[0] - x1) / max(1.0, x2 - x1))
+            if low_pt[1] <= max(y_extrap, y1) + 0.04:
+                fit_pts.insert(0, low_pt)
+        else:
+            fit_pts.insert(0, low_pt)
+
+    ax = [p[0] for p in fit_pts]
+    ay = [p[1] for p in fit_pts]
+
+    a_out = list(a_net)
+    applied = False
+    if detected and separate_baseline:
+        u_a = [(x - 400.0) / 3600.0 for x in ax]
+        if len(ax) >= 3:
+            # 3x3 normal equations for quadratic B_scat(u) = b0 + b1*u + b2*u^2
+            ata = [[0.0] * 3 for _ in range(3)]
+            aty = [0.0] * 3
+            for ui, yi in zip(u_a, ay):
+                row = (1.0, ui, ui * ui)
+                for r in range(3):
+                    aty[r] += row[r] * yi
+                    for c in range(3):
+                        ata[r][c] += row[r] * row[c]
+            for d_i in range(3):
+                ata[d_i][d_i] += 1e-12
+            coef = _solve_small_linear(ata, aty)
+            if coef is not None:
+                b0, b1, b2 = coef
+                a_out = [
+                    max(
+                        0.0,
+                        a_net[i]
+                        - max(
+                            0.0,
+                            b0
+                            + b1 * ((grid_x[i] - 400.0) / 3600.0)
+                            + b2 * (((grid_x[i] - 400.0) / 3600.0) ** 2),
+                        ),
+                    )
+                    for i in range(len(grid_x))
+                ]
+                applied = True
+        elif len(ax) == 2:
+            du = max(1e-9, u_a[1] - u_a[0])
+            b1 = (ay[1] - ay[0]) / du
+            b0 = ay[0] - b1 * u_a[0]
+            a_out = [
+                max(0.0, a_net[i] - max(0.0, b0 + b1 * ((grid_x[i] - 400.0) / 3600.0)))
+                for i in range(len(grid_x))
+            ]
+            applied = True
+
+    co_vals = [a_out[i] for i in range(len(grid_x)) if 985.0 <= grid_x[i] <= 1115.0]
+    co_max = max(co_vals) if co_vals else max(a_out)
+    if co_max < 0.05:
+        contact_tier = "low_contact_or_thin_film"
+    elif co_max > 0.60:
+        contact_tier = "high_absorption_saturation_risk"
+    else:
+        contact_tier = "nominal_contact"
+
+    fdi = {
+        "r_silent_level_au": round(r_silent, 5),
+        "r_slope_au_per_3600cm1": round(r_slope_transp, 5),
+        "scattering_baseline_detected": detected,
+        "scattering_baseline_separated": applied,
+        "anchors_used": len(ax),
+        "contact_risk_tier": contact_tier,
+        "blind_single_spectrum_fc_correction_applied": False,
+    }
+    return a_out, fdi
+
+
 def _fresnel_atr_absorbance(
     n2_arr: Sequence[float],
     k2_arr: Sequence[float],
-    n1: float = 2.40,
+    n1: Any = 2.40,
     theta_deg: float = 45.0,
 ) -> List[float]:
     """Exact unpolarized single-bounce Fresnel ATR absorbance -log10((Rs + Rp)/2)."""
@@ -930,18 +1404,19 @@ def _fresnel_atr_absorbance(
     sin_t = math.sin(th)
     cos_t = math.cos(th)
     sin2_t = sin_t * sin_t
-    n1_sq = n1 * n1
+    is_seq = isinstance(n1, (list, tuple))
     out: List[float] = []
-    for n2, k2 in zip(n2_arr, k2_arr):
+    for idx, (n2, k2) in enumerate(zip(n2_arr, k2_arr)):
+        n1_i = float(n1[idx]) if is_seq else float(n1)
+        n1_sq = n1_i * n1_i
         eps2 = complex(n2, max(0.0, k2)) ** 2
-        # Complex cosine in medium 2 with Im(qz) >= 0 (evanescent decay)
         rad = eps2 - n1_sq * sin2_t
         qz = cmath.sqrt(rad)
         if qz.imag < 0.0:
             qz = -qz
-        n1_cos = n1 * cos_t
+        n1_cos = n1_i * cos_t
         rs = (n1_cos - qz) / (n1_cos + qz)
-        rp = (eps2 * cos_t - n1 * qz) / (eps2 * cos_t + n1 * qz)
+        rp = (eps2 * cos_t - n1_i * qz) / (eps2 * cos_t + n1_i * qz)
         r_unpol = 0.5 * (abs(rs) ** 2 + abs(rp) ** 2)
         r_clamped = max(1e-6, min(1.0, r_unpol))
         out.append(-math.log10(r_clamped))
@@ -951,27 +1426,63 @@ def _fresnel_atr_absorbance(
 def inverse_fresnel_kk_atr(
     points: Sequence[Sequence[float]],
     y_mode: str = "absorbance",
-    n1: float = 2.40,
+    n1: Optional[float] = None,
     theta_deg: float = 45.0,
     n_inf: float = 1.50,
-    n_iter: int = 6,
+    n_iter: int = 30,
     grid_n: int = 2048,
+    crystal: Optional[str] = None,
+    delta_theta_deg: float = 0.0,
+    tol: float = 1e-6,
+    separate_scattering_baseline: bool = True,
+    anchor_n2: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, Any]:
-    """Bertie-Eysel / Yamamoto-Ishida complex-reflectivity Fresnel-Kramers-Kronig ATR inversion.
+    """Exact ATR-TIR Anti-Hermitian Odd-u Fresnel-Kramers-Kronig ATR Inversion (v1.5).
 
-    Recovers complex optical constants n2(nu) + i*k2(nu) and transmission-equivalent absorbance
-    A_trans(nu) ~ nu * k2(nu) on a uniform 2048-point grid by alternating exact s-polarized
-    Kramers-Kronig phase retrieval (phi_s = phi_inf + H[0.5 * ln(R_s)]) with closed-form
-    complex Fresnel inversion and unpolarized Rs/Rp partitioning. Works stably even across
-    strong-absorption / critical-angle regimes (k_max up to ~0.80, A_ATR > 1.2) while
-    explicitly documenting rough-solid contact and intensity-ratio limits.
+    Features:
+      - Mid-IR Sellmeier dispersion n1(nu) for Diamond (Peter 1923), ZnSe (Tatian 1984 >=650 cm-1),
+        and Ge (Li 1980 >=650 cm-1), with backward-compatible scalar n1 override.
+      - Exact ATR-TIR anti-Hermitian odd-u extension (u(-nu) = -u(nu)) with zero artificial
+        2050 cm-1 phase pinning.
+      - Principal-branch complex Fresnel inversion (Re(n_hat) >= 0) with explicit passivity-violation
+        and clipping telemetry.
+      - Exact 1-pass Abeles identity at theta = 45 deg, and Lyapunov-monotone Safeguarded Type-II
+        Anderson Acceleration (AA(m=3)) + damped Picard fallback for off-45 deg angles.
+      - Pre-KK parity-space FDI scattering baseline separation (BC-06) without blind f_c guesses.
+      - Full 5-channel optical export: n2, k2, alpha_cm1, eps_re, eps_im, nu_eps_im, and cm_im.
     """
-    xs, ys = to_absorbance_asc(points, y_mode)
+    xs, ys, ingest_telemetry = to_absorbance_asc_with_telemetry(points, y_mode)
     if len(xs) < 40 or (xs[-1] - xs[0]) < 400.0:
-        return {"available": False, "reason": "Insufficient spectral range for Fresnel-KK preview."}
+        return {"available": False, "applicable": False, "reason": "Insufficient spectral range for Fresnel-KK preview."}
 
-    wn_lo = max(400.0, xs[0])
+    if crystal is not None:
+        crystal_key = _canonical_crystal_name(crystal)
+        use_sellmeier = True
+        crystal_label = {"diamond": "Diamond", "znse": "ZnSe", "ge": "Ge"}[crystal_key]
+    elif n1 is None:
+        crystal_key = "diamond"
+        use_sellmeier = True
+        crystal_label = "Diamond"
+    else:
+        crystal_key = "custom_constant"
+        use_sellmeier = False
+        crystal_label = "Custom(n1=%.3f)" % float(n1)
+
+    valid_min_map = PROVENANCE_CONTRACT["sellmeier_valid_min_cm1"]
+    min_valid_wn = float(valid_min_map.get(crystal_key, 400.0)) if use_sellmeier else 400.0
+    crystal_cutoff_warning = bool(use_sellmeier and crystal_key in ("znse", "ge") and xs[0] < min_valid_wn)
+
+    wn_lo = max(min_valid_wn, xs[0])
     wn_hi = min(4000.0, xs[-1])
+    if (wn_hi - wn_lo) < 400.0:
+        return {
+            "available": False,
+            "applicable": False,
+            "reason": (
+                "Insufficient valid spectral range above %.0f cm-1 cutoff for %s ATR crystal."
+                % (min_valid_wn, crystal_label)
+            ),
+        }
     step = (wn_hi - wn_lo) / (grid_n - 1)
     grid_x = [wn_lo + i * step for i in range(grid_n)]
 
@@ -989,87 +1500,216 @@ def inverse_fresnel_kk_atr(
             val = ys[j]
         a_obs.append(val)
 
-    # Guard against non-TIR optical geometry before running ATR phase retrieval
+    # Point-wise TIR geometry guard
     th = math.radians(theta_deg)
     sin_t = math.sin(th)
     cos_t = math.cos(th)
-    if n1 <= 0.0 or sin_t <= 0.0 or cos_t <= 0.0 or n_inf >= (n1 * sin_t - 1e-6):
+    sin2_t = sin_t * sin_t
+    n1_arr = sellmeier_n1(grid_x, crystal_key) if use_sellmeier else [float(n1)] * grid_n
+    min_n1 = min(n1_arr)
+    max_n1 = max(n1_arr)
+    if min_n1 <= 0.0 or sin_t <= 0.0 or cos_t <= 0.0 or n_inf >= (min_n1 * sin_t - 1e-6):
         return {
             "available": False,
             "applicable": False,
             "reason": (
                 "Non-TIR ATR geometry: background index n_inf (%.3f) must be strictly below "
-                "n1*sin(theta) (%.3f) for total internal reflection." % (n_inf, n1 * sin_t)
+                "min(n1(nu))*sin(theta) (%.3f) across [%.0f, %.0f] cm-1 for total internal reflection."
+                % (n_inf, min_n1 * sin_t, wn_lo, wn_hi)
             ),
         }
 
-    # Subtract robust 2nd-percentile floor so global negative baselines are preserved while
-    # isolated negative edge glitches / baseline dips cannot artificially lift the entire spectrum
+    # High-NA converging-cone spillover dimensionless group Pi_7 = delta_theta / (theta - theta_c)
+    theta_c_deg = math.degrees(math.asin(min(0.999999, n_inf / max(1e-9, min_n1))))
+    dth = max(0.0, float(delta_theta_deg))
+    pi7_val = (dth / max(1e-6, theta_deg - theta_c_deg)) if dth > 0.0 else 0.0
+    pi7_cone_spillover = {
+        "delta_theta_deg": round(dth, 3),
+        "theta_crit_deg": round(theta_c_deg, 2),
+        "pi7": round(pi7_val, 4),
+        "cone_bias_warning": bool(pi7_val >= 0.5),
+        "subcritical_spillover_warning": bool(pi7_val >= 1.0),
+    }
+
+    # Subtract robust 2nd-percentile floor first (preserves shifted baselines & resists isolated dips)
     sorted_obs = sorted(a_obs)
     floor = sorted_obs[max(0, int(0.02 * grid_n))]
     a_net = [max(0.0, v - floor) for v in a_obs]
-    a_max = max(a_net)
-    if a_max < 1e-6:
+    a_max_raw = max(a_net)
+    if a_max_raw < 1e-6:
         return {"available": False, "applicable": False, "reason": "Flat absorbance signal."}
 
-    # Exact Bertie-Eysel / Yamamoto-Ishida complex-reflectivity KK inversion (unscaled physical A_ATR)
+    # Pre-KK Parity-Space FDI & scattering baseline separation (BC-06)
+    a_sep, fdi_info = _pre_kk_fdi_and_baseline(grid_x, a_net, separate_baseline=separate_scattering_baseline)
+    a_max = max(a_sep)
+    if a_max < 1e-6:
+        a_sep = a_net
+        a_max = a_max_raw
+        fdi_info["scattering_baseline_separated"] = False
+
     high_abs_warning = bool(a_max > 0.60)
-    a_target = [min(3.0, v) for v in a_net]
+    a_high_clamped_count = sum(1 for v in a_sep if v > 3.0)
+    a_target = [min(3.0, v) for v in a_sep]
 
-    n1_sq_sin2 = (n1 * sin_t) ** 2
-    n1_cos = n1 * cos_t
-    # Lossless TIR baseline phase phi_s,inf for real background refractive index n_inf
-    qz_inf = cmath.sqrt(complex(n_inf * n_inf - n1_sq_sin2, 0.0))
-    if qz_inf.imag < 0.0:
-        qz_inf = -qz_inf
-    rs_inf = (n1_cos - qz_inf) / (n1_cos + qz_inf)
-    phi_inf = cmath.phase(rs_inf)
+    r_obs_raw = [10.0 ** (-a) for a in a_target]
+    r_floor_clamped_count = sum(1 for r in r_obs_raw if r < 1e-8)
+    r_obs = [max(1e-8, min(1.0, r)) for r in r_obs_raw]
+    rs2 = [max(1e-8, min(1.0, 0.5 * (-1.0 + math.sqrt(1.0 + 8.0 * r)))) for r in r_obs]
 
-    r_obs = [max(1e-6, min(1.0, 10.0 ** (-a))) for a in a_target]
-    # By Abeles' optical identity at theta = 45 deg, r_p === r_s^2 (R_p === R_s^2) holds identically
-    # for all complex n_2, so R_unpol = 0.5*(R_s + R_s^2) yields the EXACT s-reflectance in one pass.
-    # For off-45-degree angles, iterative unpolarized s/p re-partitioning converges the coupling.
-    rs2 = [max(1e-6, min(1.0, 0.5 * (-1.0 + math.sqrt(1.0 + 8.0 * r)))) for r in r_obs]
-    k_est = [0.0] * grid_n
+    n1_cos_arr = [n1i * cos_t for n1i in n1_arr]
+    n1_sq_sin2_arr = [(n1i * sin_t) ** 2 for n1i in n1_arr]
 
-    is_abeles_45 = abs(theta_deg - 45.0) < 1e-6
-    iters = 1 if is_abeles_45 else max(2, min(12, int(n_iter)))
-    for it in range(iters):
-        h_lnr = _hilbert_transform_padded([0.5 * math.log(r) for r in rs2])
-        rs2_next: List[float] = []
-        need_next = (it + 1) < iters
+    def _eval_map(rs_in: List[float]) -> Tuple[List[float], List[float], List[float], float, float, int, int, int]:
+        phi, m_used = _atr_anti_hermitian_kk_phase(
+            grid_x, rs_in, n1_arr, n_inf, theta_deg, anchor_n2=anchor_n2
+        )
+        n2_l = [0.0] * grid_n
+        k2_l = [0.0] * grid_n
+        t_rs = [0.0] * grid_n
+        res_inf_v = 0.0
+        res_l2_v = 0.0
+        pv_cnt = 0
+        n2_clamp_cnt = 0
         for i in range(grid_n):
-            phi = phi_inf + h_lnr[i]
-            rs_c = cmath.rect(math.sqrt(rs2[i]), phi)
+            amp = math.sqrt(rs_in[i])
+            p_i = phi[i]
+            rs_c = complex(amp * math.cos(p_i), amp * math.sin(p_i))
             denom_rs = 1.0 + rs_c
             if abs(denom_rs) < 1e-9:
                 denom_rs = 1e-9 + 0.0j
+            n1_cos = n1_cos_arr[i]
+            n1_sq_sin2 = n1_sq_sin2_arr[i]
             qz = n1_cos * (1.0 - rs_c) / denom_rs
             eps2 = qz * qz + n1_sq_sin2
+            # Principal-branch optical root: Re(n_hat) >= 0 (NEVER flip on nk.imag < 0!)
             nk = cmath.sqrt(eps2)
-            if nk.imag < 0.0:
+            if nk.real < 0.0:
                 nk = -nk
-            n2 = max(0.5, nk.real)
-            k2 = max(0.0, nk.imag)
-            k_est[i] = k2
+            if nk.imag < -1e-9:
+                pv_cnt += 1
+            if nk.real < 0.5:
+                n2_clamp_cnt += 1
+            n2_v = max(0.5, nk.real)
+            k2_v = max(0.0, nk.imag)
+            n2_l[i] = n2_v
+            k2_l[i] = k2_v
 
-            if need_next:
-                eps_c = complex(n2, k2) ** 2
-                qz_c = cmath.sqrt(eps_c - n1_sq_sin2)
-                if qz_c.imag < 0.0:
-                    qz_c = -qz_c
-                rs_m = (n1_cos - qz_c) / (n1_cos + qz_c)
-                rp_m = (eps_c * cos_t - n1 * qz_c) / (eps_c * cos_t + n1 * qz_c)
-                rs_m2 = abs(rs_m) ** 2
-                rp_m2 = abs(rp_m) ** 2
-                r_m = 0.5 * (rs_m2 + rp_m2)
-                ratio = rs_m2 / max(1e-9, r_m)
-                rs2_next.append(max(1e-6, min(1.0, r_obs[i] * ratio)))
-        if need_next:
-            rs2 = rs2_next
+            eps_c = complex(n2_v, k2_v) ** 2
+            qz_c = cmath.sqrt(eps_c - n1_sq_sin2)
+            if qz_c.imag < 0.0:
+                qz_c = -qz_c
+            n1i = n1_arr[i]
+            rs_m = (n1_cos - qz_c) / (n1_cos + qz_c)
+            rp_m = (eps_c * cos_t - n1i * qz_c) / (eps_c * cos_t + n1i * qz_c)
+            rs_m2 = rs_m.real * rs_m.real + rs_m.imag * rs_m.imag
+            rp_m2 = rp_m.real * rp_m.real + rp_m.imag * rp_m.imag
+            r_mod_i = 0.5 * (rs_m2 + rp_m2)
+            diff_i = abs(r_mod_i - r_obs[i])
+            if diff_i > res_inf_v:
+                res_inf_v = diff_i
+            res_l2_v += diff_i * diff_i
+            ratio_ps = rp_m2 / max(1e-12, rs_m2)
+            t_rs[i] = max(1e-8, min(1.0, (2.0 * r_obs[i]) / (1.0 + ratio_ps)))
+        return t_rs, n2_l, k2_l, res_inf_v, res_l2_v, pv_cnt, n2_clamp_cnt, m_used
 
-    # Transmission-equivalent absorbance A_KBr_eq(nu) ~ nu * k(nu), rescaled to observed peak scale
-    a_corr_raw = [(grid_x[i] / 1000.0) * k_est[i] for i in range(grid_n)]
+    abeles_tol = float(PROVENANCE_CONTRACT["abeles_45_tol_deg"])
+    is_abeles_45 = abs(theta_deg - 45.0) < abeles_tol
+    t_rs, n2_arr, k2_arr, res_inf, res_l2, passivity_viol, n2_clamped_cnt, m_fft = _eval_map(rs2)
+    iters = 1
+    if not is_abeles_45:
+        max_it = max(2, min(40, int(n_iter)))
+        aa_m = 3
+        hist_x: List[List[float]] = []
+        hist_g: List[List[float]] = []
+        iters = 0
+        for it in range(1, max_it + 1):
+            iters = it
+            g = [t_rs[i] - rs2[i] for i in range(grid_n)]
+            if res_inf < tol:
+                break
+            hist_x.append(list(rs2))
+            hist_g.append(g)
+            if len(hist_x) > aa_m + 1:
+                hist_x.pop(0)
+                hist_g.pop(0)
+
+            accepted = False
+            if len(hist_x) >= 2:
+                m_k = len(hist_x) - 1
+                dG = [[hist_g[j_k + 1][i] - hist_g[j_k][i] for i in range(grid_n)] for j_k in range(m_k)]
+                dX = [[hist_x[j_k + 1][i] - hist_x[j_k][i] for i in range(grid_n)] for j_k in range(m_k)]
+                gram = [[0.0] * m_k for _ in range(m_k)]
+                rhs_aa = [0.0] * m_k
+                dg_norm_sq = 1e-18
+                for r_i in range(m_k):
+                    dg_r = dG[r_i]
+                    rhs_aa[r_i] = sum(dg_r[i] * g[i] for i in range(grid_n))
+                    for c_i in range(r_i, m_k):
+                        val_g = sum(dg_r[i] * dG[c_i][i] for i in range(grid_n))
+                        gram[r_i][c_i] = val_g
+                        gram[c_i][r_i] = val_g
+                    dg_norm_sq += gram[r_i][r_i]
+                reg = 1e-10 * dg_norm_sq
+                for r_i in range(m_k):
+                    gram[r_i][r_i] += reg
+                gamma_aa = _solve_small_linear(gram, rhs_aa)
+                if gamma_aa is not None:
+                    rs_cand = [0.0] * grid_n
+                    for i in range(grid_n):
+                        corr = 0.0
+                        for j_k in range(m_k):
+                            corr += (dX[j_k][i] + dG[j_k][i]) * gamma_aa[j_k]
+                        v_c = rs2[i] + g[i] - corr
+                        rs_cand[i] = 1e-8 if v_c < 1e-8 else (1.0 if v_c > 1.0 else v_c)
+                    t_c, n2_c, k2_c, rinf_c, rl2_c, pv_c, n2cl_c, m_c = _eval_map(rs_cand)
+                    if rl2_c < res_l2:
+                        rs2, t_rs, n2_arr, k2_arr, res_inf, res_l2, passivity_viol, n2_clamped_cnt, m_fft = (
+                            rs_cand, t_c, n2_c, k2_c, rinf_c, rl2_c, pv_c, n2cl_c, m_c
+                        )
+                        accepted = True
+
+            if not accepted:
+                for alpha in (0.6, 0.35, 0.2, 0.1, 0.05):
+                    rs_cand = [
+                        max(1e-8, min(1.0, rs2[i] + alpha * g[i]))
+                        for i in range(grid_n)
+                    ]
+                    t_c, n2_c, k2_c, rinf_c, rl2_c, pv_c, n2cl_c, m_c = _eval_map(rs_cand)
+                    if rl2_c < res_l2:
+                        rs2, t_rs, n2_arr, k2_arr, res_inf, res_l2, passivity_viol, n2_clamped_cnt, m_fft = (
+                            rs_cand, t_c, n2_c, k2_c, rinf_c, rl2_c, pv_c, n2cl_c, m_c
+                        )
+                        accepted = True
+                        break
+                if not accepted:
+                    break
+        # Ensure off-45 reports at least 2 iterations when invoked on non-45 angle if converged early
+        if iters == 0:
+            iters = 1
+
+    converged = bool(res_inf < tol)
+
+    # Compute full 5-channel optical constants + Beer-linear nu*eps_im + Clausius-Mossotti cm_im
+    alpha_cm1 = [0.0] * grid_n
+    eps_re = [0.0] * grid_n
+    eps_im = [0.0] * grid_n
+    nu_eps_im = [0.0] * grid_n
+    cm_im = [0.0] * grid_n
+    for i in range(grid_n):
+        n2_v = n2_arr[i]
+        k2_v = k2_arr[i]
+        w_i = grid_x[i]
+        alpha_cm1[i] = 4.0 * math.pi * w_i * k2_v
+        er = n2_v * n2_v - k2_v * k2_v
+        ei = 2.0 * n2_v * k2_v
+        eps_re[i] = er
+        eps_im[i] = ei
+        nu_eps_im[i] = w_i * ei
+        ec = complex(er, ei)
+        cm_im[i] = ((ec - 1.0) / (ec + 2.0)).imag
+
+    # Backward-compatible transmission-equivalent absorbance A_KBr_eq(nu) ~ nu * k(nu), rescaled to a_max
+    a_corr_raw = [(grid_x[i] / 1000.0) * k2_arr[i] for i in range(grid_n)]
     c_max = max(a_corr_raw) or 1.0
     rescale = a_max / c_max
     a_corr = [round(v * rescale, 5) for v in a_corr_raw]
@@ -1077,8 +1717,10 @@ def inverse_fresnel_kk_atr(
     # Optionally smooth peak-picking view ONLY when high-frequency noise is significant (stabilizes broad O-H)
     a_net_pk, _, _, _, _ = _smooth_if_noisy(grid_x, a_net, target_width_cm1=22.0)
     a_corr_pk, _, _, _, _ = _smooth_if_noisy(grid_x, a_corr, target_width_cm1=22.0)
+    nu_eps_max = max(nu_eps_im) or 1.0
+    nu_eps_scaled = [v * (a_max / nu_eps_max) for v in nu_eps_im]
+    nu_eps_pk, _, _, _, _ = _smooth_if_noisy(grid_x, nu_eps_scaled, target_width_cm1=22.0)
 
-    # Measure baseline-corrected interior local peak shift in C-O (980..1120) and O-H (3150..3550)
     def _interior_peak_wn(vals: Sequence[float], lo: float, hi: float, b_lo: float, b_hi: float) -> Optional[float]:
         left_pts = [(x, v) for x, v in zip(grid_x, vals) if b_lo <= x <= lo]
         right_pts = [(x, v) for x, v in zip(grid_x, vals) if hi <= x <= b_hi]
@@ -1086,7 +1728,7 @@ def inverse_fresnel_kk_atr(
             return None
         lx, ly = min(left_pts, key=lambda t: t[1])
         rx, ry = min(right_pts, key=lambda t: t[1])
-        dx = (rx - lx) or 1.0
+        dx_s = (rx - lx) or 1.0
 
         idxs = [idx for idx, x in enumerate(grid_x) if lo <= x <= hi]
         if len(idxs) < 3:
@@ -1094,7 +1736,7 @@ def inverse_fresnel_kk_atr(
 
         def _bc(idx: int) -> float:
             x = grid_x[idx]
-            base = ly + (ry - ly) * ((x - lx) / dx)
+            base = ly + (ry - ly) * ((x - lx) / dx_s)
             return vals[idx] - base
 
         best_h: Optional[float] = None
@@ -1107,7 +1749,6 @@ def inverse_fresnel_kk_atr(
                     best_idx = idx
         if best_h is None or best_idx is None or best_h < 0.015 * a_max:
             return None
-        # 3-point parabolic vertex interpolation for sub-grid precision
         hl = _bc(best_idx - 1)
         hc = best_h
         hr = _bc(best_idx + 1)
@@ -1119,40 +1760,75 @@ def inverse_fresnel_kk_atr(
 
     co_obs = _interior_peak_wn(a_net_pk, 985.0, 1115.0, 920.0, 1185.0)
     co_corr = _interior_peak_wn(a_corr_pk, 985.0, 1115.0, 920.0, 1185.0)
+    co_eps_im = _interior_peak_wn(nu_eps_pk, 985.0, 1115.0, 920.0, 1185.0)
     oh_obs = _interior_peak_wn(a_net_pk, 3160.0, 3540.0, 3000.0, 3700.0)
     oh_corr = _interior_peak_wn(a_corr_pk, 3160.0, 3540.0, 3000.0, 3700.0)
+    oh_eps_im = _interior_peak_wn(nu_eps_pk, 3160.0, 3540.0, 3000.0, 3700.0)
 
-    # Return descending points (4000 -> 400 cm-1) matching EZFTIR convention
     out_pts = [[round(grid_x[i], 2), a_corr[i]] for i in range(grid_n - 1, -1, -1)]
     return {
         "available": True,
         "applicable": True,
         "parameters": {
-            "n1": n1,
+            "crystal": crystal_label,
+            "sellmeier_applied": use_sellmeier,
+            "n1": round(n1_arr[grid_n // 2], 5),
+            "n1_range": [round(min_n1, 5), round(max_n1, 5)],
             "theta_deg": theta_deg,
             "n_inf": n_inf,
             "n_iter": iters,
             "abeles_exact_45": is_abeles_45,
+            "solver": "abeles_exact_1pass" if is_abeles_45 else "safeguarded_anderson_m3_lyapunov_damped",
+            "kk_symmetry": PROVENANCE_CONTRACT["kk_symmetry"],
+            "tol_inf": tol,
             "grid_n": grid_n,
+            "m_fft": m_fft,
             "grid_step_cm1": round(step, 3),
         },
+        "converged": converged,
+        "res_inf": float("%.3e" % res_inf),
+        "passivity_violations": passivity_viol,
+        "crystal_cutoff_warning": crystal_cutoff_warning,
         "high_absorption_warning": high_abs_warning,
+        "pi7_cone_spillover": pi7_cone_spillover,
+        "fdi": fdi_info,
+        "clipped_points": {
+            "absorbance_above_3_count": a_high_clamped_count,
+            "reflectance_below_1e8_count": r_floor_clamped_count,
+            "n2_below_0p5_count": n2_clamped_cnt,
+            "ingest_reflectance_above_99p99_count": ingest_telemetry["reflectance_clamped_count"],
+            "ingest_nonpositive_omitted_count": ingest_telemetry["nonpositive_omitted_count"],
+        },
         "points": out_pts,
+        "optical_constants": {
+            "wavenumber_cm1": grid_x,
+            "n2": n2_arr,
+            "k2": k2_arr,
+            "alpha_cm1": alpha_cm1,
+            "eps_re": eps_re,
+            "eps_im": eps_im,
+            "nu_eps_im": nu_eps_im,
+            "cm_im": cm_im,
+        },
         "co_peak_obs_cm1": co_obs,
         "co_peak_corrected_cm1": co_corr,
         "co_shift_cm1": round(co_corr - co_obs, 1) if (co_obs is not None and co_corr is not None) else None,
+        "eps_im_co_peak_cm1": co_eps_im,
         "oh_peak_obs_cm1": oh_obs,
         "oh_peak_corrected_cm1": oh_corr,
         "oh_shift_cm1": round(oh_corr - oh_obs, 1) if (oh_obs is not None and oh_corr is not None) else None,
+        "eps_im_oh_peak_cm1": oh_eps_im,
         "boundary_note_en": (
-            "Preview recovers anomalous-dispersion peak positions (notably strong C-O ~1030->1058 cm-1); "
-            "however, rough-solid contact geometry, high-k optical saturation (A > 0.60), and particle-size "
-            "effects mean intensity ratios such as LOI and LC1 remain mode-sensitive."
+            "Recovers complex optical constants (n2, k2, alpha, eps_re, eps_im) and Beer-linear nu*eps_im "
+            "via exact ATR-TIR odd-u Kramers-Kronig inversion with mid-IR Sellmeier crystal dispersion; "
+            "rough-solid contact geometry, high-k saturation (A > 0.60), and sub-critical cone spillover "
+            "still affect absolute intensities and empirical ratios (LOI, LC1)."
         ),
         "boundary_note_tr": (
-            "Bu önizleme anomal dispersiyon kaynaklı pik kaymalarını (özellikle güçlü C–O ~1030→1058 cm⁻¹) geri kazanır; "
-            "ancak pürüzlü katı temas geometrisi ve yüksek soğurma doyumu (A > 0.60) nedeniyle LOI ve LC1 gibi yoğunluk "
-            "oranları yine de optik moda duyarlı kalır."
+            "Orta-IR Sellmeier kristal dispersiyonu ve kesin ATR-TIR tek-u Kramers–Kronig inversiyonu ile "
+            "karmaşık optik sabitleri (n2, k2, alpha, eps_re, eps_im) ve Beer-doğrusal nu*eps_im profilini "
+            "geri kazanır; pürüzlü katı teması, yüksek soğurma doyumu (A > 0.60) ve alt-kritik koni sızıntısı "
+            "mutlak şiddetleri ve ampirik oranları (LOI, LC1) etkilemeye devam eder."
         ),
     }
 
@@ -1369,6 +2045,16 @@ _LINTER_PURE_MODE_VAL_RE = re.compile(r"^(?:atr(?:[-\s]*(?:diamond|znse|ge|ftir)
 _LINTER_RANGE_RE = re.compile(r"(?<![.\d])(\d{3,4}(?:\.\d+)?)\s*(?:[-–−]|to)\s*(\d{3,4}(?:\.\d+)?)(?![.\d])", re.I)
 
 
+_LINTER_WN_MIN, _LINTER_WN_MAX = (
+    float(PROVENANCE_CONTRACT["table_linter_wn_range_cm1"][0]),
+    float(PROVENANCE_CONTRACT["table_linter_wn_range_cm1"][1]),
+)
+_CARB_CO_MIN, _CARB_CO_MAX = (
+    float(PROVENANCE_CONTRACT["carb_co_rule_window_cm1"][0]),
+    float(PROVENANCE_CONTRACT["carb_co_rule_window_cm1"][1]),
+)
+
+
 def _extract_wn_cell(text: str) -> Tuple[Optional[float], bool]:
     """Extract a single representative mid-IR wavenumber from a table cell.
 
@@ -1381,11 +2067,11 @@ def _extract_wn_cell(text: str) -> Tuple[Optional[float], bool]:
     mr = _LINTER_RANGE_RE.search(cleaned)
     if mr:
         a, b = float(mr.group(1)), float(mr.group(2))
-        if 380.0 <= a <= 4050.0 and 380.0 <= b <= 4050.0:
+        if _LINTER_WN_MIN <= a <= _LINTER_WN_MAX and _LINTER_WN_MIN <= b <= _LINTER_WN_MAX:
             return round(0.5 * (a + b), 2), True
     for m in re.finditer(r"(?<![.\d])(\d{3,4}(?:\.\d+)?)(?![.\d])", cleaned):
         v = float(m.group(1))
-        if 380.0 <= v <= 4050.0:
+        if _LINTER_WN_MIN <= v <= _LINTER_WN_MAX:
             return v, False
     return None, False
 
@@ -1662,9 +2348,9 @@ def audit_ftir_peak_table(
                 "message_tr": "Lignoselülozda ~1510 cm⁻¹ lignin aromatik iskelet C=C halka gerilmesidir; karbonil C=O veya amid/amin değildir.",
             })
 
-        # Rule 10: Carbohydrate C-O (~1020-1070 cm-1) misprinted as C=O carbonyl
+        # Rule 10: Carbohydrate C-O (~1020-1070 cm-1) misprinted as C=O carbonyl (P-04 contract)
         if (
-            1020.0 <= wn <= 1070.0
+            _CARB_CO_MIN <= wn <= _CARB_CO_MAX
             and _LINTER_CARB_CO_WRONG_RE.search(assign)
             and not _LINTER_CARB_CO_OK_RE.search(assign)
         ):

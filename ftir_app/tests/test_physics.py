@@ -425,13 +425,15 @@ class PhysicsEngineTests(unittest.TestCase):
         _, ys_km = to_absorbance_asc(pts_pct_r, "reflectance")
         self.assertGreater(max(ys_km) - min(ys_km), 0.3)
 
-        # 4. ATR-Ge (n1=4.00) vs ATR-Diamond (n1=2.40) and Gas-Phase disables Fresnel-KK
+        # 4. ATR-Ge (Li 1980 Sellmeier ~4.02) vs ATR-Diamond (Peter 1923 Sellmeier ~2.38) and Gas-Phase disables Fresnel-KK
         qi_diam = run_quick_interpret(self.db, self.avicel_atr, sampling_mode="ATR-Diamond")
         qi_ge = run_quick_interpret(self.db, self.avicel_atr, sampling_mode="ATR-Ge")
         self.assertTrue(qi_diam["fresnel_kk"]["available"])
         self.assertTrue(qi_ge["fresnel_kk"]["available"])
-        self.assertAlmostEqual(qi_diam["fresnel_kk"]["parameters"]["n1"], 2.40, places=2)
-        self.assertAlmostEqual(qi_ge["fresnel_kk"]["parameters"]["n1"], 4.00, places=2)
+        self.assertTrue(qi_diam["fresnel_kk"]["parameters"]["sellmeier_applied"])
+        self.assertTrue(qi_ge["fresnel_kk"]["parameters"]["sellmeier_applied"])
+        self.assertAlmostEqual(qi_diam["fresnel_kk"]["parameters"]["n1"], 2.381, places=2)
+        self.assertAlmostEqual(qi_ge["fresnel_kk"]["parameters"]["n1"], 4.022, places=2)
         self.assertNotAlmostEqual(qi_ge["fresnel_kk"]["co_shift_cm1"], qi_diam["fresnel_kk"]["co_shift_cm1"], places=1)
         sp2238 = self.db.get_spectrum("SPEC2238", include_points=True)
         qi_gas = run_quick_interpret(self.db, sp2238)
@@ -454,11 +456,15 @@ class PhysicsEngineTests(unittest.TestCase):
         self.assertTrue(lo2235["carbonate_interference"])
         self.assertEqual(lo2235["warning_code"], "non_cellulosic_domain")
         self.assertIn("carbonate", lo2235["warning_en"].lower())
+        # SPEC2234 (500 C pyrolyzed biochar: Phi_L/C=0.817, Phi_cond=0.862) is caught by v1.5 coupled char barrier h_G1,char <= 0
+        # while still preserving carbonate_interference=True and carbonate mention in warning_en!
         sp2234 = self.db.get_spectrum("SPEC2234", include_points=True)
         lo2234 = compute_loi_star(sp2234["points"], sp2234["y_mode_orig"])
-        self.assertFalse(lo2234["non_cellulosic_domain"])
+        self.assertTrue(lo2234["non_cellulosic_domain"])
         self.assertTrue(lo2234["carbonate_interference"])
-        self.assertEqual(lo2234["warning_code"], "carbonate_1420_873_interference")
+        self.assertEqual(lo2234["warning_code"], "non_cellulosic_domain")
+        self.assertIn("carbonate", lo2234["warning_en"].lower())
+        self.assertIsNone(lo2234["tci_classic"])
 
     def test_v044_root_cause_audit_fixes(self) -> None:
         from ftir_app.formats.jcamp import parse_jcamp_bytes

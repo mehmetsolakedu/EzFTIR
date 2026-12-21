@@ -1,6 +1,6 @@
-"""Pure-Python stdlib spectral file format parsers for EZFTIR."""
+"""Pure-Python stdlib spectral file format parsers & writers for EZFTIR."""
 
-from .jcamp import parse_jcamp_bytes
+from .jcamp import export_jcamp_dx, parse_jcamp_bytes
 from .spa import parse_spa_bytes
 
-__all__ = ["parse_jcamp_bytes", "parse_spa_bytes"]
+__all__ = ["export_jcamp_dx", "parse_jcamp_bytes", "parse_spa_bytes"]

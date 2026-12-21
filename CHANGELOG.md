@@ -2,6 +2,20 @@
 
 All notable changes to **EZFTIR** and **EZFTIR DB** are documented in this file.
 
+## [0.5.0] - 2026-12-21 (DB v4.0.4 / KB v4.0.4)
+
+### Optical Physics, Metrology & Numerical Solvers
+- **Published Mid-IR Sellmeier IRE Dispersion (`ftir_app/physics.py`):** Replaced constant crystal indices with pointwise Sellmeier dispersion equations for diamond (Peter 1923, validated vs. Edwards & Ochoa 1981; $\tilde{\nu}\ge 400\text{ cm}^{-1}$, $n_c = 1.6832$), ZnSe (Tatian 1984, $\tilde{\nu}\ge 650\text{ cm}^{-1}$), and Ge (Li 1980, $\tilde{\nu}\ge 650\text{ cm}^{-1}$), flagging out-of-window cutoff queries.
+- **Anti-Hermitian Odd-$u$ Kramers–Kronig & Five-Channel Optical Export:** Implemented anti-symmetric odd-$u$ ($u(-\tilde{\nu})=-u(\tilde{\nu})$) packed real FFT Hilbert retrieval ($M=16{,}384$, zero arbitrary `2050 cm⁻¹` pinning) with mandatory principal-branch $\operatorname{Re}(\hat{n}_2)\ge 0$ sign enforcement, zero silent $k_2<0$ clamping (`clipped_points` telemetry, `P-07`), and full 5-channel optical export ($n_2$, $k_2$, $\alpha$, $\varepsilon'$, $\varepsilon''$, concentration-linear $\tilde{\nu}\varepsilon''(\tilde{\nu})$, $\tilde{\nu}k_2$, and Clausius–Mossotti).
+- **Safeguarded Off-$45^\circ$ Anderson Acceleration (`AA(3)`), Pre-KK FDI & Cone $\Pi_7$:** Added Modified Gram–Schmidt QR Type-II Anderson acceleration (`m=3`) with monotone Lyapunov safeguarding for $|\theta - 45^\circ|\ge 10^{-6\,\circ}$ (`P-02`), honest `converged=False` flagging on Blaschke sub-critical breakdown, band-free transparent-window Pre-KK scattering FDI, and converging-cone $\Pi_7$ TIR spillover checking + Gauss–Legendre cone integration.
+- **Continuous Sobolev-$H^2$ Non-Uniform AsLS (`P-01`):** Replaced uniform discrete differences with divided-difference Sobolev-$H^2$ $O(N)$ pentadiagonal $LDL^\top$ AsLS ($\lambda=10^6$, $p=0.01$, max 15 iterations, canonical ascending orientation; $0.0\text{ AU}$ uniform parity, $0.0054\text{ AU}$ max error on $99\times$ non-uniform grid).
+- **Six Coupled Control Barrier Functions (`G1–G6`) & 3-Tier TCI Interlock (`ftir_app/analysis.py`):** Added coupled char-corner barrier ($h_{\mathrm{G1,char}}$: $0$ char escapes across `2,238` DB spectra, $21$ raw woods spared), acetylation barrier `G5`, aliphatic wax/lipid barrier `G6`, and deterministic `VALID`/`DEGRADED`/`SUPPRESSED` TCI interlocking.
+- **JCGM 100:2008 GUM Uncertainty & ASTM E1421 Self-Checking (`ftir_app/metrology.py`):** Added default $0.011\text{ ms}$ first-order analytic GUM (`u_c`, `U_95`, variance shares), opt-in $45.55\text{ ms}$ 13-point ($d=6$) Julier–Uhlmann Unscented Transform propagation, passive atmospheric $\mathrm{CO_2}$ drift detection, and active `NIST SRM 1921b` 7-band polystyrene verification.
+
+### Interoperability, Provenance Contract (`P-01..P-10`) & Verification
+- **Programmatic Provenance & JCAMP-DX Export (`P-01..P-10`):** Locked all 10 code-to-paper invariants in `PROVENANCE_CONTRACT` served live via `GET /api/provenance`, exposed optical/UT parameters on `POST /api/quick-interpret`, preserved `kubelka_munk`/`log_1_over_r` provenance with $R>0.9999$ flagging (`P-05`), unified MGS QR smoothing (`P-08`), and added standard `.jdx` export with optical provenance (`P-09`).
+- **Expanded Verification Suite:** `118/118` pure-Python stdlib unit tests (`68` baseline + `50` v0.5.0 Q1-fortress tests in `ftir_app/tests/test_v15_q1_fortress.py`), `15/15` Node UI tests, `scripts/verify_v15_gates.py`, and cross-Python determinism $\max|\Delta|=0.0$ (`ZERO_DEPS_OK 0.5.0`).
+
 ## [0.4.5] - 2026-12-09 (DB v4.0.4 / KB v4.0.4)
 
 ### UI, Documentation & Release Hygiene (Zero DB/Physics Changes)

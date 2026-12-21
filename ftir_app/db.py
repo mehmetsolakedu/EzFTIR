@@ -1,4 +1,4 @@
-"""Zero-dependency SQLite v3.0 Biomass FTIR Reading Database & Fingerprint Similarity Engine.
+"""Zero-dependency SQLite v4.0.4 Biomass FTIR Reading Database & Fingerprint Similarity Engine.
 
 Uses Python 3.9+ stdlib only (sqlite3 + FTS5 + zlib + struct + math).
 Stores and queries:
@@ -333,15 +333,25 @@ def compute_fingerprint_d1(
         else:
             interp_vals[idx] = ys[j]
 
-    # Mild 5-point Savitzky-Golay-like smoothing before central 1st derivative
-    # to suppress high-frequency instrument noise while preserving 8-20 cm-1 biomass bands
+    # 5-point degree-2 local-polynomial 1st derivative on uniform 2.0 cm-1 FP_GRID
+    # (unified MGS QR engine, sign-matched to precomputed SQLite fp_d1 blobs)
+    from .analysis import local_polynomial_filter
+
+    y_filled = [0.0 if v is None else float(v) for v in interp_vals]
+    _, d1_qr, _, _, _, _, _ = local_polynomial_filter(list(FP_GRID), y_filled, window=5, degree=2)
     d1 = [0.0] * FP_LEN
     for i in range(2, FP_LEN - 2):
-        w = [interp_vals[i - 2], interp_vals[i - 1], interp_vals[i + 1], interp_vals[i + 2]]
-        if any(v is None for v in w):
+        # Preserve exact window completeness & sign convention matching precomputed SQLite fp_d1
+        if (
+            interp_vals[i - 2] is None
+            or interp_vals[i - 1] is None
+            or interp_vals[i] is None
+            or interp_vals[i + 1] is None
+            or interp_vals[i + 2] is None
+            or d1_qr[i] is None
+        ):
             continue
-        # 5-point Savitzky-Golay 1st derivative kernel [-2, -1, 0, +1, +2] / 10
-        d1[i] = (-2.0 * w[0] - 1.0 * w[1] + 1.0 * w[2] + 2.0 * w[3]) / 10.0
+        d1[i] = -float(d1_qr[i])
 
     norm = math.sqrt(sum(v * v for v in d1))
     if norm > 1e-12:

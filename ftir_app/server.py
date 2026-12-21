@@ -37,6 +37,7 @@ from .biomass_kb import (
     get_kb_meta,
 )
 from .db import BiomassFTIRDB, DEFAULT_DB_PATH
+from .metrology import get_provenance_contract
 from .physics import audit_ftir_peak_table
 from .project import make_project, validate_project
 from .quick_interpret import (
@@ -276,6 +277,25 @@ def _parse_payload_int(
     return max(lo, min(hi, value))
 
 
+def _parse_payload_float(
+    value: Any,
+    name: str,
+    default: float,
+    lo: float,
+    hi: float,
+) -> float:
+    if value is None:
+        return default
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("Field %r must be a finite number." % name)
+    val = float(value)
+    if not math.isfinite(val):
+        raise ValueError("Field %r must be finite." % name)
+    if val < lo or val > hi:
+        raise ValueError("Field %r must be within [%.4g, %.4g]." % (name, lo, hi))
+    return val
+
+
 def _parse_opt_str(value: Any, name: str, default: Optional[str] = None) -> Optional[str]:
     if value is None:
         return default
@@ -313,9 +333,9 @@ def _validate_points_list(
 def _normalize_for_lab(
     points: List[List[float]], y_mode: str
 ) -> Tuple[List[List[float]], str, Optional[str]]:
-    """Map any EZFTIR y_mode onto Advanced Lab's strict VALID_Y_MODES losslessly."""
+    """Map any EZFTIR y_mode onto Advanced Lab's core plotting modes losslessly."""
     ym = (y_mode or "absorbance").strip()
-    if ym in VALID_Y_MODES:
+    if ym in ("absorbance", "transmittance_pct", "transmittance_frac"):
         return points, ym, None
     if ym == "reflectance":
         max_y = max((p[1] for p in points), default=1.0)
@@ -650,8 +670,11 @@ class Handler(BaseHTTPRequestHandler):
                         "spectra_count": counts.get("spectra", 0),
                         "observations_count": counts.get("band_observations", 0),
                         "max_upload_mib": max(1, self.cfg.get("max_upload_bytes", MAX_UPLOAD_BYTES) // (1024 * 1024)),
+                        "provenance_contract": get_provenance_contract(),
                     },
                 )
+            elif parsed.path == "/api/provenance":
+                self.send_data(200, get_provenance_contract())
             elif parsed.path == "/api/presets":
                 db = get_db()
                 enriched = []
@@ -992,6 +1015,17 @@ class Handler(BaseHTTPRequestHandler):
                 inc_kk = payload.get("include_fresnel_kk", True)
                 if not isinstance(inc_kk, bool):
                     raise ValueError("Field 'include_fresnel_kk' must be a boolean.")
+                theta_val = _parse_payload_float(payload.get("theta_deg"), "theta_deg", 45.0, 15.0, 85.0)
+                n_inf_val = _parse_payload_float(payload.get("n_inf"), "n_inf", 1.50, 1.0, 3.5)
+                dtheta_val = _parse_payload_float(payload.get("delta_theta_deg"), "delta_theta_deg", 0.0, 0.0, 30.0)
+                crystal_val = _parse_opt_str(payload.get("crystal"), "crystal", None)
+                if crystal_val is not None:
+                    c_low = crystal_val.strip().lower()
+                    if c_low not in ("diamond", "znse", "ge", "atr-diamond", "atr-znse", "atr-ge"):
+                        raise ValueError("Field 'crystal' must be one of Diamond, ZnSe, or Ge.")
+                inc_ut = payload.get("include_unscented_gum", False)
+                if not isinstance(inc_ut, bool):
+                    raise ValueError("Field 'include_unscented_gum' must be a boolean.")
                 res = run_quick_interpret(
                     db,
                     spectrum_dict=spectrum_dict,
@@ -999,6 +1033,11 @@ class Handler(BaseHTTPRequestHandler):
                     kb_profile=kb_val,
                     include_fresnel_kk=inc_kk,
                     top_k=top_k_val,
+                    theta_deg=theta_val,
+                    n_inf=n_inf_val,
+                    delta_theta_deg=dtheta_val,
+                    crystal_override=crystal_val,
+                    include_unscented_gum=inc_ut,
                 )
                 self.send_data(200, res)
 
@@ -1208,7 +1247,7 @@ def create_server(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="EZFTIR v0.4.5 — Physics-Aware Biomass FTIR Server")
+    parser = argparse.ArgumentParser(description="EZFTIR v0.5.0 — Physics-Aware Biomass FTIR Server")
     default_port = int(os.environ.get("PORT", "8766"))
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--host", type=str, default=None, help="Bind address (default 127.0.0.1 local, 0.0.0.0 public)")

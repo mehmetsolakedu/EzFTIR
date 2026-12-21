@@ -2,7 +2,7 @@
 
 Provides:
 - Canonical loading, SHA-256 provenance, and strict referential-integrity validation
-  of `ftir_app/data/biomass_ftir_kb.json` (synchronized with `biomass_ftir_db.sqlite` v4.0.3:
+  of `ftir_app/data/biomass_ftir_kb.json` (synchronized with `biomass_ftir_db.sqlite` v4.0.4:
   strictly lignocellulosic biomass — 103 canonical bands, 21 profiles, 6 artifact guards,
   11 dual-convention ATR-guarded indices, 12 corroboration diagnostics, and published SCIE
   misassignment audit).
@@ -995,15 +995,16 @@ def evaluate_biomass_kb(
                 quarantined_ids.add(feat_id)
 
     # ART03: Negative absorbance or out-of-envelope transmittance (<0% or >102%T) on working_y
+    abs_like_modes = ("absorbance", "kubelka_munk", "log_1_over_r")
     neg_indices = []
-    if working_y_mode == "absorbance":
+    if working_y_mode in abs_like_modes:
         neg_indices = [i for i, v in enumerate(working_y) if v is not None and v < -0.01]
     elif working_y_mode == "transmittance_pct":
         neg_indices = [i for i, v in enumerate(working_y) if v is not None and (v < 0.0 or v > 102.0)]
     elif working_y_mode == "transmittance_frac":
         neg_indices = [i for i, v in enumerate(working_y) if v is not None and (v < 0.0 or v > 1.02)]
     if neg_indices:
-        if working_y_mode == "absorbance":
+        if working_y_mode in abs_like_modes:
             worst_idx = min(neg_indices, key=lambda i: working_y[i])
         elif working_y_mode == "transmittance_pct":
             worst_idx = max(neg_indices, key=lambda i: -working_y[i] if working_y[i] < 0.0 else working_y[i] - 100.0)
@@ -1231,8 +1232,9 @@ def evaluate_biomass_kb(
     # Step 5: Dual-Convention ATR-Guarded Semi-Quantitative Biomass Indices
     index_results: List[Dict[str, Any]] = []
     computed_index_count = 0
-    asc_active = _ascending_view(wn, active_y) if (monotonic_x and working_y_mode == "absorbance") else None
-    asc_raw = _ascending_view(wn, working_y) if (monotonic_x and working_y_mode == "absorbance") else None
+    is_abs_like = working_y_mode in ("absorbance", "kubelka_munk", "log_1_over_r")
+    asc_active = _ascending_view(wn, active_y) if (monotonic_x and is_abs_like) else None
+    asc_raw = _ascending_view(wn, working_y) if (monotonic_x and is_abs_like) else None
 
     finite_active_vals: List[float] = []
     if asc_active is not None:
@@ -1241,7 +1243,7 @@ def evaluate_biomass_kb(
     block_reason: Optional[str] = None
     if not monotonic_x:
         block_reason = "blocked_non_monotonic"
-    elif working_y_mode != "absorbance":
+    elif not is_abs_like:
         block_reason = "blocked_transmittance_scale"
     elif asc_active is None or len(finite_active_vals) < 5:
         block_reason = "blocked_undefined_points"

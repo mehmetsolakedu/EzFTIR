@@ -1,4 +1,4 @@
-# Caddy v2 Automatic HTTPS Reverse Proxy for EZFTIR v0.4.5
+# Caddy v2 Automatic HTTPS Reverse Proxy for EZFTIR v0.5.0
 ftir.mehmetsolak.cc {
     encode zstd gzip
 

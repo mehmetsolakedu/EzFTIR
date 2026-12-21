@@ -1,6 +1,6 @@
 # EZFTIR — Free, Zero-Dependency, Traceable Biomass FTIR Research Software
 
-**EZFTIR** (`v0.4.5` + `EZFTIR DB v4.0.4`) is a free, open-source (**MIT**), zero-external-dependency research software package for **lignocellulosic biomass Fourier-Transform Infrared (FTIR)** spectral analysis, built in the same reproducible scientific-software family as **OneShot TGA** and **Activation Energy Studio**.
+**EZFTIR** (`v0.5.0` + `EZFTIR DB v4.0.4`) is a free, open-source (**MIT**), zero-external-dependency research software package for **lignocellulosic biomass Fourier-Transform Infrared (FTIR)** spectral analysis, built in the same reproducible scientific-software family as **OneShot TGA** and **Activation Energy Studio**.
 
 - **Live Demo:** https://ftir.mehmetsolak.cc (listed on https://mehmetsolak.cc)
 - **Repository:** https://github.com/mehmetsolakedu/EzFTIR
@@ -19,14 +19,13 @@ All database assets are bundled locally in a single **`41.2 MiB`** read-only SQL
 
 ---
 
-## Core Capabilities (`v0.4.5`)
+## Core Capabilities (`v0.5.0`)
 
-- **1–2 Click Multi-Format Spectral Ingestion:** Native pure-Python readers for `.SPA` (Thermo Nicolet), `.jdx` / `.dx` (JCAMP-DX, with ASDF SQZ `'E'`/`'e'`-safe tokenization and live Kubelka–Munk DRIFTS metadata preservation), `.txt`, `.dpt`, `.asc`, `.csv`, `.tsv`, and `.xlsx` (encoding-agnostic Expat DTD/ENTITY block, negative `sharedStrings` & zlib corruption guards, formula-cell and ZIP-bomb caps, UTF-8/UTF-16 BOM support, RFC-4180 handling, decimal-comma detection, `%R` 0–100 scaling, and adaptive peak detection + QR fallback for weak-contact ATR spectra).
-- **Bertie–Eysel / Yamamoto–Ishida Inverse Fresnel–KK ATR Preview:** Complex-reflectivity Kramers–Kronig ATR inversion on a 2,048-point uniform grid (`~1.76 cm⁻¹` step) exploiting Abelès' exact $\theta=45^\circ$ optical identity ($r_p \equiv r_s^2$, single-pass exact solution at $45^\circ$ and iterative $s/p$ re-partitioning for $\theta \ne 45^\circ$), crystal-specific refractive indices (`ATR-Diamond n₁=2.40`, `ATR-ZnSe n₁=2.42`, `ATR-Ge n₁=4.00`), robust 2nd-percentile floor and non-TIR geometry guards, cosine-tapered FFT Hilbert transform, parabolic vertex interpolation, high-absorption warning (`A > 0.60`), and opt-in applicability guard disabling ATR correction on KBr, DRIFTS, gas-phase, and unspecified/inconclusive inputs.
-- **Lignin-, Calcite-, Noise- & Domain-Guarded `LOI*` and Bounded 3-Axis Phase Space (`[0,1]^3`):** Lateral Order Index (`LOI*`) guarded in strict G1→G4 priority with explicit diagnostic warning codes against non-cellulosic matrices (isolated lignin / aromatic monomers `Phi_L/C >= 0.85` and condensed biochars `Phi_cond >= 0.70`), calcite/dolomite (`1420 + 873 + 712 cm⁻¹`), `%T <= 0` saturation (non-clamped), isolated cosmic-ray spikes, high-frequency noise (adaptive quadratic Savitzky–Golay smoothing when `SNR < 500`), and lignin (`~1425 cm⁻¹`), alongside an interactive bounded 3-axis phase space (`[0,1]^3`) projected over the `2,238`-spectrum empirical cloud.
-- **Pre-Reviewer Peak Table Auditor (EN / TR):** Parses pasted Markdown, CSV, TSV, semicolon-delimited, or plain-text peak tables with column-aware assignment/mode separation and 10 deterministic spectroscopic rules (including CO₂, diamond ATR, lignin `~1510 cm⁻¹`, carbohydrate `1050 cm⁻¹` C–O vs C=O, and chemically modified cellulose exemptions) prior to peer review.
-- **Full Advanced Lab & Reproducible Export:** Lossless Quick-Interpret → Advanced Lab transfer, exact `%T ↔ A` conversion, `none` / `linear` / `rubberband` / $O(N)$ pentadiagonal $LDL^\top$ `AsLS` baseline correction, coordinate-aware `MGS-QR` smoothing and 1st/2nd derivatives, topographic peak prominence, linear-interpolated FWHM, band integration, bilingual **EN / TR** interface, CSV (formula-injection neutralized) & pure 7-bit ASCII LaTeX-escaped BibTeX exports, printable HTML reports, and SHA-256 verified portable `.ezftir.json` project files.
-- **Privacy & Security Hardening:** RAM-only file processing with cell-budget & TTL bounded `WORKBOOKS` cache, `request_queue_size = 128`, full `HEAD` / `405` security-header support, `Transfer-Encoding` request-smuggling rejection, bounded SQLite `LifoQueue` connection pool, per-IP token-bucket rate limiting with trusted-proxy support, privacy-preserving public logs (no filenames, raw error tokens, or client IPs), and strict CSP (`default-src 'self'; script-src 'self'; style-src 'self'`; zero inline scripts or inline `style=` attributes).
+- **1–2 Click Multi-Format Spectral Ingestion & `.jdx` Export:** Native pure-Python readers for `.SPA` (Thermo Nicolet), `.jdx` / `.dx` (JCAMP-DX, with ASDF SQZ `'E'`/`'e'`-safe tokenization, `##SAMPLING PROCEDURE` / `##YUNITS` parsing, live Kubelka–Munk & $\log_{10}(1/R)$ provenance retention with $R>0.9999$ flagging, and standard `.jdx` provenance-preserving export), `.txt`, `.dpt`, `.asc`, `.csv`, `.tsv`, and `.xlsx` (encoding-agnostic Expat DTD/ENTITY block, negative `sharedStrings` & zlib corruption guards, formula-cell and ZIP-bomb caps).
+- **Sellmeier Anti-Hermitian Odd-$u$ Fresnel–KK ATR Engine & Safeguarded `AA(3)`:** Pointwise mid-IR Sellmeier IRE dispersion (Peter 1923 Diamond, Tatian 1984 ZnSe $\ge 650\text{ cm}^{-1}$, Li 1980 Ge $\ge 650\text{ cm}^{-1}$), anti-Hermitian odd-$u$ packed real FFT Kramers–Kronig retrieval ($M=16{,}384$, zero `2050 cm⁻¹` pinning, mandatory $\operatorname{Re}(\hat{n}_2)\ge 0$ principal branch, explicit `clipped_points` telemetry), five-channel optical export ($n_2, k_2, \alpha, \varepsilon', \varepsilon''$, concentration-linear $\tilde{\nu}\varepsilon''(\tilde{\nu})$, $\tilde{\nu}k_2$, Clausius–Mossotti), Safeguarded Type-II Anderson Acceleration (`AA(3)`) + monotone Lyapunov damping for $|\theta-45^\circ|\ge 10^{-6\,\circ}$ (with honest Blaschke sub-critical flagging), Pre-KK transparent-window scattering FDI, and converging-cone $\Pi_7$ TIR spillover checking.
+- **Sobolev-$H^2$ Non-Uniform AsLS, Six Coupled CBF Guards (`G1–G6`), JCGM GUM & ASTM E1421:** Continuous divided-difference Sobolev-$H^2$ $O(N)$ pentadiagonal $LDL^\top$ AsLS ($\lambda=10^6$, 15 max iters), unified MGS-QR non-uniform smoothing, six coupled Control Barrier Functions (`G1–G6`) with 3-tier TCI interlocking (`VALID`/`DEGRADED`/`SUPPRESSED`) across the bounded `[0,1]^3` phase cube (`0` char-corner escapes across `2,238` DB spectra, `52/52` acetylated and `1,067/1,067` waxy needles flagged), default `0.011 ms` analytic + opt-in `45.6 ms` 13-point UT JCGM 100:2008 GUM uncertainty ($U_{95}$), and ASTM E1421-99(2021) passive $\mathrm{CO_2}$ + active `NIST SRM 1921b` self-checking.
+- **Pre-Reviewer Peak Table Auditor (EN / TR) & Live Provenance Contract (`P-01..P-10`):** Parses pasted Markdown, CSV, TSV, semicolon-delimited, or plain-text peak tables strictly over `[380, 4050] cm⁻¹` (`P-03`) with 10 deterministic spectroscopic rules (including Rule 10 `[1020, 1070] cm⁻¹`, `P-04`, and chemically modified biomass exemptions), plus programmatic `PROVENANCE_CONTRACT` served live via `GET /api/provenance`.
+- **Privacy, Reproducibility & Security Hardening:** RAM-only file processing with cell-budget & TTL bounded `WORKBOOKS` cache, `request_queue_size = 128`, full `HEAD` / `405` security headers, `Transfer-Encoding` request-smuggling rejection, bounded SQLite `LifoQueue` pool, per-IP token-bucket rate limiting, privacy-preserving public logs, strict CSP, formula-safe CSV, pure 7-bit ASCII BibTeX, and SHA-256 verified `.ezftir.json` project archives (`55.5 ms` pure-Python deterministic core WCET, cross-Python $\max|\Delta|=0.0$).
 
 ---
 
@@ -64,13 +63,16 @@ python3 -m ftir_app.verify_sources
 # 3. Verify SCIE Biomass KB schema, SHA-256, active-SCIE, zero orphans, and BibTeX
 python3 -m ftir_app.verify_kb
 
-# 4. Run full Python unit, DB, physics, parser, and API test suite (68/68 PASS on Python 3.9 & 3.11)
+# 4. Run full Python unit, DB, physics, metrology, parser, and API test suite (118/118 PASS on Python 3.9 & 3.11)
 python3 -m unittest discover -s ftir_app/tests
 
-# 5. Run Node VM UI state-machine, EN/TR i18n parity, and strict CSP suite (15/15 PASS)
+# 5. Run v0.5.0 Q1-fortress acceptance gates & WCET verification
+python3 scripts/verify_v15_gates.py
+
+# 6. Run Node VM UI state-machine, EN/TR i18n parity, and strict CSP suite (15/15 PASS)
 node ftir_app/tests/test_ui_state.cjs
 
-# 6. Launch the local web workspace on http://127.0.0.1:8766 (Quick Interpret, DB Explorer, Table Auditor)
+# 7. Launch the local web workspace on http://127.0.0.1:8766 (Quick Interpret, DB Explorer, Table Auditor, /api/provenance)
 python3 -m ftir_app.server
 ```
 

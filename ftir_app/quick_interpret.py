@@ -1,11 +1,14 @@
-"""One-Click Quick Interpret orchestrator for EZFTIR v0.4.5.
+"""One-Click Quick Interpret orchestrator for EZFTIR v0.5.0 (v1.5).
 
 Combines:
   - Unified spectrum normalization & peak-preserving curve downsampling
-  - Physics diagnostics (bounded 3-axis Phase Space [0,1]^3, LOI*, Inverse Fresnel-KK ATR, Modality Hint, Dark Matter)
+  - Physics diagnostics (bounded 3-axis Phase Space [0,1]^3, CBF-guarded LOI*/TCI,
+    Sellmeier + odd-u Anti-Hermitian Fresnel-KK ATR, Modality Hint, Dark Matter)
+  - Metrology (JCGM 100:2008 Analytic GUM + opt-in 13-pt 1-pass UT-GUM, ASTM E1421
+    self-calibration check, and single-source PROVENANCE_CONTRACT)
   - Layer-1 2,238-spectrum 1st-derivative fingerprint matching with top-5 overlay curves
   - Layer-2 103-band Active-SCIE Knowledge Base annotation + corroboration + artifact guards
-  - Bilingual (TR/EN) scientifically honest executive summary + CSV/Markdown/7-bit ASCII BibTeX exports.
+  - Bilingual (TR/EN) scientifically honest executive summary + CSV/Markdown/BibTeX/JCAMP-DX exports.
 """
 
 import csv
@@ -18,6 +21,13 @@ from . import ENGINE_NAME, VERSION
 from .analysis import analyze
 from .biomass_kb import DEFAULT_KB_PROFILE, export_bibtex
 from .db import BiomassFTIRDB
+from .formats.jcamp import export_jcamp_dx
+from .metrology import (
+    analytic_gum_propagate,
+    astm_e1421_self_check,
+    get_provenance_contract,
+    unscented_gum_1pass,
+)
 from .physics import (
     compute_loi_star,
     compute_phase_simplex,
@@ -567,8 +577,13 @@ def run_quick_interpret(
     kb_profile: str = "auto",
     include_fresnel_kk: bool = True,
     top_k: int = 5,
+    theta_deg: float = 45.0,
+    n_inf: float = 1.50,
+    delta_theta_deg: float = 0.0,
+    crystal_override: Optional[str] = None,
+    include_unscented_gum: bool = False,
 ) -> Dict[str, Any]:
-    """Run full physics-aware + DB-backed 1-click FTIR interpretation."""
+    """Run full physics-aware + DB-backed + GUM-certified 1-click FTIR interpretation."""
     t_start = time.perf_counter()
     pts = spectrum_dict["points"]
     y_mode_orig = spectrum_dict.get("y_mode_orig") or spectrum_dict.get("y_mode") or "absorbance"
@@ -613,12 +628,13 @@ def run_quick_interpret(
         else kb_profile.strip()
     )
 
-    # Prepare series object compatible with ftir_app.analysis.analyze()
-    analyze_y_mode = y_mode_orig if y_mode_orig in ("absorbance", "transmittance_pct", "transmittance_frac") else "absorbance"
+    # Prepare series object compatible with ftir_app.analysis.analyze() preserving true y_mode (P-05)
+    analyze_y_mode = (
+        y_mode_orig
+        if y_mode_orig in ("absorbance", "transmittance_pct", "transmittance_frac", "kubelka_munk", "reflectance", "log_1_over_r")
+        else "absorbance"
+    )
     analyze_pts = pts
-    if y_mode_orig == "reflectance":
-        xs_a, ys_a = to_absorbance_asc(pts, "reflectance")
-        analyze_pts = [[round(xs_a[i], 4), ys_a[i]] for i in range(len(xs_a) - 1, -1, -1)]
 
     eff_window, eff_prom, signal_quality = _select_quick_analysis_params(analyze_pts, analyze_y_mode)
     series_for_analyze = {
@@ -647,16 +663,36 @@ def run_quick_interpret(
     # so unlabeled KBr, DRIFTS, or gas-phase uploads are never artificially blue-shifted)
     fresnel_applicable = (
         kb_mode_hint not in ("kbr_transmission", "drifts", "atr_corrected")
-        and db_mode in ("ATR-Diamond", "ATR-ZnSe", "ATR-Ge")
+        and (db_mode in ("ATR-Diamond", "ATR-ZnSe", "ATR-Ge") or crystal_override is not None)
+    )
+    kk_crystal = (
+        crystal_override
+        if crystal_override
+        else ("Ge" if db_mode == "ATR-Ge" else ("ZnSe" if db_mode == "ATR-ZnSe" else "Diamond"))
     )
     if include_fresnel_kk and fresnel_applicable:
-        kk_n1 = 4.00 if db_mode == "ATR-Ge" else (2.42 if db_mode == "ATR-ZnSe" else 2.40)
-        fresnel_kk = inverse_fresnel_kk_atr(pts, y_mode_orig, n1=kk_n1)
+        fresnel_kk = inverse_fresnel_kk_atr(
+            pts,
+            y_mode_orig,
+            crystal=kk_crystal,
+            theta_deg=theta_deg,
+            n_inf=n_inf,
+            delta_theta_deg=delta_theta_deg,
+        )
         fresnel_kk["applicable"] = bool(fresnel_kk.get("available"))
         if fresnel_kk.get("available"):
             fresnel_kk["overlay_points_norm"] = to_normalized_absorbance_curve(
                 fresnel_kk["points"], "absorbance", max_pts=450
             )
+            oc = fresnel_kk.get("optical_constants") or {}
+            if oc.get("n2"):
+                fresnel_kk["optical_constants_summary"] = {
+                    "channels": ["n2", "k2", "alpha_cm1", "eps_re", "eps_im", "nu_eps_im", "cm_im"],
+                    "n2_range": [round(min(oc["n2"]), 4), round(max(oc["n2"]), 4)],
+                    "k2_max": round(max(oc["k2"]), 5),
+                    "eps_im_max": round(max(oc["eps_im"]), 5),
+                    "eps_im_co_peak_cm1": fresnel_kk.get("eps_im_co_peak_cm1"),
+                }
     else:
         mode_lbl = db_mode if db_mode != "unspecified" else "unspecified / inconclusive"
         fresnel_kk = {
@@ -675,6 +711,24 @@ def run_quick_interpret(
                 % mode_lbl
             ),
         }
+
+    # 4b. Metrology: Analytic Type-A/B GUM (<1 ms), opt-in 13-pt UT-GUM, and ASTM E1421 passive CO2 check
+    xs_asc, ys_asc = to_absorbance_asc(pts, y_mode_orig)
+    gum_uncertainty = analytic_gum_propagate(phase_simplex, loi_star)
+    if include_unscented_gum and fresnel_applicable and len(xs_asc) >= 20:
+        sigma_est = float((phase_simplex.get("components") or {}).get("sigma_hf") or 0.0015)
+        gum_uncertainty["optical_unscented_1pass"] = unscented_gum_1pass(
+            xs_asc,
+            ys_asc,
+            crystal=kk_crystal,
+            theta_deg=theta_deg,
+            n_inf=n_inf,
+            sigma_hf=max(1e-4, sigma_est),
+        )
+    astm_e1421 = astm_e1421_self_check(xs_asc, ys_asc, mode="auto") if len(xs_asc) >= 20 else {
+        "available": False,
+        "status": "INSUFFICIENT_POINTS",
+    }
 
     # Build absorbance plot curve from an_res["data"] (filtering None / non-finite points from T <= 0 safely)
     data_blk = an_res.get("data") or {}
@@ -872,6 +926,17 @@ def run_quick_interpret(
     )
     kb_sids = list(kb_block.get("matched_source_ids", []))
     bib_ascii = _combine_bibtex_ascii(db, kb_sids, [m["spectrum_id"] for m in matches])
+    jcamp_dx_text = export_jcamp_dx(
+        pts,
+        title=label,
+        y_mode=y_mode_orig,
+        sampling_mode=db_mode,
+        metadata={
+            "ENGINE": "%s %s" % (ENGINE_NAME, VERSION),
+            "PROFILE": eff_profile,
+            "POINT_SHA256": spectrum_dict.get("point_sha256", ""),
+        },
+    )
 
     elapsed_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
     return {
@@ -882,8 +947,11 @@ def run_quick_interpret(
         "phase_simplex": phase_simplex,
         "loi_star": loi_star,
         "dark_matter": dark_matter,
+        "gum_uncertainty": gum_uncertainty,
+        "astm_e1421": astm_e1421,
+        "provenance_contract": get_provenance_contract(),
         "fresnel_kk": {
-            k: v for k, v in fresnel_kk.items() if k != "points"
+            k: v for k, v in fresnel_kk.items() if k not in ("points", "optical_constants")
         } if fresnel_kk.get("available") else fresnel_kk,
         "fresnel_kk_points": downsample_preserve_peaks(fresnel_kk["points"], max_pts=520) if fresnel_kk.get("available") else [],
         "plot_curve_abs": plot_curve_abs,
@@ -908,5 +976,6 @@ def run_quick_interpret(
             "report_markdown_en": md_en,
             "report_markdown_tr": md_tr,
             "bibtex_ascii": bib_ascii,
+            "jcamp_dx": jcamp_dx_text,
         },
     }

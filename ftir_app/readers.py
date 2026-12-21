@@ -26,7 +26,7 @@ from xml.parsers import expat
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
-from .formats import parse_jcamp_bytes, parse_spa_bytes
+from .formats import export_jcamp_dx, parse_jcamp_bytes, parse_spa_bytes
 from .formats.spa import SPA_MAGIC
 
 MAX_UPLOAD_BYTES = 24 * 1024 * 1024
@@ -44,7 +44,14 @@ ASCII_NUMBER_RE = re.compile(
 DTD_OR_ENTITY_RE = re.compile(rb"<!(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
 
 VALID_X_UNITS = ("cm-1", "um")
-VALID_Y_MODES = ("absorbance", "transmittance_pct", "transmittance_frac")
+VALID_Y_MODES = (
+    "absorbance",
+    "transmittance_pct",
+    "transmittance_frac",
+    "kubelka_munk",
+    "reflectance",
+    "log_1_over_r",
+)
 VALID_DELIMITERS = {"auto": None, "comma": ",", "semicolon": ";", "tab": "\t"}
 
 
@@ -743,7 +750,7 @@ def auto_parse_spectrum_bytes(
             notes.append("Detected .SPA wavelength axis in nm; converted to wavenumber (1e7 / nm).")
         pts = _finalize_auto_points([(p[0], p[1]) for p in parsed["points"]], x_u)
         ym_raw = parsed["y_mode"] if y_mode_override == "auto" else y_mode_override
-        if ym_raw in ("absorbance", "transmittance_pct", "transmittance_frac", "reflectance", "kubelka_munk"):
+        if ym_raw in ("absorbance", "transmittance_pct", "transmittance_frac", "reflectance", "kubelka_munk", "log_1_over_r"):
             ym = ym_raw
         else:
             ym = "absorbance"
@@ -774,16 +781,19 @@ def auto_parse_spectrum_bytes(
         notes = list(parsed.get("notes", []))
         if ym_raw == "kubelka_munk":
             ym = "kubelka_munk"
-            notes.append("JCAMP-DX YUNITS is Kubelka-Munk (DRIFTS); treated as absorbance-equivalent.")
+            notes.append("JCAMP-DX YUNITS is Kubelka-Munk (DRIFTS); preserved as kubelka_munk scale.")
         elif ym_raw == "reflectance":
             ym = "reflectance"
             notes.append("JCAMP-DX YUNITS is reflectance (DRIFTS); Kubelka-Munk applied during analysis/matching.")
+        elif ym_raw == "log_1_over_r":
+            ym = "log_1_over_r"
+            notes.append("JCAMP-DX YUNITS is log(1/R) pseudo-absorbance; preserved as log_1_over_r scale.")
         elif ym_raw in ("absorbance", "transmittance_pct", "transmittance_frac"):
             ym = ym_raw
         else:
             ym = "absorbance"
         label = (parsed.get("title") or "").strip() or Path(safe_name).stem
-        return {
+        out_jcamp: Dict[str, Any] = {
             "id": "quick_upload",
             "label": label,
             "filename": safe_name,
@@ -795,11 +805,16 @@ def auto_parse_spectrum_bytes(
             "points": pts,
             "n_points": len(pts),
             "wn_range": [pts[-1][0], pts[0][0]],
+            "instrument_metadata": parsed.get("instrument_metadata", {}),
             "notes": notes,
             "point_sha256": hashlib.sha256(
                 json.dumps(pts, separators=(",", ":"), allow_nan=False).encode("utf-8")
             ).hexdigest(),
         }
+        if parsed.get("sampling_mode_hint"):
+            out_jcamp["sampling_mode"] = parsed["sampling_mode_hint"]
+            notes.append("Inferred sampling mode %s from JCAMP-DX ##SAMPLING PROCEDURE header." % parsed["sampling_mode_hint"])
+        return out_jcamp
 
     # 3. Excel .xlsx workbook (safe stdlib zipfile/XML reader; scans all sheets for best contiguous pair)
     if low.endswith(".xlsx") or head[:4] == b"PK\x03\x04":

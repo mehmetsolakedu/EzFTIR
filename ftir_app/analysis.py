@@ -33,6 +33,7 @@ from .readers import VALID_X_UNITS, VALID_Y_MODES
 
 QUADRATIC_CONDITION_LIMIT = 1.0 / math.sqrt(math.ulp(1.0))
 DEFAULT_ASLS_LAMBDA = 1e6
+DEFAULT_ASLS_MAX_ITER = 15
 VALID_WINDOWS = (1, 5, 11, 15, 21)
 VALID_POLY_ORDERS = (2, 3)
 VALID_TARGET_Y_MODES = ("source", "absorbance", "transmittance_pct")
@@ -293,23 +294,45 @@ def _baseline_rubberband(
     }
 
 
-def _solve_pentadiagonal_asls(
-    weights: List[float], y: List[float], lam: float
-) -> Tuple[List[float], float]:
-    """Solve (diag(weights) + lam * D2^T D2) z = diag(weights) * y via exact O(N) LDL^T.
+def _build_asls_penalty(
+    n: int,
+    lam: float,
+    x: Optional[List[float]] = None,
+) -> Tuple[List[float], List[float], List[float], Optional[List[float]]]:
+    """Precompute the constant symmetric pentadiagonal Sobolev-H^2 (or uniform) penalty matrix once."""
+    a_pen = [0.0] * n
+    b_pen = [0.0] * n
+    c_pen = [0.0] * n
 
-    Returns (z, max_relative_residual). Raises ValueError on non-positive pivot or non-finite output.
-    """
-    n = len(y)
-    if n < 5:
-        raise ValueError("AsLS requires at least 5 points.")
+    use_x = False
+    if x is not None and len(x) == n:
+        hs = [abs(x[i + 1] - x[i]) for i in range(n - 1)]
+        h_ref = abs(x[-1] - x[0]) / float(n - 1) if abs(x[-1] - x[0]) > 0.0 else 1.0
+        if h_ref > 0.0 and all(h > 0.0 for h in hs):
+            use_x = True
 
-    # Symmetric banded storage:
-    # a[i] = A[i, i], b[i] = A[i, i-1] (i>=1), c[i] = A[i, i-2] (i>=2)
-    a = [0.0] * n
-    b = [0.0] * n
-    c = [0.0] * n
-    rhs = [0.0] * n
+    if use_x:
+        h_data = (
+            [hs[0] / h_ref]
+            + [0.5 * (hs[i - 1] + hs[i]) / h_ref for i in range(1, n - 1)]
+            + [hs[-1] / h_ref]
+        )
+        lam_phys = lam * (h_ref ** 3)
+        for i in range(1, n - 1):
+            hm = hs[i - 1]
+            hp = hs[i]
+            s = hm + hp
+            wt = lam_phys * (0.5 * s)
+            c_m = 2.0 / (s * hm)
+            c_0 = -2.0 / (hm * hp)
+            c_p = 2.0 / (s * hp)
+            a_pen[i - 1] += wt * c_m * c_m
+            a_pen[i] += wt * c_0 * c_0
+            a_pen[i + 1] += wt * c_p * c_p
+            b_pen[i] += wt * c_m * c_0
+            b_pen[i + 1] += wt * c_0 * c_p
+            c_pen[i + 1] += wt * c_m * c_p
+        return a_pen, b_pen, c_pen, h_data
 
     for i in range(n):
         if i == 0 or i == n - 1:
@@ -318,12 +341,54 @@ def _solve_pentadiagonal_asls(
             diag_m = 5.0
         else:
             diag_m = 6.0
-        a[i] = weights[i] + lam * diag_m
-        rhs[i] = weights[i] * y[i]
+        a_pen[i] = lam * diag_m
         if i >= 1:
-            b[i] = lam * (-2.0 if (i == 1 or i == n - 1) else -4.0)
+            b_pen[i] = lam * (-2.0 if (i == 1 or i == n - 1) else -4.0)
         if i >= 2:
-            c[i] = lam
+            c_pen[i] = lam
+    return a_pen, b_pen, c_pen, None
+
+
+def _solve_pentadiagonal_asls(
+    weights: List[float],
+    y: List[float],
+    lam: float,
+    x: Optional[List[float]] = None,
+    _precomp: Optional[Tuple[List[float], List[float], List[float], Optional[List[float]]]] = None,
+    check_residual: bool = True,
+) -> Tuple[List[float], float]:
+    """Solve symmetric positive-definite pentadiagonal AsLS system via O(N) banded LDL^T.
+
+    When wavenumber coordinates `x` are supplied, solves the continuous Sobolev-H^2
+    coordinate-consistent divided-difference system:
+        (W_tilde + lam * h_ref^3 * D_{2,nu}^T H_int D_{2,nu}) z = W_tilde y
+    with H_0 = h_0, H_{n-1} = h_{n-2}, H_i = (h_{i-1}+h_i)/2 and h_ref = |x[-1]-x[0]|/(n-1).
+    Reduces identically to Eilers-Boelens uniform [1,-2,1] on equal-step grids while
+    remaining strictly symmetric, pentadiagonal, and SPD on non-uniform (e.g., um->cm-1) grids.
+    """
+    n = len(y)
+    if n < 5:
+        raise ValueError("AsLS requires at least 5 points.")
+
+    # Canonical ascending orientation guarantees bit-exact ascending/descending invariance
+    if _precomp is None and x is not None and len(x) == n and x[0] > x[-1]:
+        z_rev, rel_res = _solve_pentadiagonal_asls(
+            list(reversed(weights)),
+            list(reversed(y)),
+            lam,
+            list(reversed(x)),
+            check_residual=check_residual,
+        )
+        return list(reversed(z_rev)), rel_res
+
+    a_pen, b, c, h_data = _precomp if _precomp is not None else _build_asls_penalty(n, lam, x=x)
+
+    if h_data is not None:
+        a = [weights[i] * h_data[i] + a_pen[i] for i in range(n)]
+        rhs = [weights[i] * h_data[i] * y[i] for i in range(n)]
+    else:
+        a = [weights[i] + a_pen[i] for i in range(n)]
+        rhs = [weights[i] * y[i] for i in range(n)]
 
     # Banded LDL^T factorization
     d = [0.0] * n
@@ -335,17 +400,19 @@ def _solve_pentadiagonal_asls(
         raise ValueError("AsLS matrix factorization failed at pivot 0.")
     d[0] = d0
 
-    l1_1 = b[1] / d[0]
-    d1 = a[1] - l1_1 * l1_1 * d[0]
+    l1_1 = b[1] / d0
+    d1 = a[1] - l1_1 * l1_1 * d0
     if not math.isfinite(d1) or d1 <= 0.0:
         raise ValueError("AsLS matrix factorization failed at pivot 1.")
     l1[1] = l1_1
     d[1] = d1
 
     for i in range(2, n):
-        l2_i = c[i] / d[i - 2]
-        l1_i = (b[i] - l2_i * d[i - 2] * l1[i - 1]) / d[i - 1]
-        d_i = a[i] - l1_i * l1_i * d[i - 1] - l2_i * l2_i * d[i - 2]
+        d_im2 = d[i - 2]
+        d_im1 = d[i - 1]
+        l2_i = c[i] / d_im2
+        l1_i = (b[i] - l2_i * d_im2 * l1[i - 1]) / d_im1
+        d_i = a[i] - l1_i * l1_i * d_im1 - l2_i * l2_i * d_im2
         if not math.isfinite(d_i) or d_i <= 0.0:
             raise ValueError("AsLS matrix factorization became ill-conditioned at index %d." % i)
         l2[i] = l2_i
@@ -366,8 +433,11 @@ def _solve_pentadiagonal_asls(
     for i in range(n - 3, -1, -1):
         z[i] = u[i] / d[i] - l1[i + 1] * z[i + 1] - l2[i + 2] * z[i + 2]
 
-    if not all(math.isfinite(val) for val in z):
+    if not math.isfinite(z[0]) or not math.isfinite(z[-1]):
         raise ValueError("AsLS solver produced non-finite baseline values.")
+
+    if not check_residual:
+        return z, 0.0
 
     # Exact verification of linear system residual ||A z - rhs||_inf / (||rhs||_inf + 1)
     max_res = 0.0
@@ -391,42 +461,79 @@ def _solve_pentadiagonal_asls(
 
 def _baseline_asls(
     y: List[float],
-    lam: float = 1e5,
+    lam: float = DEFAULT_ASLS_LAMBDA,
     p: float = 0.01,
-    max_iter: int = 15,
+    max_iter: int = DEFAULT_ASLS_MAX_ITER,
     tol: float = 1e-6,
     upper: bool = False,
+    x: Optional[List[float]] = None,
 ) -> Tuple[List[float], Dict[str, Any]]:
-    """Eilers & Boelens (2005) Asymmetric Least Squares baseline estimation."""
+    """Eilers & Boelens (2005) AsLS with optional Sobolev-H^2 coordinate-consistent penalty."""
     n = len(y)
+    # Canonical ascending orientation + single upfront penalty matrix assembly (3x faster IRLS)
+    flip = bool(x is not None and len(x) == n and x[0] > x[-1])
+    y_work = list(reversed(y)) if flip else y
+    x_work = list(reversed(x)) if flip else x
+    precomp = _build_asls_penalty(n, lam, x=x_work)
+
     weights = [1.0] * n
-    y_scale = max(1.0, max(abs(val) for val in y))
-    z = list(y)
+    y_scale = max(1.0, max(abs(val) for val in y_work))
+    z = list(y_work)
     converged = False
     rel_change = float("inf")
     solver_rel_res = 0.0
     iterations_used = 0
+    one_m_p = 1.0 - p
 
     for it in range(1, max_iter + 1):
         iterations_used = it
-        z_new, solver_rel_res = _solve_pentadiagonal_asls(weights, y, lam)
-        if solver_rel_res > 1e-3:
-            raise ValueError(
-                "AsLS linear solver residual (%.2e) exceeded numerical tolerance; "
-                "reduce lambda or check spectrum scale." % solver_rel_res
-            )
+        z_new, _ = _solve_pentadiagonal_asls(
+            weights, y_work, lam, _precomp=precomp, check_residual=False
+        )
         if it > 1:
             rel_change = max(abs(a - b) for a, b in zip(z_new, z)) / y_scale
         z = z_new
         if upper:
-            new_weights = [p if yi < zi else (1.0 - p) for yi, zi in zip(y, z)]
+            new_weights = [p if yi < zi else one_m_p for yi, zi in zip(y_work, z)]
         else:
-            new_weights = [p if yi > zi else (1.0 - p) for yi, zi in zip(y, z)]
+            new_weights = [p if yi > zi else one_m_p for yi, zi in zip(y_work, z)]
         if it > 1 and (new_weights == weights or rel_change <= tol):
             converged = True
-            weights = new_weights
             break
         weights = new_weights
+
+    # Verify exact linear system residual on final converged system
+    a_pen, b_pen, c_pen, h_data = precomp
+    if h_data is not None:
+        a_fin = [weights[i] * h_data[i] + a_pen[i] for i in range(n)]
+        rhs_fin = [weights[i] * h_data[i] * y_work[i] for i in range(n)]
+    else:
+        a_fin = [weights[i] + a_pen[i] for i in range(n)]
+        rhs_fin = [weights[i] * y_work[i] for i in range(n)]
+    max_res = 0.0
+    rhs_norm = max(1.0, max(abs(val) for val in rhs_fin))
+    for i in range(n):
+        az = a_fin[i] * z[i]
+        if i >= 1:
+            az += b_pen[i] * z[i - 1]
+        if i >= 2:
+            az += c_pen[i] * z[i - 2]
+        if i + 1 < n:
+            az += b_pen[i + 1] * z[i + 1]
+        if i + 2 < n:
+            az += c_pen[i + 2] * z[i + 2]
+        err = abs(az - rhs_fin[i])
+        if err > max_res:
+            max_res = err
+    solver_rel_res = max_res / rhs_norm
+    if not all(math.isfinite(val) for val in z) or solver_rel_res > 1e-3:
+        raise ValueError(
+            "AsLS linear solver residual (%.2e) exceeded numerical tolerance; "
+            "reduce lambda or check spectrum scale." % solver_rel_res
+        )
+
+    if flip:
+        z = list(reversed(z))
 
     return z, {
         "lambda": lam,
@@ -811,7 +918,7 @@ def analyze(
     baseline_method: str = "none",
     asls_lambda: float = DEFAULT_ASLS_LAMBDA,
     asls_p: float = 0.01,
-    asls_max_iter: int = 15,
+    asls_max_iter: int = DEFAULT_ASLS_MAX_ITER,
     window: int = 1,
     poly_order: int = 2,
     peak_min_prominence: Optional[float] = None,
@@ -839,7 +946,9 @@ def analyze(
         or source_units.get("x") not in VALID_X_UNITS
         or source_units.get("y") not in VALID_Y_MODES
     ):
-        raise ValueError("Source units must specify valid x (cm-1 or um) and y (absorbance, transmittance_pct, transmittance_frac).")
+        raise ValueError(
+            "Source units must specify valid x (cm-1 or um) and y (%s)." % ", ".join(VALID_Y_MODES)
+        )
     source_x_unit = source_units["x"]
     source_y_mode = source_units["y"]
 
@@ -1011,14 +1120,49 @@ def analyze(
                 )
             )
 
-    # Step 2: Explicit Y-scale conversion
-    working_y_mode = source_y_mode if target_y_mode == "source" else target_y_mode
+    # Step 2: Explicit Y-scale conversion (preserving Kubelka-Munk / Reflectance / log(1/R) provenance)
+    if target_y_mode == "source":
+        working_y_mode = source_y_mode
+    elif source_y_mode in ("kubelka_munk", "log_1_over_r") and target_y_mode == "absorbance":
+        # Never falsify Kubelka-Munk or log(1/R) provenance as Beer-Lambert absorbance!
+        working_y_mode = source_y_mode
+    elif source_y_mode == "reflectance" and target_y_mode == "absorbance":
+        working_y_mode = "kubelka_munk"
+    else:
+        working_y_mode = target_y_mode
+
     working_y: List[Optional[float]] = []
     conversion_invalid_count = 0
+    conversion_clipped_count = 0
     conversion_formula = "none (source scale retained)"
 
     if working_y_mode == source_y_mode:
         working_y = list(raw_y)
+    elif source_y_mode == "reflectance" and working_y_mode == "kubelka_munk":
+        refl_scale = 100.0 if (raw_y and max(raw_y) > 1.5) else 1.0
+        conversion_formula = "F(R) = (1 - R)^2 / (2 R) (Kubelka-Munk); R <= 0 undefined (null); R > 1 flagged"
+        for v in raw_y:
+            if v <= 0.0:
+                working_y.append(None)
+                conversion_invalid_count += 1
+            else:
+                r_raw = v / refl_scale
+                if r_raw > 0.9999:
+                    conversion_clipped_count += 1
+                    r = 0.9999
+                else:
+                    r = r_raw
+                working_y.append(((1.0 - r) ** 2) / (2.0 * r))
+        if conversion_clipped_count:
+            warnings.append(
+                _msg(
+                    "reflectance_over_unity_clamped",
+                    "%d reflectance points exceeded 100%% (R > 0.9999) during Kubelka-Munk conversion and were explicitly flagged at R = 0.9999."
+                    % conversion_clipped_count,
+                    "Kubelka–Munk dönüşümü sırasında %d yansıma noktası %%100 (R > 0,9999) değerini aştı ve R = 0,9999 sınırında açıkça bayraklandı."
+                    % conversion_clipped_count,
+                )
+            )
     elif source_y_mode == "transmittance_pct" and working_y_mode == "absorbance":
         conversion_formula = "A = -log10(%T / 100) for %T > 0; undefined (null) for %T <= 0"
         for v in raw_y:
@@ -1065,7 +1209,7 @@ def analyze(
             )
         )
 
-    peaks_up = working_y_mode == "absorbance"
+    peaks_up = working_y_mode in ("absorbance", "kubelka_munk", "log_1_over_r")
     all_working_finite = all(v is not None and math.isfinite(v) for v in working_y)
 
     if peak_min_prominence is not None:
@@ -1102,14 +1246,16 @@ def analyze(
                     p=float(asls_p),
                     max_iter=asls_max_iter,
                     upper=upper_hull,
+                    x=wn,
                 )
+                b_info["metric"] = "sobolev_h2_nonuniform_divided_difference"
                 if spacing_stats["cv_percent"] is not None and spacing_stats["cv_percent"] > 1.0:
                     warnings.append(
                         _msg(
                             "asls_nonuniform_grid",
-                            "AsLS smoothness penalty operates on discrete point index differences, while wavenumber spacing has CV = %.2f%%."
+                            "Coordinate-consistent Sobolev-H^2 divided-difference AsLS was applied across nonuniform wavenumber spacing (CV = %.2f%%)."
                             % spacing_stats["cv_percent"],
-                            "AsLS düzgünleştirme cezası ayrık nokta dizini farkları üzerinde çalışır; dalga sayısı adımında VK = %%%.2f vardır."
+                            "Tekdüze olmayan dalga sayısı aralığında (VK = %%%.2f) koordinat-tutarlı Sobolev-H² bölünmüş-fark AsLS uygulandı."
                             % spacing_stats["cv_percent"],
                         )
                     )
@@ -1127,9 +1273,9 @@ def analyze(
             baseline = list(base_vals)
             baseline_diag.update(b_info)
 
-            if working_y_mode == "absorbance":
+            if working_y_mode in ("absorbance", "kubelka_munk", "log_1_over_r"):
                 corrected_y = [yv - bv for yv, bv in zip(wy_floats, base_vals)]
-                baseline_diag["correction_formula"] = "A_corr = A - baseline"
+                baseline_diag["correction_formula"] = "Y_corr = Y - baseline (%s)" % working_y_mode
             elif working_y_mode == "transmittance_pct":
                 corrected_y = [100.0 + (yv - bv) for yv, bv in zip(wy_floats, base_vals)]
                 baseline_diag["correction_formula"] = "%T_corr = 100 + (%T - upper_baseline)"
@@ -1369,12 +1515,18 @@ def analyze(
         "absorbance": "Absorbance (A)",
         "transmittance_pct": "Transmittance (%T)",
         "transmittance_frac": "Fractional Transmittance (0–1 T)",
-    }[working_y_mode]
+        "kubelka_munk": "Kubelka-Munk F(R)",
+        "reflectance": "Reflectance (R)",
+        "log_1_over_r": "Pseudo-Absorbance log(1/R)",
+    }.get(working_y_mode, working_y_mode)
     y_label_tr = {
         "absorbance": "Absorbans (A)",
         "transmittance_pct": "Geçirgenlik (%T)",
         "transmittance_frac": "Kesirli Geçirgenlik (0–1 T)",
-    }[working_y_mode]
+        "kubelka_munk": "Kubelka–Munk F(R)",
+        "reflectance": "Yansıma (R)",
+        "log_1_over_r": "Yalancı Absorbans log(1/R)",
+    }.get(working_y_mode, working_y_mode)
 
     findings: List[Dict[str, str]] = [
         _msg(
@@ -1499,8 +1651,22 @@ def analyze(
             )
         )
 
-    deriv_unit = ("A / cm-1" if working_y_mode == "absorbance" else "%T / cm-1" if working_y_mode == "transmittance_pct" else "T / cm-1")
-    d2_unit = ("A / cm-2" if working_y_mode == "absorbance" else "%T / cm-2" if working_y_mode == "transmittance_pct" else "T / cm-2")
+    deriv_unit = {
+        "absorbance": "A / cm-1",
+        "transmittance_pct": "%T / cm-1",
+        "transmittance_frac": "T / cm-1",
+        "kubelka_munk": "F(R) / cm-1",
+        "reflectance": "R / cm-1",
+        "log_1_over_r": "log(1/R) / cm-1",
+    }.get(working_y_mode, "y / cm-1")
+    d2_unit = {
+        "absorbance": "A / cm-2",
+        "transmittance_pct": "%T / cm-2",
+        "transmittance_frac": "T / cm-2",
+        "kubelka_munk": "F(R) / cm-2",
+        "reflectance": "R / cm-2",
+        "log_1_over_r": "log(1/R) / cm-2",
+    }.get(working_y_mode, "y / cm-2")
 
     method = {
         "engine_name": ENGINE_NAME,

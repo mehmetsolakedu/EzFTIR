@@ -1,17 +1,19 @@
-"""Pure-Python stdlib IUPAC JCAMP-DX (.jdx / .dx / .jcm) spectral file parser.
+"""Pure-Python stdlib IUPAC JCAMP-DX (.jdx / .dx / .jcm) spectral file parser & writer.
 
 Supports:
   - Labeled Data Records (##TITLE=, ##XUNITS=, ##YUNITS=, ##FIRSTX=, ##LASTX=,
-    ##XFACTOR=, ##YFACTOR=, ##NPOINTS=, ##DELTAX=)
+    ##XFACTOR=, ##YFACTOR=, ##NPOINTS=, ##DELTAX=, ##SAMPLING PROCEDURE=,
+    ##SPECTROMETER/DATA SYSTEM=, ##RESOLUTION=)
   - ##XYPOINTS=(XY..XY) uncompressed AFFN format
   - ##XYDATA=(X++(Y..Y)) AFFN & ASDF compressed formats (FIX, PAC, SQZ, DIF, DUP, DIFDUP)
   - Rejects multi-page ##NTUPLES= blocks explicitly rather than silently misreading.
+  - Pure-stdlib IUPAC JCAMP-DX 5.01 AFFN writer (export_jcamp_dx) with provenance headers.
 """
 
 import hashlib
 import math
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 MAX_JCAMP_POINTS = 250_000
 
@@ -55,7 +57,9 @@ def _normalize_x_unit(raw: str) -> str:
 
 def _normalize_y_mode(raw: str) -> str:
     s = (raw or "").strip().lower()
-    if "absorb" in s:
+    if "log(1/r)" in s or "log (1/r)" in s or "log1/r" in s:
+        return "log_1_over_r"
+    if "absorb" in s or "attenuance" in s:
         return "absorbance"
     if "transmi" in s:
         return "transmittance_pct" if "%" in s or "percent" in s else "transmittance_frac"
@@ -64,6 +68,23 @@ def _normalize_y_mode(raw: str) -> str:
     if "reflect" in s:
         return "reflectance"
     return "unknown"
+
+
+def _infer_sampling_mode_from_headers(headers: Dict[str, str]) -> Optional[str]:
+    sp = (headers.get("SAMPLINGPROCEDURE") or "").strip().lower()
+    if not sp:
+        return None
+    if "atr" in sp or "attenuated total" in sp:
+        if "znse" in sp:
+            return "ATR-ZnSe"
+        if "ge" in sp or "germanium" in sp:
+            return "ATR-Ge"
+        return "ATR-Diamond"
+    if "drift" in sp or "diffuse reflect" in sp:
+        return "DRIFTS"
+    if "kbr" in sp or "pellet" in sp or "transmi" in sp:
+        return "KBr-pellet"
+    return None
 
 
 def _decode_asdf_line(
@@ -286,6 +307,17 @@ def parse_jcamp_bytes(raw: bytes, filename: str = "spectrum.jdx") -> Dict[str, A
         if ymax > 1.5:
             y_mode = "transmittance_pct"
 
+    instrument_metadata = {
+        "sampling_procedure": headers.get("SAMPLINGPROCEDURE", ""),
+        "spectrometer_data_system": headers.get("SPECTROMETERDATASYSTEM", ""),
+        "resolution": headers.get("RESOLUTION", ""),
+        "deltax": headers.get("DELTAX", ""),
+        "origin": headers.get("ORIGIN", ""),
+        "owner": headers.get("OWNER", ""),
+        "data_type": headers.get("DATATYPE", ""),
+    }
+    inferred_sampling_mode = _infer_sampling_mode_from_headers(headers)
+
     point_payload = "\n".join("%.6f,%.8g" % (x, y) for x, y in points).encode("ascii")
     return {
         "filename": filename,
@@ -297,7 +329,84 @@ def parse_jcamp_bytes(raw: bytes, filename: str = "spectrum.jdx") -> Dict[str, A
         "last_x": points[-1][0],
         "x_unit": x_unit,
         "y_mode": y_mode,
+        "sampling_mode_hint": inferred_sampling_mode,
+        "instrument_metadata": instrument_metadata,
         "headers": headers,
         "file_sha256": hashlib.sha256(raw).hexdigest(),
         "point_sha256": hashlib.sha256(point_payload).hexdigest(),
     }
+
+
+def export_jcamp_dx(
+    points: Sequence[Sequence[float]],
+    title: str = "EZFTIR Spectrum",
+    y_mode: str = "absorbance",
+    sampling_mode: str = "",
+    metadata: Optional[Dict[str, Any]] = None,
+) -> str:
+    """Serialize a 2D spectrum into standards-compliant IUPAC JCAMP-DX 5.01 AFFN text."""
+    clean = [
+        (float(p[0]), float(p[1]))
+        for p in points
+        if len(p) >= 2 and math.isfinite(float(p[0])) and math.isfinite(float(p[1]))
+    ]
+    if len(clean) < 2:
+        raise ValueError("Cannot export JCAMP-DX with fewer than 2 finite points.")
+
+    ym = (y_mode or "absorbance").strip().lower()
+    sm = (sampling_mode or "").strip()
+    if ym == "absorbance":
+        # IUPAC distinguishes ATR attenuance from Beer-Lambert absorbance when ATR is declared
+        yunits = "ATTENUANCE" if "atr" in sm.lower() else "ABSORBANCE"
+    elif ym == "transmittance_pct":
+        yunits = "TRANSMITTANCE (%)"
+    elif ym == "transmittance_frac":
+        yunits = "TRANSMITTANCE"
+    elif ym == "kubelka_munk":
+        yunits = "KUBELKA-MUNK"
+    elif ym == "reflectance":
+        yunits = "REFLECTANCE"
+    elif ym == "log_1_over_r":
+        yunits = "LOG(1/R)"
+    else:
+        yunits = "ARBITRARY UNITS"
+
+    xs = [p[0] for p in clean]
+    ys = [p[1] for p in clean]
+    safe_title = re.sub(r"[\r\n]+", " ", str(title or "EZFTIR Spectrum")).strip()[:160]
+    lines = [
+        "##TITLE=%s" % safe_title,
+        "##JCAMP-DX=5.01",
+        "##DATA TYPE=INFRARED SPECTRUM",
+        "##ORIGIN=EZFTIR v0.5.0 (Deterministic Pure-Python Stdlib Engine)",
+        "##XUNITS=1/CM",
+        "##YUNITS=%s" % yunits,
+    ]
+    if sm:
+        lines.append("##SAMPLING PROCEDURE=%s" % re.sub(r"[\r\n]+", " ", sm).strip()[:120])
+    if metadata:
+        for k_raw, v_raw in metadata.items():
+            if v_raw is None or str(v_raw).strip() == "":
+                continue
+            k_clean = re.sub(r"[^A-Za-z0-9 _/\-]", "", str(k_raw)).strip().upper()
+            v_clean = re.sub(r"[\r\n]+", " ", str(v_raw)).strip()[:160]
+            if k_clean and v_clean:
+                lines.append("##$%s=%s" % (k_clean, v_clean))
+
+    lines.extend([
+        "##FIRSTX=%.6f" % xs[0],
+        "##LASTX=%.6f" % xs[-1],
+        "##MINX=%.6f" % min(xs),
+        "##MAXX=%.6f" % max(xs),
+        "##MINY=%.8g" % min(ys),
+        "##MAXY=%.8g" % max(ys),
+        "##XFACTOR=1.0",
+        "##YFACTOR=1.0",
+        "##NPOINTS=%d" % len(clean),
+        "##XYPOINTS=(XY..XY)",
+    ])
+    for i in range(0, len(clean), 4):
+        chunk = clean[i : i + 4]
+        lines.append("; ".join("%.6f, %.8g" % (x, y) for x, y in chunk))
+    lines.append("##END=")
+    return "\n".join(lines) + "\n"
