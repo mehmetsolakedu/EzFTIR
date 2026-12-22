@@ -1,19 +1,23 @@
-"""Comprehensive pure-stdlib unit test suite for EZFTIR v0.5.0 (v1.5 Q1 Fortress).
+"""Comprehensive pure-stdlib unit test suite for EZFTIR v0.5.1.
 
 Zero external dependencies (Python 3.9+ stdlib only).
-Covers all v1.5 physics, numerical solvers, Sobolev-H2 AsLS, Coupled CBF Guards 1-6,
-JCGM 100:2008 GUM, ASTM E1421 self-calibration, JCAMP-DX provenance, P-01..P-10 parity,
-HTTP API optical parameter exposure, and pure-Python WCET budgets.
+Covers Sellmeier mid-IR crystal dispersion, anti-Hermitian odd-u Kramers-Kronig
+inversion, residual-monotone safeguarded off-45 deg Anderson Acceleration AA(3),
+pre-KK transparent-window scattering screening, Sobolev-H2 non-uniform AsLS,
+coupled spectral applicability guards (G1-G6) with 3-tier TCI interlocking,
+analytic JCGM 100:2008 GUM uncertainty, ASTM E1421 self-calibration, JCAMP-DX
+provenance, P-01..P-10 code-to-paper parity, HTTP API optical parameters, and
+pure-Python benchmark runtime budgets.
 """
 
 import cmath
 import json
 import math
+import threading
 import time
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
-import threading
 
 from ftir_app import VERSION
 from ftir_app.analysis import (
@@ -29,7 +33,6 @@ from ftir_app.metrology import (
     analytic_gum_propagate,
     astm_e1421_self_check,
     get_provenance_contract,
-    unscented_gum_1pass,
 )
 from ftir_app.physics import (
     _fresnel_atr_absorbance,
@@ -130,13 +133,12 @@ class TestSellmeierAndOpticalGeometry(unittest.TestCase):
     def test_01_diamond_peter1923_sellmeier_mid_ir_values(self):
         vals = sellmeier_n1([400.0, 1055.0, 2200.0, 4000.0], "Diamond")
         self.assertAlmostEqual(vals[1], 2.3805, places=3)
-        self.assertGreater(vals[3], vals[0])  # normal dispersion in mid-IR
+        self.assertGreater(vals[3], vals[0])
 
     def test_02_znse_tatian1984_sellmeier_values_and_subcrit_discovery(self):
         vals = sellmeier_n1([400.0, 650.0, 1055.0, 4000.0], "ZnSe")
         self.assertAlmostEqual(vals[0], 2.1892, places=3)
         self.assertAlmostEqual(vals[1], 2.3624, places=3)
-        # Sub-critical TIR breach at 400 cm-1 for 42 deg and n_inf=1.50
         self.assertLess(vals[0] * math.sin(math.radians(42.0)), 1.50)
         self.assertGreater(vals[1] * math.sin(math.radians(42.0)), 1.50)
 
@@ -155,7 +157,6 @@ class TestSellmeierAndOpticalGeometry(unittest.TestCase):
 
     def test_05_pointwise_tir_rejection_near_critical_angle(self):
         _, _, _, _, pts = _make_lorentz_atr_points(crystal="Diamond", theta_deg=45.0, k_max=0.20)
-        # Critical angle for Diamond (n1~2.3805) and n_inf=1.50 is ~39.06 deg; theta=38 deg violates TIR
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=38.0, n_inf=1.50)
         self.assertFalse(res["available"])
         self.assertIn("Non-TIR", res["reason"])
@@ -174,6 +175,8 @@ class TestSellmeierAndOpticalGeometry(unittest.TestCase):
         self.assertFalse(res_clean["pi7_cone_spillover"]["subcritical_spillover_warning"])
 
         res_high_na = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0, delta_theta_deg=8.0)
+        expected_pi7 = 8.0 / (45.0 - res_high_na["pi7_cone_spillover"]["theta_crit_deg"])
+        self.assertAlmostEqual(res_high_na["pi7_cone_spillover"]["pi7"], expected_pi7, places=2)
         self.assertGreater(res_high_na["pi7_cone_spillover"]["pi7"], 1.0)
         self.assertTrue(res_high_na["pi7_cone_spillover"]["subcritical_spillover_warning"])
 
@@ -190,7 +193,7 @@ class TestAntiHermitianOddUKKAndPrincipalBranch(unittest.TestCase):
         self.assertGreater(min(res["optical_constants"]["n2"]), 1.25)
 
     def test_10_odd_u_kk_45deg_k015_nueps_sub_0p005_cm1(self):
-        wn, n2_t, _, eps_t, pts = _make_lorentz_atr_points(k_max=0.15)
+        _, _, _, _, pts = _make_lorentz_atr_points(k_max=0.15)
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0, n_inf=1.50)
         oc = res["optical_constants"]
         pk_nueps = _parabolic_peak(oc["wavenumber_cm1"], oc["nu_eps_im"])
@@ -198,7 +201,7 @@ class TestAntiHermitianOddUKKAndPrincipalBranch(unittest.TestCase):
         self.assertEqual(res["passivity_violations"], 0)
 
     def test_11_odd_u_kk_45deg_k030_nueps_sub_0p005_cm1(self):
-        wn, _, _, eps_t, pts = _make_lorentz_atr_points(k_max=0.30)
+        _, _, _, eps_t, pts = _make_lorentz_atr_points(k_max=0.30)
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0, n_inf=1.50)
         oc = res["optical_constants"]
         pk_nueps = _parabolic_peak(oc["wavenumber_cm1"], oc["nu_eps_im"])
@@ -211,14 +214,13 @@ class TestAntiHermitianOddUKKAndPrincipalBranch(unittest.TestCase):
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0, n_inf=1.50)
         oc = res["optical_constants"]
         idx2050 = min(range(len(wn)), key=lambda i: abs(wn[i] - 2050.0))
-        # Must preserve true Lorentz dispersion wing n2(2050) ~ 1.4938 (NOT pinned to 1.5000!)
         self.assertLess(oc["n2"][idx2050], 1.496)
         self.assertAlmostEqual(oc["n2"][idx2050], n2_t[idx2050], places=3)
         max_n2_err = max(abs(a - b) for a, b in zip(oc["n2"], n2_t))
         self.assertLessEqual(max_n2_err, 5e-4)
 
     def test_13_odd_u_kk_45deg_k080_strong_absorption_accuracy(self):
-        wn, n2_t, _, eps_t, pts = _make_lorentz_atr_points(k_max=0.80)
+        _, _, _, _, pts = _make_lorentz_atr_points(k_max=0.80)
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0, n_inf=1.50)
         oc = res["optical_constants"]
         pk_nueps = _parabolic_peak(oc["wavenumber_cm1"], oc["nu_eps_im"])
@@ -232,7 +234,6 @@ class TestAntiHermitianOddUKKAndPrincipalBranch(unittest.TestCase):
         for key in ("wavenumber_cm1", "n2", "k2", "alpha_cm1", "eps_re", "eps_im", "nu_eps_im", "cm_im"):
             self.assertIn(key, oc)
             self.assertEqual(len(oc[key]), 2048)
-        # Check exact identities: alpha = 4*pi*nu*k2, eps_im = 2*n2*k2
         i = 370
         self.assertAlmostEqual(
             oc["alpha_cm1"][i],
@@ -244,7 +245,6 @@ class TestAntiHermitianOddUKKAndPrincipalBranch(unittest.TestCase):
 
     def test_15_optional_external_mskk_anchor_shift(self):
         _, n2_t, _, _, pts = _make_lorentz_atr_points(k_max=0.30, n_inf=1.50)
-        # Supply deliberate wrong n_inf=1.53 but true external refractive anchor at 2500 cm-1
         wn = _linspace(400.0, 4000.0, 2048)
         idx2500 = min(range(len(wn)), key=lambda i: abs(wn[i] - 2500.0))
         res_mskk = inverse_fresnel_kk_atr(
@@ -256,11 +256,10 @@ class TestAntiHermitianOddUKKAndPrincipalBranch(unittest.TestCase):
 
     def test_16_zero_silent_clamping_telemetry_high_abs_and_reflectance(self):
         pts_r = [[4000.0 - 10.0 * i, 102.0 if i < 5 else 60.0] for i in range(100)]
-        xs, ys, tel = to_absorbance_asc_with_telemetry(pts_r, "reflectance")
+        xs, _, tel = to_absorbance_asc_with_telemetry(pts_r, "reflectance")
         self.assertEqual(tel["reflectance_clamped_count"], 5)
         self.assertEqual(len(xs), 100)
 
-        # Absorbance > 3.0 must be explicitly counted in clipped_points
         wn = _linspace(400.0, 4000.0, 400)
         pts_hi = [[w, 3.5 if 1040.0 <= w <= 1070.0 else 0.01] for w in reversed(wn)]
         res = inverse_fresnel_kk_atr(pts_hi, "absorbance", crystal="Diamond", theta_deg=45.0, grid_n=512)
@@ -274,7 +273,6 @@ class TestAntiHermitianOddUKKAndPrincipalBranch(unittest.TestCase):
         self.assertLess(res["res_inf"], 1e-12)
 
     def test_18_non_uniform_noisy_smoothing_routes_to_mgs_qr(self):
-        # Construct strongly non-uniform grid with HF noise > 0.2% of fp_span
         xs = sorted(
             [700.0 + 0.5 * i for i in range(100)]
             + [755.0 + 5.0 * i for i in range(100)]
@@ -284,17 +282,18 @@ class TestAntiHermitianOddUKKAndPrincipalBranch(unittest.TestCase):
             0.5 * math.exp(-0.5 * ((x - 1055.0) / 30.0) ** 2) + (0.015 if i % 2 == 0 else -0.015)
             for i, x in enumerate(xs)
         ]
-        out, _, _, sigma_eff, smoothed = _smooth_if_noisy(xs, ys)
+        out, _, _, _, smoothed = _smooth_if_noisy(xs, ys)
         self.assertTrue(smoothed)
         self.assertEqual(len(out), len(ys))
         self.assertTrue(all(math.isfinite(v) for v in out))
 
 
-class TestSafeguardedAndersonOff45AndFDI(unittest.TestCase):
+class TestSafeguardedAndersonOff45AndBaselineScreening(unittest.TestCase):
     def test_19_off45_diamond_40deg_k050_converges_sub_1e5(self):
         _, _, _, _, pts = _make_lorentz_atr_points(crystal="Diamond", theta_deg=40.0, k_max=0.50)
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=40.0, n_inf=1.50)
         self.assertTrue(res["converged"])
+        self.assertEqual(res["parameters"]["solver"], "safeguarded_anderson_m3_residual_monotone")
         self.assertLess(res["res_inf"], 1e-5)
         pk = _parabolic_peak(res["optical_constants"]["wavenumber_cm1"], res["optical_constants"]["nu_eps_im"])
         self.assertLessEqual(abs(pk - 1055.0), 0.01)
@@ -319,7 +318,6 @@ class TestSafeguardedAndersonOff45AndFDI(unittest.TestCase):
         self.assertLess(res["res_inf"], 1e-6)
 
     def test_23_off45_blaschke_subcritical_39p5_k080_honest_nonconvergence(self):
-        # Kill-criterion: legal TIR n_inf but Blaschke sub-critical dispersion breach MUST NEVER lie converged=True
         _, _, _, _, pts = _make_lorentz_atr_points(crystal="Diamond", theta_deg=39.5, k_max=0.80)
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=39.5, n_inf=1.50)
         self.assertTrue(res["available"])
@@ -327,47 +325,47 @@ class TestSafeguardedAndersonOff45AndFDI(unittest.TestCase):
         self.assertGreater(res["res_inf"], 1e-4)
         self.assertGreater(res["passivity_violations"], 0)
 
-    def test_24_fdi_flat_baseline_zero_false_trigger(self):
+    def test_24_baseline_screening_flat_zero_false_trigger(self):
         _, _, _, _, pts = _make_lorentz_atr_points(k_max=0.30)
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0)
-        self.assertFalse(res["fdi"]["scattering_baseline_detected"])
-        self.assertFalse(res["fdi"]["scattering_baseline_separated"])
-        self.assertFalse(res["fdi"]["blind_single_spectrum_fc_correction_applied"])
+        self.assertFalse(res["baseline_screening"]["scattering_baseline_detected"])
+        self.assertFalse(res["baseline_screening"]["scattering_baseline_separated"])
+        self.assertFalse(res["baseline_screening"]["blind_single_spectrum_fc_correction_applied"])
 
-    def test_25_fdi_linear_up_0p08_separation_and_silent_window(self):
+    def test_25_baseline_screening_linear_up_0p08_separation_and_silent_window(self):
         _, _, _, _, pts = _make_lorentz_atr_points(
             k_max=0.30, baseline_fn=lambda w: 0.08 * ((w - 400.0) / 3600.0)
         )
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0)
-        self.assertTrue(res["fdi"]["scattering_baseline_detected"])
-        self.assertTrue(res["fdi"]["scattering_baseline_separated"])
+        self.assertTrue(res["baseline_screening"]["scattering_baseline_detected"])
+        self.assertTrue(res["baseline_screening"]["scattering_baseline_separated"])
         oc = res["optical_constants"]
         pk = _parabolic_peak(oc["wavenumber_cm1"], oc["nu_eps_im"])
         self.assertLess(abs(pk - 1055.0), 0.04)
         sil = [v for w, v in zip(oc["wavenumber_cm1"], oc["nu_eps_im"]) if 2000.0 <= w <= 2500.0]
         self.assertLess(100.0 * (sum(sil) / len(sil)) / max(oc["nu_eps_im"]), 1.0)
 
-    def test_26_fdi_linear_down_0p12_separation_and_peak_recovery(self):
+    def test_26_baseline_screening_linear_down_0p12_separation_and_peak_recovery(self):
         _, _, _, _, pts = _make_lorentz_atr_points(
             k_max=0.30, baseline_fn=lambda w: 0.12 * (1.0 - (w - 400.0) / 3600.0)
         )
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0)
-        self.assertTrue(res["fdi"]["scattering_baseline_detected"])
-        self.assertTrue(res["fdi"]["scattering_baseline_separated"])
+        self.assertTrue(res["baseline_screening"]["scattering_baseline_detected"])
+        self.assertTrue(res["baseline_screening"]["scattering_baseline_separated"])
         oc = res["optical_constants"]
         pk = _parabolic_peak(oc["wavenumber_cm1"], oc["nu_eps_im"])
         self.assertLess(abs(pk - 1055.0), 0.04)
         sil = [v for w, v in zip(oc["wavenumber_cm1"], oc["nu_eps_im"]) if 2000.0 <= w <= 2500.0]
         self.assertLess(100.0 * (sum(sil) / len(sil)) / max(oc["nu_eps_im"]), 1.0)
 
-    def test_27_fdi_mie_power_0p15_separation_and_no_blind_fc(self):
+    def test_27_baseline_screening_mie_power_0p15_separation_and_no_blind_fc(self):
         _, _, _, _, pts = _make_lorentz_atr_points(
             k_max=0.30, baseline_fn=lambda w: 0.15 * (((w - 400.0) / 3600.0) ** 1.5)
         )
         res = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0)
-        self.assertTrue(res["fdi"]["scattering_baseline_detected"])
-        self.assertTrue(res["fdi"]["scattering_baseline_separated"])
-        self.assertFalse(res["fdi"]["blind_single_spectrum_fc_correction_applied"])
+        self.assertTrue(res["baseline_screening"]["scattering_baseline_detected"])
+        self.assertTrue(res["baseline_screening"]["scattering_baseline_separated"])
+        self.assertFalse(res["baseline_screening"]["blind_single_spectrum_fc_correction_applied"])
         oc = res["optical_constants"]
         pk = _parabolic_peak(oc["wavenumber_cm1"], oc["nu_eps_im"])
         self.assertLess(abs(pk - 1055.0), 0.04)
@@ -392,10 +390,9 @@ class TestSobolevH2AsLS(unittest.TestCase):
         self.assertLess(max_diff, 1e-8)
 
     def test_30_asls_nonuniform_99x_grid_recovery_sub_0p012_au(self):
-        # 99x step jump: 0.25 cm-1 dense in [900, 1200] vs ~25 cm-1 coarse elsewhere
-        xs_coarse_lo = [400.0 + 25.0 * i for i in range(20)]  # 400..875
-        xs_dense = [900.0 + 0.25 * i for i in range(1201)]    # 900..1200
-        xs_coarse_hi = [1225.0 + 25.0 * i for i in range(112)]  # 1225..4000
+        xs_coarse_lo = [400.0 + 25.0 * i for i in range(20)]
+        xs_dense = [900.0 + 0.25 * i for i in range(1201)]
+        xs_coarse_hi = [1225.0 + 25.0 * i for i in range(112)]
         xs = xs_coarse_lo + xs_dense + xs_coarse_hi
         bl_true = [0.05 + 0.12 * ((w - 400.0) / 3600.0) ** 2 for w in xs]
         ys = [bl_true[i] + 0.60 * math.exp(-0.5 * ((xs[i] - 1055.0) / 30.0) ** 2) for i in range(len(xs))]
@@ -421,7 +418,7 @@ class TestSobolevH2AsLS(unittest.TestCase):
         self.assertIn("asls_nonuniform_grid", codes)
 
 
-class TestCoupledCBFGuards1To6(unittest.TestCase):
+class TestCoupledSpectralGuards1To6(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.db = BiomassFTIRDB()
@@ -430,7 +427,7 @@ class TestCoupledCBFGuards1To6(unittest.TestCase):
     def tearDownClass(cls):
         cls.db.close()
 
-    def test_33_cbf_g1_closes_spec2230_activated_carbon_corner_escape(self):
+    def test_33_guard_g1_closes_spec2230_activated_carbon_corner_escape(self):
         sp = self.db.get_spectrum("SPEC2230", include_points=True)
         lo = compute_loi_star(sp["points"], sp["y_mode_orig"])
         self.assertTrue(lo["non_cellulosic_domain"])
@@ -438,9 +435,9 @@ class TestCoupledCBFGuards1To6(unittest.TestCase):
         self.assertIsNone(lo["loi_star"])
         self.assertIsNone(lo["tci_classic"])
         self.assertEqual(lo["tci_state"], "SUPPRESSED")
-        self.assertLessEqual(lo["cbf_margins"]["h_g1_char"], 0.0)
+        self.assertLessEqual(lo["guard_margins"]["h_g1_char"], 0.0)
 
-    def test_34_cbf_g1_closes_spec2234_500c_biochar_corner_escape(self):
+    def test_34_guard_g1_closes_spec2234_500c_biochar_corner_escape(self):
         sp = self.db.get_spectrum("SPEC2234", include_points=True)
         lo = compute_loi_star(sp["points"], sp["y_mode_orig"])
         self.assertTrue(lo["non_cellulosic_domain"])
@@ -449,8 +446,7 @@ class TestCoupledCBFGuards1To6(unittest.TestCase):
         self.assertIsNone(lo["tci_classic"])
         self.assertEqual(lo["tci_state"], "SUPPRESSED")
 
-    def test_35_cbf_g1_spares_native_carbohydrate_wood_with_high_phi_cond(self):
-        # Synthetic native wood with strong water/C=C 1600 (Phi_cond ~ 0.74) but intact cellulose (Phi_L/C ~ 0.25)
+    def test_35_guard_g1_spares_native_carbohydrate_wood_with_high_phi_cond(self):
         wn = _linspace(600.0, 3800.0, 1601)
         ys = [
             0.02
@@ -470,11 +466,11 @@ class TestCoupledCBFGuards1To6(unittest.TestCase):
         self.assertGreaterEqual(ph["phi_cond"], 0.70)
         self.assertLess(ph["phi_lc"], 0.35)
         self.assertFalse(lo["non_cellulosic_domain"])
-        self.assertGreater(lo["cbf_margins"]["h_g1_char"], 0.0)
+        self.assertGreater(lo["guard_margins"]["h_g1_char"], 0.0)
         self.assertIsNotNone(lo["loi_star"])
         self.assertEqual(lo["tci_state"], "VALID")
 
-    def test_36_cbf_g5_suppresses_tci_on_acetylated_pine(self):
+    def test_36_guard_g5_suppresses_tci_on_acetylated_pine_via_phi_co_and_1235_1055(self):
         sp = self.db.get_spectrum("SPEC0075", include_points=True)
         lo = compute_loi_star(sp["points"], sp["y_mode_orig"])
         self.assertTrue(lo["acetylation_tci_interference"])
@@ -482,9 +478,9 @@ class TestCoupledCBFGuards1To6(unittest.TestCase):
         self.assertEqual(lo["tci_state"], "SUPPRESSED")
         self.assertEqual(lo["tci_warning_code"], "tci_suppressed_acetyl_1375_overlap")
         self.assertIsNotNone(lo["tci_raw_unfiltered"])
+        self.assertGreaterEqual(lo["diagnostics"]["A_1235"] / lo["diagnostics"]["A_1055"], 0.12)
 
-    def test_37_cbf_g6_degrades_tci_on_cuticular_wax_spruce_needle(self):
-        # Find a real Norway spruce needle spectrum in DB v4.0.4
+    def test_37_guard_g6_degrades_tci_on_cuticular_wax_spruce_needle(self):
         res = self.db.search_spectra(q="needle", limit=1)
         self.assertGreater(len(res["items"]), 0)
         sp = self.db.get_spectrum(res["items"][0]["spectrum_id"], include_points=True)
@@ -492,7 +488,7 @@ class TestCoupledCBFGuards1To6(unittest.TestCase):
         self.assertTrue(lo["cuticular_wax_tci_interference"] or lo["non_cellulosic_domain"])
         self.assertIn(lo["tci_state"], ("DEGRADED", "SUPPRESSED"))
 
-    def test_38_cbf_clean_avicel_cellulose_valid_tci_and_positive_margins(self):
+    def test_38_guard_clean_avicel_cellulose_valid_tci_and_positive_margins(self):
         sp = self.db.get_spectrum("SPEC0001", include_points=True)
         lo = compute_loi_star(sp["points"], sp["y_mode_orig"])
         self.assertFalse(lo["non_cellulosic_domain"])
@@ -501,13 +497,13 @@ class TestCoupledCBFGuards1To6(unittest.TestCase):
         self.assertEqual(lo["tci_state"], "VALID")
         self.assertIsNotNone(lo["tci_classic"])
         self.assertIsNotNone(lo["loi_star"])
-        self.assertGreater(lo["cbf_margins"]["h_g1_char"], 0.0)
+        self.assertGreater(lo["guard_margins"]["h_g1_char"], 0.0)
 
-    def test_39_cbf_diagnostics_export_complete_band_heights_for_gum(self):
+    def test_39_guard_diagnostics_export_complete_band_heights_for_gum(self):
         sp = self.db.get_spectrum("SPEC0001", include_points=True)
         lo = compute_loi_star(sp["points"], sp["y_mode_orig"])
         ph = compute_phase_simplex(sp["points"], sp["y_mode_orig"])
-        for k in ("A_1429", "A_1510", "A_1372", "A_2900", "A_897", "sigma_hf"):
+        for k in ("A_1429", "A_1510", "A_1372", "A_2900", "A_1235", "A_1055", "A_897", "sigma_hf"):
             self.assertIn(k, lo["diagnostics"])
         self.assertIn("sigma_hf", ph["components"])
 
@@ -544,26 +540,14 @@ class TestMetrologyGUMAndASTME1421(unittest.TestCase):
         self.assertFalse(gum["tci_classic"]["available"])
         self.assertIsNone(gum["tci_classic"]["u_c"])
 
-    def test_42_unscented_gum_1pass_13pt_d6_bounded_and_fast(self):
-        xs, ys, _ = to_absorbance_asc_with_telemetry(self.avicel["points"], self.avicel["y_mode_orig"])
-        t0 = time.perf_counter()
-        ut = unscented_gum_1pass(xs, ys, crystal="Diamond", theta_deg=45.0, n_inf=1.50, m_fft=2048)
-        dt_ms = (time.perf_counter() - t0) * 1000.0
-        self.assertTrue(ut["available"])
-        self.assertEqual(ut["n_sigma_points"], 13)
-        self.assertEqual(ut["inputs_d"], 6)
-        self.assertGreater(ut["co_peak_cm1"]["u_c"], 0.0)
-        self.assertLess(ut["co_peak_cm1"]["u_c"], 15.0)
-        self.assertLess(dt_ms, 100.0)
-
-    def test_43_astm_e1421_passive_co2_zero_false_alarm_on_dry_spectrum(self):
+    def test_42_astm_e1421_passive_co2_zero_false_alarm_on_dry_spectrum(self):
         xs = _linspace(2200.0, 2500.0, 601)
         ys = [0.0005 * math.sin(1.7 * i) for i in range(len(xs))]
         chk = astm_e1421_self_check(xs, ys, mode="auto")
         self.assertEqual(chk["status"], "NOT_OBSERVABLE")
         self.assertIsNone(chk["est_shift_cm1"])
 
-    def test_44_astm_e1421_passive_co2_drift_recovery_sub_0p15_cm1(self):
+    def test_43_astm_e1421_passive_co2_drift_recovery_sub_0p15_cm1(self):
         xs = _linspace(2200.0, 2500.0, 601)
         true_shift = +0.65
         ys = [
@@ -577,7 +561,7 @@ class TestMetrologyGUMAndASTME1421(unittest.TestCase):
         self.assertEqual(chk["status"], "OBSERVED")
         self.assertLess(abs(chk["est_shift_cm1"] - true_shift), 0.15)
 
-    def test_45_astm_e1421_nist_srm_1921b_polystyrene_verification(self):
+    def test_44_astm_e1421_nist_srm_1921b_polystyrene_verification(self):
         xs = _linspace(700.0, 3200.0, 2501)
         bands = PROVENANCE_CONTRACT["nist_srm_1921b_bands_cm1"]
         shift = 0.20
@@ -591,23 +575,29 @@ class TestMetrologyGUMAndASTME1421(unittest.TestCase):
         self.assertLess(abs(chk["median_shift_cm1"] - shift), 0.10)
 
 
-class TestProvenanceJCAMPAPIAndWCET(unittest.TestCase):
-    def test_46_provenance_contract_parity_p01_through_p10(self):
+class TestProvenanceJCAMPAPIAndRuntimeBudgets(unittest.TestCase):
+    def test_45_provenance_contract_parity_p01_through_p10(self):
         c = get_provenance_contract()
         self.assertEqual(c["engine_version"], VERSION)
         self.assertEqual(c["db_schema_version"], "4.0.4")
         self.assertEqual(c["asls_default_lambda"], 1e6)
         self.assertEqual(c["asls_default_max_iter"], 15)
         self.assertEqual(c["abeles_45_tol_deg"], 1e-6)
+        self.assertEqual(c["off45_solver"], "safeguarded_anderson_m3_residual_monotone")
+        self.assertEqual(c["off45_linear_solver"], "regularized_normal_equations_partial_pivot_gaussian")
+        self.assertEqual(c["off45_acceptance_metric"], "l2_squared_residual_monotone")
+        self.assertEqual(c["off45_rs_clip_range"], [1e-8, 1.0])
+        self.assertEqual(c["off45_default_max_iter"], 30)
+        self.assertEqual(c["off45_hard_max_iter"], 40)
         self.assertEqual(c["table_linter_wn_range_cm1"], [380.0, 4050.0])
         self.assertEqual(c["carb_co_rule_window_cm1"], [1020.0, 1070.0])
-        # Verify linter rule 10 uses exact [1020, 1070] window
+        self.assertIn("spectral_guard_thresholds", c)
         aud_in = audit_ftir_peak_table("1030,C=O carbonyl stretch")
         aud_out = audit_ftir_peak_table("1015,C=O carbonyl stretch")
         self.assertTrue(any(f["code"] == "CARB_CO_AS_CARBONYL" for f in aud_in["flags"]))
         self.assertFalse(any(f["code"] == "CARB_CO_AS_CARBONYL" for f in aud_out["flags"]))
 
-    def test_47_jcamp_header_extraction_sampling_hint_and_jdx_roundtrip(self):
+    def test_46_jcamp_header_extraction_sampling_hint_and_jdx_roundtrip(self):
         pts = [[4000.0 - 10.0 * i, 0.05 + 0.3 * math.exp(-0.5 * ((4000.0 - 10.0 * i - 1055.0) / 30.0) ** 2)] for i in range(360)]
         jdx = export_jcamp_dx(
             pts,
@@ -616,6 +606,7 @@ class TestProvenanceJCAMPAPIAndWCET(unittest.TestCase):
             sampling_mode="ATR-Diamond",
             metadata={"RESOLUTION": "4 cm-1"},
         )
+        self.assertIn("##ORIGIN=EZFTIR v%s" % VERSION, jdx)
         self.assertIn("##YUNITS=ATTENUANCE", jdx)
         self.assertIn("##SAMPLING PROCEDURE=ATR-Diamond", jdx)
         parsed = parse_jcamp_bytes(jdx.encode("utf-8"), "spruce.jdx")
@@ -626,7 +617,7 @@ class TestProvenanceJCAMPAPIAndWCET(unittest.TestCase):
         self.assertEqual(auto["sampling_mode"], "ATR-Diamond")
         self.assertEqual(auto["y_mode"], "absorbance")
 
-    def test_48_kubelka_munk_reflectance_log1r_provenance_never_falsified(self):
+    def test_47_kubelka_munk_reflectance_log1r_provenance_never_falsified(self):
         for ym in ("kubelka_munk", "reflectance", "log_1_over_r"):
             self.assertIn(ym, VALID_Y_MODES)
         xs = _linspace(400.0, 4000.0, 361)
@@ -650,28 +641,25 @@ class TestProvenanceJCAMPAPIAndWCET(unittest.TestCase):
         res_log = analyze(series_log, target_y_mode="absorbance", kb_enabled=False)
         self.assertEqual(res_log["metrics"]["working_y_mode"], "log_1_over_r")
 
-    def test_49_api_provenance_and_quick_interpret_off45_optical_params(self):
+    def test_48_api_provenance_and_quick_interpret_off45_optical_params(self):
         cfg = server_config(0)
         srv = EZFTIRServer(("127.0.0.1", 0), Handler, cfg)
         port = srv.server_address[1]
         t = threading.Thread(target=srv.serve_forever, daemon=True)
         t.start()
         try:
-            # GET /api/provenance
             req = Request(f"http://127.0.0.1:{port}/api/provenance", headers={"Host": f"127.0.0.1:{port}"})
             with urlopen(req, timeout=10) as resp:
                 prov = json.loads(resp.read().decode("utf-8"))
             self.assertEqual(prov["engine_version"], VERSION)
             self.assertEqual(prov["asls_default_lambda"], 1e6)
 
-            # POST /api/quick-interpret with off-45 theta_deg, n_inf, delta_theta_deg, and opt-in UT-GUM
             payload = json.dumps({
                 "spectrum_id": "SPEC0001",
                 "sampling_mode": "ATR-Diamond",
                 "theta_deg": 42.0,
                 "n_inf": 1.50,
                 "delta_theta_deg": 4.0,
-                "include_unscented_gum": True,
             }).encode("utf-8")
             req2 = Request(
                 f"http://127.0.0.1:{port}/api/quick-interpret",
@@ -686,11 +674,11 @@ class TestProvenanceJCAMPAPIAndWCET(unittest.TestCase):
             self.assertFalse(qi["fresnel_kk"]["parameters"]["abeles_exact_45"])
             self.assertTrue(qi["fresnel_kk"]["converged"])
             self.assertIn("gum_uncertainty", qi)
-            self.assertIn("optical_unscented_1pass", qi["gum_uncertainty"])
             self.assertIn("astm_e1421", qi)
             self.assertIn("jcamp_dx", qi["exports"])
+            self.assertIn("guard_margins", qi["loi_star"])
+            self.assertIn("baseline_screening", qi["fresnel_kk"])
 
-            # Invalid out-of-range theta_deg rejected with 400
             bad = json.dumps({"spectrum_id": "SPEC0001", "theta_deg": 95.0}).encode("utf-8")
             req_bad = Request(
                 f"http://127.0.0.1:{port}/api/quick-interpret",
@@ -705,9 +693,8 @@ class TestProvenanceJCAMPAPIAndWCET(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
-    def test_50_pure_python_wcet_budgets_under_100ms(self):
+    def test_49_pure_python_runtime_budgets_under_100ms(self):
         _, _, _, _, pts = _make_lorentz_atr_points(k_max=0.50, theta_deg=45.0, n_pts=2048)
-        # Warm FFT plan cache once
         _ = inverse_fresnel_kk_atr(pts, "absorbance", crystal="Diamond", theta_deg=45.0)
 
         t0 = time.perf_counter()
@@ -722,6 +709,80 @@ class TestProvenanceJCAMPAPIAndWCET(unittest.TestCase):
         _, _ = _baseline_asls(ys, lam=1e6, p=0.01, max_iter=15, x=xs)
         dt_asls_ms = (time.perf_counter() - t0) * 1000.0
         self.assertLess(dt_asls_ms, 100.0)
+
+    def test_50_nist_srm_1921b_table4_vacuum_centers_and_min_band_gate(self):
+        table4 = [3025.99, 2849.48, 1601.29, 1582.98, 1154.50, 1028.27, 906.63]
+        self.assertEqual(PROVENANCE_CONTRACT["nist_srm_1921b_bands_cm1"], table4)
+        xs = _linspace(650.0, 3400.0, 2751)
+        ys = [sum(0.6 / (1.0 + ((x - c) / 4.5) ** 2) for c in table4) for x in xs]
+        chk = astm_e1421_self_check(xs, ys, mode="polystyrene")
+        self.assertEqual(chk["status"], "PASS")
+        self.assertEqual(len(chk["matched_bands"]), 7)
+        self.assertLess(chk["max_abs_shift_cm1"], 0.15)
+        # Cropped single-band spectrum must NOT return PASS
+        xs_crop = [x for x in xs if 850.0 <= x <= 960.0]
+        ys_crop = [y for x, y in zip(xs, ys) if 850.0 <= x <= 960.0]
+        chk_crop = astm_e1421_self_check(xs_crop, ys_crop, mode="polystyrene")
+        self.assertEqual(chk_crop["status"], "INSUFFICIENT_BANDS")
+
+    def test_51_analytic_gum_scale_invariance_and_truncated_spectrum_a1510(self):
+        with BiomassFTIRDB() as db:
+            sp1 = db.get_spectrum("SPEC0001", include_points=True)
+            sp73 = db.get_spectrum("SPEC0073", include_points=True)
+        # Scale invariance on x0.01 rescaled Avicel
+        pts_full = sp1["points"]
+        pts_scaled = [[x, y * 0.01] for x, y in pts_full]
+        g_full = analytic_gum_propagate(compute_phase_simplex(pts_full), compute_loi_star(pts_full))
+        g_sc = analytic_gum_propagate(compute_phase_simplex(pts_scaled), compute_loi_star(pts_scaled))
+        self.assertAlmostEqual(g_full["loi_star"]["U_95"], g_sc["loi_star"]["U_95"], places=4)
+        self.assertEqual(g_full["loi_star"]["variance_shares"], g_sc["loi_star"]["variance_shares"])
+        # Truncated <= 1680 cm-1 decayed pine still propagates Type-B u(alpha_L) from loi_star diagnostics
+        pts_tr = [p for p in sp73["points"] if p[0] <= 1680.0]
+        g73_full = analytic_gum_propagate(compute_phase_simplex(sp73["points"]), compute_loi_star(sp73["points"]))
+        g73_tr = analytic_gum_propagate(compute_phase_simplex(pts_tr), compute_loi_star(pts_tr))
+        self.assertGreater(g73_full["loi_star"]["variance_shares"]["alpha_L_pct"], 90.0)
+        self.assertGreater(g73_tr["loi_star"]["variance_shares"]["alpha_L_pct"], 90.0)
+        self.assertAlmostEqual(g73_full["loi_star"]["U_95"], g73_tr["loi_star"]["U_95"], delta=0.05)
+
+    def test_52_analytic_gum_zero_clamped_loi_star_boundary(self):
+        fake_ph = {"components": {"A_1510": 0.50, "A_1158": 0.20, "A_1600": 0.10, "A_1735": 0.05, "sigma_hf_raw": 1e-4}}
+        fake_lo = {
+            "loi_classic": 0.5,
+            "loi_star": 0.0,
+            "tci_classic": None,
+            "alpha_l_tight": 0.191,
+            "diagnostics": {"A_1429": 0.05, "A_1510": 0.50, "A_897": 0.10, "sigma_hf_raw": 1e-4},
+        }
+        g = analytic_gum_propagate(fake_ph, fake_lo)
+        self.assertTrue(g["loi_star"]["boundary_clamped"])
+        self.assertEqual(g["loi_star"]["ci95"], [0.0, 0.0])
+
+    def test_53_quick_interpret_no_kb_indices_or_precomputed_guard_leaks(self):
+        with BiomassFTIRDB() as db:
+            for sid in ("SPEC0075", "SPEC2230"):
+                sp = db.get_spectrum(sid, include_points=True)
+                qi = run_quick_interpret(db, sp, top_k=3)
+                self.assertEqual(qi["loi_star"]["tci_state"], "SUPPRESSED")
+                self.assertIsNone(qi["loi_star"]["tci_classic"])
+                tci_kb = next(x for x in qi["kb_indices"] if x["id"] == "TCI")
+                self.assertEqual(tci_kb["status"], "suppressed_spectral_guard")
+                self.assertIsNone(tci_kb["height_ratio"])
+                top_m = qi["matches"]["items"][0]
+                if top_m["spectrum_id"] == sid:
+                    self.assertIsNone(top_m["precomputed_indices"]["tci_classic"])
+                    self.assertEqual(top_m["precomputed_indices"]["tci_state"], "SUPPRESSED")
+                    if sid == "SPEC2230":
+                        self.assertIsNone(top_m["precomputed_indices"]["loi_star"])
+                        loi_kb = next(x for x in qi["kb_indices"] if x["id"] == "LOI")
+                        self.assertEqual(loi_kb["status"], "suppressed_spectral_guard")
+                        self.assertIsNone(loi_kb["height_ratio"])
+
+    def test_54_quick_interpret_exports_corrected_jcamp_dx_for_atr(self):
+        with BiomassFTIRDB() as db:
+            sp = db.get_spectrum("SPEC0001", include_points=True)
+            qi = run_quick_interpret(db, sp, sampling_mode="ATR-Diamond", top_k=2)
+        self.assertIn("##ORIGIN=EZFTIR", qi["exports"]["jcamp_dx"])
+        self.assertIn("##SAMPLING PROCEDURE=ATR-Corrected-KK", qi["exports"]["jcamp_dx_corrected"])
 
 
 if __name__ == "__main__":

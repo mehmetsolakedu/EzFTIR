@@ -15,6 +15,8 @@ import math
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from .. import ENGINE_NAME, VERSION
+
 MAX_JCAMP_POINTS = 250_000
 
 # ASDF pseudo-digit lookup tables (IUPAC JCAMP-DX 4.24 / 5.01 standard)
@@ -378,7 +380,7 @@ def export_jcamp_dx(
         "##TITLE=%s" % safe_title,
         "##JCAMP-DX=5.01",
         "##DATA TYPE=INFRARED SPECTRUM",
-        "##ORIGIN=EZFTIR v0.5.0 (Deterministic Pure-Python Stdlib Engine)",
+        "##ORIGIN=%s v%s (Deterministic Pure-Python Stdlib Engine)" % (ENGINE_NAME, VERSION),
         "##XUNITS=1/CM",
         "##YUNITS=%s" % yunits,
     ]

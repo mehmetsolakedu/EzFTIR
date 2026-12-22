@@ -1,11 +1,11 @@
-"""One-Click Quick Interpret orchestrator for EZFTIR v0.5.0 (v1.5).
+"""One-Click Quick Interpret orchestrator for EZFTIR v0.5.1.
 
 Combines:
   - Unified spectrum normalization & peak-preserving curve downsampling
-  - Physics diagnostics (bounded 3-axis Phase Space [0,1]^3, CBF-guarded LOI*/TCI,
+  - Physics diagnostics (bounded 3-axis Phase Space [0,1]^3, guarded LOI*/TCI,
     Sellmeier + odd-u Anti-Hermitian Fresnel-KK ATR, Modality Hint, Dark Matter)
-  - Metrology (JCGM 100:2008 Analytic GUM + opt-in 13-pt 1-pass UT-GUM, ASTM E1421
-    self-calibration check, and single-source PROVENANCE_CONTRACT)
+  - Metrology (JCGM 100:2008 Analytic GUM, ASTM E1421 self-calibration check,
+    and single-source PROVENANCE_CONTRACT)
   - Layer-1 2,238-spectrum 1st-derivative fingerprint matching with top-5 overlay curves
   - Layer-2 103-band Active-SCIE Knowledge Base annotation + corroboration + artifact guards
   - Bilingual (TR/EN) scientifically honest executive summary + CSV/Markdown/BibTeX/JCAMP-DX exports.
@@ -26,7 +26,6 @@ from .metrology import (
     analytic_gum_propagate,
     astm_e1421_self_check,
     get_provenance_contract,
-    unscented_gum_1pass,
 )
 from .physics import (
     compute_loi_star,
@@ -581,9 +580,8 @@ def run_quick_interpret(
     n_inf: float = 1.50,
     delta_theta_deg: float = 0.0,
     crystal_override: Optional[str] = None,
-    include_unscented_gum: bool = False,
 ) -> Dict[str, Any]:
-    """Run full physics-aware + DB-backed + GUM-certified 1-click FTIR interpretation."""
+    """Run full physics-aware + DB-backed + GUM-uncertainty 1-click FTIR interpretation."""
     t_start = time.perf_counter()
     pts = spectrum_dict["points"]
     y_mode_orig = spectrum_dict.get("y_mode_orig") or spectrum_dict.get("y_mode") or "absorbance"
@@ -610,14 +608,21 @@ def run_quick_interpret(
     matches = match_res.get("matches", [])
     top_match = matches[0] if matches else None
 
-    # Attach downsampled normalized absorbance overlays for top matches
+    # Attach downsampled normalized absorbance overlays and live v0.5.1 G1-G6 guarded indices for top matches
     for m in matches:
         ref_sp = db.get_spectrum(m["spectrum_id"], include_points=True)
         if ref_sp:
             m["overlay_points"] = to_normalized_absorbance_curve(
                 ref_sp["points"], ref_sp["y_mode_orig"], max_pts=380
             )
-            m["precomputed_indices"] = ref_sp.get("precomputed_indices", {})
+            ref_pre = dict(ref_sp.get("precomputed_indices") or {})
+            ref_lo = compute_loi_star(ref_sp["points"], ref_sp["y_mode_orig"])
+            ref_pre["loi_classic"] = ref_lo.get("loi_classic")
+            ref_pre["loi_star"] = ref_lo.get("loi_star")
+            ref_pre["tci_classic"] = ref_lo.get("tci_classic")
+            ref_pre["tci_state"] = ref_lo.get("tci_state")
+            ref_pre["warning_code"] = ref_lo.get("warning_code")
+            m["precomputed_indices"] = ref_pre
         else:
             m["overlay_points"] = []
 
@@ -712,19 +717,9 @@ def run_quick_interpret(
             ),
         }
 
-    # 4b. Metrology: Analytic Type-A/B GUM (<1 ms), opt-in 13-pt UT-GUM, and ASTM E1421 passive CO2 check
+    # 4b. Metrology: Analytic Type-A/B GUM (<1 ms) and ASTM E1421 passive CO2 check
     xs_asc, ys_asc = to_absorbance_asc(pts, y_mode_orig)
     gum_uncertainty = analytic_gum_propagate(phase_simplex, loi_star)
-    if include_unscented_gum and fresnel_applicable and len(xs_asc) >= 20:
-        sigma_est = float((phase_simplex.get("components") or {}).get("sigma_hf") or 0.0015)
-        gum_uncertainty["optical_unscented_1pass"] = unscented_gum_1pass(
-            xs_asc,
-            ys_asc,
-            crystal=kk_crystal,
-            theta_deg=theta_deg,
-            n_inf=n_inf,
-            sigma_hf=max(1e-4, sigma_est),
-        )
     astm_e1421 = astm_e1421_self_check(xs_asc, ys_asc, mode="auto") if len(xs_asc) >= 20 else {
         "available": False,
         "status": "INSUFFICIENT_POINTS",
@@ -937,6 +932,45 @@ def run_quick_interpret(
             "POINT_SHA256": spectrum_dict.get("point_sha256", ""),
         },
     )
+    jcamp_dx_corrected = ""
+    if fresnel_kk.get("available") and fresnel_kk.get("points"):
+        jcamp_dx_corrected = export_jcamp_dx(
+            fresnel_kk["points"],
+            title="%s (Fresnel-KK ATR Corrected)" % label,
+            y_mode="absorbance",
+            sampling_mode="ATR-Corrected-KK",
+            metadata={
+                "ENGINE": "%s %s" % (ENGINE_NAME, VERSION),
+                "CRYSTAL": kk_crystal,
+                "THETA_DEG": str(theta_deg),
+                "N_INF": str(n_inf),
+                "POINT_SHA256": spectrum_dict.get("point_sha256", ""),
+            },
+        )
+
+    # Enforce v0.5.1 G1-G6 spectral guard consistency on kb_indices (never leak unguarded LOI/TCI)
+    guarded_kb_indices: List[Dict[str, Any]] = []
+    for idx_item in (kb_block.get("indices") or []):
+        item_copy = dict(idx_item)
+        idx_id = item_copy.get("id")
+        if idx_id == "LOI" and loi_star.get("loi_star") is None:
+            item_copy["status"] = "suppressed_spectral_guard"
+            item_copy["height_ratio"] = None
+            item_copy["area_ratio"] = None
+            item_copy["guard_warning_code"] = loi_star.get("warning_code", "")
+            item_copy["guard_warning_en"] = loi_star.get("warning_en", "")
+            item_copy["guard_warning_tr"] = loi_star.get("warning_tr", "")
+        elif idx_id == "TCI":
+            tci_st = loi_star.get("tci_state", "UNAVAILABLE")
+            item_copy["tci_state"] = tci_st
+            if tci_st == "SUPPRESSED":
+                item_copy["status"] = "suppressed_spectral_guard"
+                item_copy["height_ratio"] = None
+                item_copy["area_ratio"] = None
+                item_copy["guard_warning_code"] = loi_star.get("tci_warning_code", "")
+            elif tci_st == "DEGRADED":
+                item_copy["guard_warning_code"] = loi_star.get("tci_warning_code", "")
+        guarded_kb_indices.append(item_copy)
 
     elapsed_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
     return {
@@ -960,7 +994,7 @@ def run_quick_interpret(
         "kb_summary": kb_block.get("summary", {}),
         "kb_profile": kb_block.get("profile", {}),
         "kb_corroborations": kb_block.get("corroborations", []),
-        "kb_indices": kb_block.get("indices", []),
+        "kb_indices": guarded_kb_indices,
         "kb_artifacts": artifacts_hit,
         "kb_warnings": an_res.get("warnings", []),
         "matches": {
@@ -977,5 +1011,6 @@ def run_quick_interpret(
             "report_markdown_tr": md_tr,
             "bibtex_ascii": bib_ascii,
             "jcamp_dx": jcamp_dx_text,
+            "jcamp_dx_corrected": jcamp_dx_corrected,
         },
     }

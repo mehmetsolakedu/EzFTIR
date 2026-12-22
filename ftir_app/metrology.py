@@ -1,10 +1,9 @@
 """Pure-Python stdlib FTIR Metrology, Uncertainty (JCGM 100:2008 GUM), ASTM E1421
-Self-Calibration, and Single-Source Provenance Contract for EZFTIR v0.5.0 (v1.5).
+Self-Calibration, and Single-Source Provenance Contract for EZFTIR v0.5.1.
 
 Zero external dependencies (Python 3.9+ stdlib only).
 """
 
-import cmath
 import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -23,7 +22,12 @@ PROVENANCE_CONTRACT: Dict[str, Any] = {
     "asls_default_tol": 1e-6,
     "asls_metric": "sobolev_h2_nonuniform_divided_difference",
     "abeles_45_tol_deg": 1e-6,
-    "off45_solver": "safeguarded_anderson_m3_lyapunov_damped",
+    "off45_solver": "safeguarded_anderson_m3_residual_monotone",
+    "off45_linear_solver": "regularized_normal_equations_partial_pivot_gaussian",
+    "off45_acceptance_metric": "l2_squared_residual_monotone",
+    "off45_rs_clip_range": [1e-8, 1.0],
+    "off45_default_max_iter": 30,
+    "off45_hard_max_iter": 40,
     "off45_residual_tol_inf": 1e-6,
     "kk_symmetry": "atr_anti_hermitian_odd_u_even_phi",
     "sellmeier_valid_min_cm1": {
@@ -32,13 +36,13 @@ PROVENANCE_CONTRACT: Dict[str, Any] = {
         "ge": 650.0,
     },
     "sellmeier_sources": {
-        "diamond": "Peter (1923, Z. Phys. 15, 358-368); mid-IR consistent with Edwards & Ochoa (1981, JOSA 71, 607)",
+        "diamond": "Peter (1923, Z. Phys. 15, 358-368; UV-Vis 226-644 nm extrapolated to mid-IR; ~0.005 above Edwards & Ochoa 1981 at 10-25 um)",
         "znse": "Tatian (1984, Appl. Opt. 23, 4477), valid >= 650 cm-1",
-        "ge": "Li (1980, JPCRD 9, 561), 293 K, valid 2-14 um (>= 650 cm-1)",
+        "ge": "Barnes & Piltch (1979, JOSA 69, 178-180, fitted to Icenogle et al. 1976 2.5-13.5 um data; consistent with Li 1980, JPCRD 9, 561; extrapolated to 650 cm-1 / 15.38 um)",
     },
     "table_linter_wn_range_cm1": [380.0, 4050.0],
     "carb_co_rule_window_cm1": [1020.0, 1070.0],
-    "cbf_guard_thresholds": {
+    "spectral_guard_thresholds": {
         "g1_phi_lc_non_cellulosic": 0.85,
         "g1_phi_cond_char": 0.70,
         "g1_phi_lc_char_coupled": 0.70,
@@ -48,15 +52,12 @@ PROVENANCE_CONTRACT: Dict[str, Any] = {
         "g6_wax_h2850_h2900": 0.65,
     },
     "gum_defaults": {
-        "u_n_inf": 0.025,
-        "u_theta_deg": 1.0,
-        "u_f_c": 0.08,
-        "u_d_air_nm": 40.0,
         "u_alpha_l": 0.049363,  # (0.362 - 0.191) / sqrt(12)
         "k_95": 1.96,
     },
+    # Official NIST SRM 1921b Certificate Table 4 certified band minimum wavenumbers (in vacuum, cm-1)
     "nist_srm_1921b_bands_cm1": [
-        3027.1, 2850.7, 1601.4, 1583.1, 1154.3, 1028.0, 906.7
+        3025.99, 2849.48, 1601.29, 1582.98, 1154.50, 1028.27, 906.63
     ],
 }
 
@@ -114,24 +115,38 @@ def analytic_gum_propagate(
     lo_diag = loi_star.get("diagnostics") or {}
 
     if sigma_hf is None:
-        sigma_hf = float(
-            ph_comp.get("sigma_hf")
-            or lo_diag.get("sigma_hf")
-            or lo_diag.get("quantization_step_abs")
-            or 0.0005
+        raw_candidates = (
+            ph_comp.get("sigma_hf_raw"),
+            lo_diag.get("sigma_hf_raw"),
+            ph_comp.get("sigma_hf"),
+            lo_diag.get("sigma_hf"),
+            lo_diag.get("quantization_step_abs"),
         )
-    sigma_hf = max(1e-7, float(sigma_hf))
+        chosen_sigma: Optional[float] = None
+        for cand in raw_candidates:
+            if cand is not None:
+                c_val = float(cand)
+                if math.isfinite(c_val) and c_val > 0.0:
+                    chosen_sigma = c_val
+                    break
+        sigma_hf = chosen_sigma if chosen_sigma is not None else 0.0005
+    sigma_hf = max(1e-12, float(sigma_hf))
     # Local chord height subtracts interpolated flank baseline from peak -> variance factor ~1.5
     u_h = sigma_hf * math.sqrt(1.5)
 
-    def _entry(val: Optional[float], uc: Optional[float], notes: str) -> Dict[str, Any]:
+    def _entry(val: Optional[float], uc: Optional[float], notes: str, non_negative: bool = True) -> Dict[str, Any]:
         if val is None or uc is None or not math.isfinite(uc):
             return {"value": val, "u_c": None, "U_95": None, "available": False, "source": notes}
+        v_f = float(val)
+        lo_ci = v_f - k_95 * uc
+        hi_ci = v_f + k_95 * uc
+        if non_negative:
+            lo_ci = max(0.0, lo_ci)
         return {
-            "value": round(float(val), 4),
+            "value": round(v_f, 4),
             "u_c": round(float(uc), 5),
             "U_95": round(float(k_95 * uc), 5),
-            "ci95": [round(float(val - k_95 * uc), 4), round(float(val + k_95 * uc), 4)],
+            "ci95": [round(lo_ci, 4), round(hi_ci, 4)],
             "available": True,
             "source": notes,
         }
@@ -159,6 +174,7 @@ def analytic_gum_propagate(
     a897 = lo_diag.get("A_897")
     a1372 = lo_diag.get("A_1372")
     a2900 = lo_diag.get("A_2900")
+    a1510_loi = lo_diag.get("A_1510") if lo_diag.get("A_1510") is not None else a1510
     alpha_l = float(loi_star.get("alpha_l_tight") or 0.191)
 
     uc_loi = (
@@ -169,27 +185,33 @@ def analytic_gum_propagate(
 
     uc_loi_star = None
     loi_star_shares: Dict[str, float] = {}
+    loi_star_boundary_clamped = False
     if (
         loi_star.get("loi_star") is not None
         and a1429 is not None
         and a897 is not None
         and a897 > 1e-12
     ):
-        a1510_v = float(a1510 or 0.0)
-        num = max(0.0, a1429 - alpha_l * a1510_v)
-        d_1429 = 1.0 / a897
-        d_1510 = -alpha_l / a897
-        d_897 = -num / (a897 * a897)
-        d_al = -a1510_v / a897
-        v_phot = (d_1429 * u_h) ** 2 + (d_1510 * u_h) ** 2 + (d_897 * u_h) ** 2
-        v_al = (d_al * u_alpha_l) ** 2
-        v_tot = v_phot + v_al
-        uc_loi_star = math.sqrt(v_tot)
-        if v_tot > 1e-18:
-            loi_star_shares = {
-                "alpha_L_pct": round(100.0 * v_al / v_tot, 1),
-                "photometric_sigma_hf_pct": round(100.0 * v_phot / v_tot, 1),
-            }
+        a1510_v = float(a1510_loi if a1510_loi is not None else 0.0)
+        raw_num = a1429 - alpha_l * a1510_v
+        if raw_num <= 0.0:
+            loi_star_boundary_clamped = True
+            uc_loi_star = 0.0
+            loi_star_shares = {}
+        else:
+            d_1429 = 1.0 / a897
+            d_1510 = -alpha_l / a897
+            d_897 = -raw_num / (a897 * a897)
+            d_al = -a1510_v / a897
+            v_phot = (d_1429 * u_h) ** 2 + (d_1510 * u_h) ** 2 + (d_897 * u_h) ** 2
+            v_al = (d_al * u_alpha_l) ** 2
+            v_tot = v_phot + v_al
+            uc_loi_star = math.sqrt(v_tot)
+            if v_tot > 1e-24:
+                loi_star_shares = {
+                    "alpha_L_pct": round(100.0 * v_al / v_tot, 1),
+                    "photometric_sigma_hf_pct": round(100.0 * v_phot / v_tot, 1),
+                }
 
     uc_tci = (
         _ratio_uc(a1372, a2900, u_h, u_h)
@@ -198,11 +220,11 @@ def analytic_gum_propagate(
     )
 
     return {
-        "standard": "JCGM 100:2008 (GUM) first-order analytical propagation",
+        "standard": "JCGM 100:2008 (GUM) first-order analytical propagation (independent-input assumption)",
         "coverage_factor_k": k_95,
         "inputs": {
-            "sigma_hf": round(sigma_hf, 6),
-            "u_chord_height": round(u_h, 6),
+            "sigma_hf": round(sigma_hf, 6) if sigma_hf >= 1e-5 else float("%.6g" % sigma_hf),
+            "u_chord_height": round(u_h, 6) if u_h >= 1e-5 else float("%.6g" % u_h),
             "u_alpha_l": round(u_alpha_l, 6),
         },
         "phi_lc": _entry(phase_simplex.get("phi_lc"), uc_lc, "Type-A sigma_hf"),
@@ -212,233 +234,14 @@ def analytic_gum_propagate(
         "loi_star": {
             **_entry(loi_star.get("loi_star"), uc_loi_star, "Type-A sigma_hf + Type-B u(alpha_L)"),
             "variance_shares": loi_star_shares,
+            "boundary_clamped": loi_star_boundary_clamped,
         },
         "tci_classic": _entry(loi_star.get("tci_classic"), uc_tci, "Type-A sigma_hf"),
     }
 
 
 # ---------------------------------------------------------------------------
-# 3. Opt-In Pure-Python 13-Point (d=6) 1-Pass Unscented Transform Optical GUM
-# ---------------------------------------------------------------------------
-def _pure_py_fft(a: List[complex]) -> List[complex]:
-    n = len(a)
-    j = 0
-    for i in range(1, n):
-        bit = n >> 1
-        while j & bit:
-            j ^= bit
-            bit >>= 1
-        j ^= bit
-        if i < j:
-            a[i], a[j] = a[j], a[i]
-    length = 2
-    while length <= n:
-        ang = -2.0 * math.pi / length
-        wlen = complex(math.cos(ang), math.sin(ang))
-        half = length >> 1
-        for i in range(0, n, length):
-            w = 1.0 + 0.0j
-            for k in range(half):
-                u = a[i + k]
-                v = a[i + k + half] * w
-                a[i + k] = u + v
-                a[i + k + half] = u - v
-                w *= wlen
-        length <<= 1
-    return a
-
-
-def unscented_gum_1pass(
-    xs: Sequence[float],
-    a_obs: Sequence[float],
-    *,
-    crystal: str = "Diamond",
-    theta_deg: float = 45.0,
-    n_inf: float = 1.50,
-    f_c_nom: float = 0.85,
-    d_air_nom_nm: float = 80.0,
-    alpha_l_nom: float = 0.2765,
-    sigma_hf: float = 0.0015,
-    u_n_inf: float = 0.025,
-    u_theta_deg: float = 1.0,
-    u_f_c: float = 0.08,
-    u_d_air_nm: float = 40.0,
-    u_alpha_l: float = 0.049363,
-    k_95: float = 1.96,
-    m_fft: int = 2048,
-) -> Dict[str, Any]:
-    """Pure-Python 2d+1 = 13-point Julier-Uhlmann Unscented Transform (d=6) optical GUM.
-
-    Evaluates nonlinear optical + stoichiometric uncertainty over:
-      x = [n_inf, theta_deg, f_c, d_air_nm, alpha_L, z_noise]
-    on a compact 500-point fingerprint grid [750, 1750] cm-1 with exact physical wavenumber
-    offset n0 = round(750/dx) inside M=2048 (typical ~50 ms pure Python; <100 ms WCET).
-    """
-    from .physics import _hilbert_real_fast, sellmeier_n1
-
-    if len(xs) < 20 or xs[0] > 850.0 or xs[-1] < 1650.0:
-        return {"available": False, "reason": "Insufficient fingerprint range [750, 1750] cm-1 for UT-GUM."}
-
-    wn_lo, wn_hi = max(750.0, float(xs[0])), min(1750.0, float(xs[-1]))
-    n_grid = 500
-    dx = (wn_hi - wn_lo) / (n_grid - 1)
-    wn_l = [wn_lo + i * dx for i in range(n_grid)]
-    n0_f = int(round(wn_lo / dx))
-    if n0_f + n_grid >= m_fft // 2 - 4:
-        m_fft = 4096
-
-    # Linear interpolation onto uniform fingerprint grid
-    a_l: List[float] = []
-    j = 0
-    ns = len(xs)
-    for gx in wn_l:
-        while j + 1 < ns and xs[j + 1] < gx:
-            j += 1
-        if j + 1 < ns and xs[j + 1] > xs[j]:
-            t = (gx - xs[j]) / (xs[j + 1] - xs[j])
-            a_l.append(max(0.0, float(a_obs[j]) + t * (float(a_obs[j + 1]) - float(a_obs[j]))))
-        else:
-            a_l.append(max(0.0, float(a_obs[j])))
-
-    # Subtract local floor so reflectance is physical
-    fl = sorted(a_l)[max(0, int(0.02 * n_grid))]
-    r_l = [max(1e-6, min(1.0, 10.0 ** (-max(0.0, v - fl)))) for v in a_l]
-    n1_l = sellmeier_n1(wn_l, crystal)
-
-    # Deterministic pseudo-noise sign pattern (cross-OS reproducible, zero PRNG drift)
-    noise_u = [math.sin(0.73 * i + 1.1) for i in range(n_grid)]
-
-    def _eval_one(p: List[float]) -> Tuple[float, float]:
-        ninf_a, th_a, fc_a, dair_a, al_a, zn = p
-        fc_a = max(0.25, min(1.0, fc_a))
-        dair_a = max(0.0, dair_a)
-        th = math.radians(th_a)
-        st, ct = math.sin(th), math.cos(th)
-        # Guard TIR safety on perturbed sigma points
-        min_nc = min(n1_l) * st
-        ninf_a = min(ninf_a, min_nc - 0.01)
-
-        u_buf = [0.0] * m_fft
-        rs_arr = [0.0] * n_grid
-        for i in range(n_grid):
-            rn = min(1.0, max(1e-6, r_l[i] + zn * sigma_hf * noise_u[i]))
-            rp = min(1.0, max(1e-6, (rn - (1.0 - fc_a)) / fc_a))
-            sqg = math.sqrt(max(1e-9, (n1_l[i] * st) ** 2 - 1.0))
-            att = math.exp(-4.0 * math.pi * wn_l[i] * (dair_a * 1e-7) * sqg)
-            ap = min(3.0, max(0.0, (-math.log10(rp)) / max(0.15, att)))
-            rc = 10.0 ** (-ap)
-            rs_i = 0.5 * (math.sqrt(1.0 + 8.0 * rc) - 1.0)
-            rs_arr[i] = rs_i
-            u_i = 0.5 * math.log(max(1e-12, rs_i))
-            idx = n0_f + i
-            u_buf[idx] = u_i
-            u_buf[m_fft - idx] = -u_i
-
-        h_real = _hilbert_real_fast(u_buf)
-
-        sig = [0.0] * n_grid
-        for i in range(n_grid):
-            n1i = n1_l[i]
-            phi_d = h_real[n0_f + i]
-            sq = math.sqrt(max(1e-12, (n1i * st) ** 2 - ninf_a * ninf_a))
-            phi = -2.0 * math.atan2(sq, n1i * ct) + phi_d
-            amp = math.sqrt(rs_arr[i])
-            rs_c = complex(amp * math.cos(phi), amp * math.sin(phi))
-            denom = 1.0 + rs_c
-            if abs(denom) < 1e-9:
-                denom = 1e-9 + 0.0j
-            qz2 = n1i * ct * (1.0 - rs_c) / denom
-            e2 = qz2 * qz2 + (n1i * st) ** 2
-            nk = cmath.sqrt(e2)
-            if nk.real < 0.0:
-                nk = -nk
-            n2 = max(0.5, nk.real)
-            k2 = max(0.0, nk.imag)
-            sig[i] = wn_l[i] * 2.0 * n2 * k2
-
-        # Parabolic C-O peak in [990, 1090]
-        best_i, best_v = -1, -1.0
-        a1429, a897, a1510 = 0.0, 0.0, 0.0
-        for i in range(1, n_grid - 1):
-            w = wn_l[i]
-            v = sig[i]
-            if 990.0 <= w <= 1090.0 and v > best_v:
-                best_v = v
-                best_i = i
-            if 1416.0 <= w <= 1442.0 and v > a1429:
-                a1429 = v
-            if 882.0 <= w <= 912.0 and v > a897:
-                a897 = v
-            if 1495.0 <= w <= 1525.0 and v > a1510:
-                a1510 = v
-
-        pk_co = wn_l[best_i] if best_i >= 0 else 1055.0
-        if 0 < best_i < n_grid - 1:
-            y0, y1, y2 = sig[best_i - 1], sig[best_i], sig[best_i + 1]
-            den = y0 - 2.0 * y1 + y2
-            if abs(den) > 1e-12:
-                off = max(-0.5, min(0.5, 0.5 * (y0 - y2) / den))
-                pk_co = wn_l[best_i] + off * dx
-        loi_s = max(0.0, (a1429 - al_a * a1510) / max(1e-9, a897)) if a897 > 1e-9 else 0.0
-        return pk_co, loi_s
-
-    mu = [n_inf, theta_deg, f_c_nom, d_air_nom_nm, alpha_l_nom, 0.0]
-    sigs = [u_n_inf, u_theta_deg, u_f_c, u_d_air_nm, u_alpha_l, 1.0]
-    d = len(mu)
-    kappa = 1.0
-    scale = math.sqrt(d + kappa)
-
-    pts = [list(mu)]
-    wts = [kappa / (d + kappa)]
-    for i in range(d):
-        p_plus = list(mu)
-        p_minus = list(mu)
-        p_plus[i] += scale * sigs[i]
-        p_minus[i] -= scale * sigs[i]
-        pts.append(p_plus)
-        pts.append(p_minus)
-        wts.append(0.5 / (d + kappa))
-        wts.append(0.5 / (d + kappa))
-
-    ys_out = [_eval_one(p) for p in pts]
-    co_vals = [v[0] for v in ys_out]
-    loi_vals = [v[1] for v in ys_out]
-
-    co_mean = sum(w * v for w, v in zip(wts, co_vals))
-    co_uc = math.sqrt(sum(w * (v - co_mean) ** 2 for w, v in zip(wts, co_vals)))
-    loi_mean = sum(w * v for w, v in zip(wts, loi_vals))
-    loi_uc = math.sqrt(sum(w * (v - loi_mean) ** 2 for w, v in zip(wts, loi_vals)))
-
-    # First-order factor sensitivity shares from symmetric +/- sigma pairs
-    names = ["n_inf", "theta_deg", "f_c", "d_air_nm", "alpha_L", "sigma_HF"]
-    co_contrib: Dict[str, float] = {}
-    tot_co_sq = sum(((co_vals[1 + 2 * i] - co_vals[2 + 2 * i]) * 0.5) ** 2 for i in range(d))
-    for i, nm in enumerate(names):
-        delta = 0.5 * (co_vals[1 + 2 * i] - co_vals[2 + 2 * i])
-        co_contrib[nm] = round(100.0 * (delta * delta) / tot_co_sq, 1) if tot_co_sq > 1e-18 else 0.0
-
-    return {
-        "available": True,
-        "method": "Julier-Uhlmann 13-point (d=6) 1-pass Unscented Transform (pure Python)",
-        "m_fft": m_fft,
-        "inputs_d": d,
-        "n_sigma_points": 2 * d + 1,
-        "co_peak_cm1": {
-            "mean": round(co_mean, 3),
-            "u_c": round(co_uc, 3),
-            "U_95": round(k_95 * co_uc, 3),
-            "factor_shares_pct": co_contrib,
-        },
-        "loi_star_optical": {
-            "mean": round(loi_mean, 4),
-            "u_c": round(loi_uc, 4),
-            "U_95": round(k_95 * loi_uc, 4),
-        },
-    }
-
-
-# ---------------------------------------------------------------------------
-# 4. ASTM E1421-99(2021) Self-Calibration (Passive CO2 + NIST SRM 1921b Polystyrene)
+# 3. ASTM E1421-99(2021) Self-Calibration (Passive CO2 + NIST SRM 1921b Polystyrene)
 # ---------------------------------------------------------------------------
 def _interp_uniform(xs: Sequence[float], ys: Sequence[float], lo: float, hi: float, step: float = 0.5) -> Tuple[List[float], List[float]]:
     n_pts = int(round((hi - lo) / step)) + 1
@@ -498,6 +301,9 @@ def astm_e1421_self_check(
             if len(idxs) < 5:
                 continue
             best_i = max(idxs[1:-1], key=lambda i: ys[i])
+            local_min = min(float(ys[i]) for i in idxs)
+            if float(ys[best_i]) - local_min < 0.005:
+                continue
             obs_wn = float(xs[best_i])
             if 0 < best_i < len(xs) - 1:
                 y0, y1, y2 = float(ys[best_i - 1]), float(ys[best_i]), float(ys[best_i + 1])
@@ -516,11 +322,19 @@ def astm_e1421_self_check(
             })
         med_shift = round(sorted(shifts)[len(shifts) // 2], 3) if shifts else None
         max_abs = round(max(abs(s) for s in shifts), 3) if shifts else None
+        min_required_bands = 4
+        if len(matched) < min_required_bands:
+            ps_status = "INSUFFICIENT_BANDS"
+        elif max_abs is not None and max_abs <= 1.0:
+            ps_status = "PASS"
+        else:
+            ps_status = "CHECK_CALIBRATION"
         return {
             "available": True,
-            "standard": "ASTM E1421-99(2021) / NIST SRM 1921b",
+            "standard": "ASTM E1421-99(2021) / NIST SRM 1921b (Table 4 vacuum band minima)",
             "mode": "polystyrene",
-            "status": "PASS" if (matched and max_abs is not None and max_abs <= 1.0) else "CHECK_CALIBRATION",
+            "status": ps_status,
+            "min_required_bands": min_required_bands,
             "matched_bands": matched,
             "median_shift_cm1": med_shift,
             "max_abs_shift_cm1": max_abs,

@@ -1,16 +1,17 @@
-"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.5.0 (v1.5).
+"""Zero-dependency pure-Python physical spectroscopy engine for EZFTIR v0.5.1.
 
 Implements first-principles optical and chemometric utilities using Python 3.9+ stdlib only:
   1. compute_phase_simplex: Universal Bounded 3-Axis Phase Space ([0,1]^3)
      coordinates (Phi_L/C, Phi_cond, Phi_C=O) with biochar NaN/None domain guards.
   2. compute_loi_star: Lignin-decontaminated crystallinity index LOI* alongside classic LOI
-     and 3-tier CBF-interlocked TCI (Guards 1-6: non-cellulosic/char corner, carbonate,
-     weak-897, lignin overlap, acetylation G5, and cuticular wax G6).
+     and 3-tier interlocked TCI governed by six coupled spectral applicability guards
+     (G1-G6: non-cellulosic/char corner, carbonate, weak-897/1429, lignin overlap,
+     acetylation G5, and cuticular wax G6).
   3. inverse_fresnel_kk_atr: Mid-IR Sellmeier dispersion (Diamond/ZnSe/Ge) + exact ATR-TIR
      anti-Hermitian odd-u Kramers-Kronig phase retrieval + principal-branch complex Fresnel
-     inversion + Lyapunov-safeguarded Type-II Anderson Acceleration (AA(m=3)) for off-45 deg
-     + pre-KK parity-space FDI scattering separation + full 5-channel optical export
-     (n2, k2, alpha, eps_re, eps_im, nu*eps_im, Clausius-Mossotti cm_im).
+     inversion + residual-monotone safeguarded Type-II Anderson Acceleration (AA(m=3)) for
+     off-45 deg + pre-KK transparent-window scattering screening + full 5-channel optical
+     export (n2, k2, alpha, eps_re, eps_im, nu*eps_im, Clausius-Mossotti cm_im).
   4. infer_optical_modality_hint: Heuristic optical-mode detector (ATR vs. KBr) from
      O-H peak shift, C-O fingerprint dispersion, and diamond 2-phonon window.
   5. detect_dark_matter_bands: High-information, low-modality-error diagnostic bands
@@ -499,6 +500,11 @@ def compute_phase_simplex(
         r_en = "Native / mildly pretreated lignocellulosic biomass (intact cellulose + lignin framework)"
         r_tr = "Doğal / hafif ön-işlemli lignoselülozik biyokütle (bütün selüloz + lignin iskeleti)"
 
+    def _fmt_h(v: Optional[float]) -> Optional[float]:
+        if v is None:
+            return None
+        return round(v, 5) if abs(v) >= 1e-3 or v == 0.0 else float("%.6g" % v)
+
     return {
         "phi_lc": phi_lc,
         "phi_cond": phi_cond,
@@ -507,15 +513,16 @@ def compute_phase_simplex(
         "regime_en": r_en,
         "regime_tr": r_tr,
         "components": {
-            "A_1510": round(a1510, 5),
+            "A_1510": _fmt_h(a1510),
             "wn_1510": round(x1510, 1) if x1510 is not None else None,
-            "A_1158": round(a1158, 5),
+            "A_1158": _fmt_h(a1158),
             "wn_1158": round(x1158, 1) if x1158 is not None else None,
-            "A_1600": round(a1600, 5),
+            "A_1600": _fmt_h(a1600),
             "wn_1600": round(x1600, 1) if x1600 is not None else None,
-            "A_1735": round(a1735, 5),
+            "A_1735": _fmt_h(a1735),
             "wn_1735": round(x1735, 1) if x1735 is not None else None,
             "sigma_hf": round(sigma_eff, 6),
+            "sigma_hf_raw": float(sigma_eff),
         },
     }
 
@@ -723,16 +730,16 @@ def compute_loi_star(
     carbonate_overwhelms_897 = carb["carbonate_overwhelms_897"]
     calcite_712_support = carb["calcite_712_support"]
 
-    # Coupled CBF Guard 1-6 (v1.5 BC-08): closes biochar/activated-carbon corner escapes while
-    # preserving carbohydrate-bearing native spruce stem wood / foliage, and adds TCI interlocks.
-    cbf_cfg = PROVENANCE_CONTRACT["cbf_guard_thresholds"]
-    g1_lc_thr = float(cbf_cfg["g1_phi_lc_non_cellulosic"])
-    g1_char_thr = float(cbf_cfg["g1_phi_cond_char"])
-    g1_lc_char_thr = float(cbf_cfg["g1_phi_lc_char_coupled"])
-    g5_co_thr = float(cbf_cfg["g5_acetyl_phi_co"])
-    g5_r1235_thr = float(cbf_cfg["g5_acetyl_r1235_1055"])
-    g6_r2920_thr = float(cbf_cfg["g6_wax_h2920_h2900"])
-    g6_r2850_thr = float(cbf_cfg["g6_wax_h2850_h2900"])
+    # Coupled spectral applicability guards G1-G6: close biochar/activated-carbon corner escapes
+    # while preserving carbohydrate-bearing native spruce stem wood / foliage, with TCI interlocks.
+    guard_cfg = PROVENANCE_CONTRACT["spectral_guard_thresholds"]
+    g1_lc_thr = float(guard_cfg["g1_phi_lc_non_cellulosic"])
+    g1_char_thr = float(guard_cfg["g1_phi_cond_char"])
+    g1_lc_char_thr = float(guard_cfg["g1_phi_lc_char_coupled"])
+    g5_co_thr = float(guard_cfg["g5_acetyl_phi_co"])
+    g5_r1235_thr = float(guard_cfg["g5_acetyl_r1235_1055"])
+    g6_r2920_thr = float(guard_cfg["g6_wax_h2920_h2900"])
+    g6_r2850_thr = float(guard_cfg["g6_wax_h2850_h2900"])
 
     eps_simplex = max(1e-7, 0.015 * (fp_span_eval if fp_span_eval > 1e-12 else 1.0), 2.5 * sigma_eff)
     phi_lc_val: Optional[float] = None
@@ -759,13 +766,13 @@ def compute_loi_star(
         or (h_g1_char <= 0.0)
     )
 
-    # Guard 5 (Acetylation barrier for TCI): ester C=O (Phi_CO >= 0.55) AND acetate C-O (A1235/A1055 >= 0.12)
+    # Guard 5 (Acetylation guard for TCI): ester C=O (Phi_CO >= 0.55) AND acetate C-O (A1235/A1055 >= 0.12)
     r_acet_1235 = (a1235 / a1055) if (a1235 is not None and a1055 is not None and a1055 > 1e-4) else 0.0
     phi_co_eff = phi_co_val if phi_co_val is not None else 0.0
     h_g5_acet = max(g5_co_thr - phi_co_eff, g5_r1235_thr - r_acet_1235)
     acetylation_tci_interference = bool(h_g5_acet < 0.0)
 
-    # Guard 6 (Cuticular wax / suberin barrier for TCI): sharp CH2 2920/2850 dominating 2900 cm-1 C-H
+    # Guard 6 (Cuticular wax / suberin guard for TCI): sharp CH2 2920/2850 dominating 2900 cm-1 C-H
     bl_ch_l = [y for x, y in zip(xs, ys) if 2780.0 <= x <= 2820.0]
     bl_ch_r = [y for x, y in zip(xs, ys) if 2980.0 <= x <= 3030.0]
     y2920 = _interp_asc(xs, ys, 2920.0)
@@ -781,7 +788,7 @@ def compute_loi_star(
         h_g6_wax = 1.0
     cuticular_wax_tci_interference = bool(h_g6_wax < 0.0)
 
-    # 3-tier CBF TCI interlock: SUPPRESSED under G1 or G5, DEGRADED under G6, VALID otherwise
+    # 3-tier TCI interlock: SUPPRESSED under G1 or G5, DEGRADED under G6, VALID otherwise
     tci_raw = round(a1372 / a2900, 4) if (a1372 is not None and a2900 is not None and a2900 >= eps) else None
     if non_cellulosic_domain:
         tci_state = "SUPPRESSED"
@@ -924,6 +931,11 @@ def compute_loi_star(
                 % (100.0 * lignin_frac_1429)
             )
 
+    def _fmt_d(v: Optional[float]) -> Optional[float]:
+        if v is None:
+            return None
+        return round(v, 5) if abs(v) >= 1e-3 or v == 0.0 else float("%.6g" % v)
+
     return {
         "loi_classic": loi,
         "tci_classic": tci,
@@ -940,7 +952,7 @@ def compute_loi_star(
         "non_cellulosic_domain": non_cellulosic_domain,
         "acetylation_tci_interference": acetylation_tci_interference,
         "cuticular_wax_tci_interference": cuticular_wax_tci_interference,
-        "cbf_margins": {
+        "guard_margins": {
             "h_g1_lc": round(h_g1_lc, 4) if phi_lc_val is not None else None,
             "h_g1_char": round(h_g1_char, 4),
             "h_g5_acet": round(h_g5_acet, 4),
@@ -953,21 +965,22 @@ def compute_loi_star(
         "warning_en": reason_en,
         "warning_tr": reason_tr,
         "diagnostics": {
-            "A_1429": round(a1429, 5) if a1429 is not None else None,
+            "A_1429": _fmt_d(a1429),
             "wn_1429": round(x1429, 1) if x1429 is not None else None,
-            "A_1510": round(a1510, 5) if a1510 is not None else None,
-            "A_1372": round(a1372, 5) if a1372 is not None else None,
-            "A_2900": round(a2900, 5) if a2900 is not None else None,
-            "A_1235": round(a1235, 5) if a1235 is not None else None,
-            "A_1055": round(a1055, 5) if a1055 is not None else None,
-            "A_897": round(a897, 5) if a897 is not None else None,
+            "A_1510": _fmt_d(a1510),
+            "A_1372": _fmt_d(a1372),
+            "A_2900": _fmt_d(a2900),
+            "A_1235": _fmt_d(a1235),
+            "A_1055": _fmt_d(a1055),
+            "A_897": _fmt_d(a897),
             "wn_897": round(x897, 1) if x897 is not None else None,
-            "A_873": round(a873, 5) if a873 is not None else None,
+            "A_873": _fmt_d(a873),
             "wn_873": round(x873, 1) if x873 is not None else None,
-            "A_712": round(a712, 5) if a712 is not None else None,
+            "A_712": _fmt_d(a712),
             "wn_712": round(x712, 1) if x712 is not None else None,
             "quantization_step_abs": round(q_step, 5),
             "sigma_hf": round(sigma_eff, 6),
+            "sigma_hf_raw": float(sigma_eff),
         },
         "sensitivity_note_en": (
             "LOI* reduces lignin-induced LOI inversion, but alpha_L depends on baseline window "
@@ -1146,9 +1159,11 @@ def sellmeier_n1(wn_list: Sequence[float], crystal: str = "Diamond") -> List[flo
     """Published mid-IR Sellmeier dispersion n_1(nu) for Diamond, ZnSe, and Ge.
 
     Sources:
-      - Diamond: Peter (1923, Z. Phys. 15, 358-368); mid-IR consistent with Edwards & Ochoa (1981).
+      - Diamond: Peter (1923, Z. Phys. 15, 358-368; UV-Vis 226-644 nm extrapolated to mid-IR;
+                 ~0.005 above Edwards & Ochoa 1981 at 10-25 um).
       - ZnSe:    Tatian (1984, Appl. Opt. 23, 4477), valid >= 650 cm-1.
-      - Ge:      Li (1980, JPCRD 9, 561), 293 K, valid 2-14 um (>= 650 cm-1).
+      - Ge:      Barnes & Piltch (1979, JOSA 69, 178-180, fitted to Icenogle et al. 1976
+                 2.5-13.5 um data; consistent with Li 1980, JPCRD 9, 561; extrapolated to 650 cm-1).
     """
     c = _canonical_crystal_name(crystal)
     out: List[float] = []
@@ -1179,12 +1194,14 @@ def _atr_anti_hermitian_kk_phase(
     theta_deg: float,
     anchor_n2: Optional[Tuple[float, float]] = None,
 ) -> Tuple[List[float], int]:
-    """Exact ATR-TIR anti-Hermitian crossing-symmetry Kramers-Kronig phase retrieval.
+    """ATR-TIR Kramers-Kronig phase retrieval via odd-extended auxiliary log-amplitude.
 
-    In TIR (n1*sin(theta) > n2), q_z2(-nu) = -q_z2*(nu) => r_s(-nu) = 1 / r_s*(nu),
-    so u(nu) = 0.5*ln(R_s(nu)) is ODD (u(-nu) = -u(nu)) and phi_s(nu) is EVEN:
+    Physical causal reflection obeys Hermitian symmetry r_s(-nu) = r_s*(nu) (even |r_s|);
+    the positive-frequency ATR-TIR Kramers-Kronig integral
       phi_s(nu) = phi_inf(nu) - (2/pi) P int_0^inf (nu' u(nu'))/(nu'^2 - nu^2) dnu'
-                = phi_inf(nu) + H[u_odd](nu)
+    is evaluated identically via the standard Hilbert transform of the odd-extended auxiliary
+    signal u_odd(-nu) = -u(nu), where u(nu) = 0.5*ln(R_s(nu)) for nu > 0, giving
+      phi_s(nu) = phi_inf(nu) + H[u_odd](nu).
     Never artificially pins phi_s(2050 cm-1) = phi_inf.
     """
     n = len(grid_x)
@@ -1277,14 +1294,14 @@ def _solve_small_linear(mat: List[List[float]], rhs: List[float]) -> Optional[Li
     return x
 
 
-def _pre_kk_fdi_and_baseline(
+def _pre_kk_scattering_baseline_screen(
     grid_x: Sequence[float],
     a_net: Sequence[float],
     separate_baseline: bool = True,
 ) -> Tuple[List[float], Dict[str, Any]]:
-    """Parity-space FDI scattering detector and quadratic baseline separation before KK (BC-06).
+    """Transparent-window scattering baseline detector and quadratic baseline separation before KK.
 
-    Evaluates transparent mid-IR parity residuals (silent window [2000, 2500] cm-1 and
+    Evaluates transparent mid-IR residuals (silent window [2000, 2500] cm-1 and
     band-free slope across [1820, 1920] -> [3780, 3980] cm-1) so genuine cellulose/biomass
     far-IR skeletal absorption at 420-480 cm-1 never triggers false baseline subtraction.
     When true scattering is detected (|r_slope_transp| > 0.015 or r_silent > 0.015 AU),
@@ -1381,7 +1398,7 @@ def _pre_kk_fdi_and_baseline(
     else:
         contact_tier = "nominal_contact"
 
-    fdi = {
+    screen = {
         "r_silent_level_au": round(r_silent, 5),
         "r_slope_au_per_3600cm1": round(r_slope_transp, 5),
         "scattering_baseline_detected": detected,
@@ -1390,7 +1407,7 @@ def _pre_kk_fdi_and_baseline(
         "contact_risk_tier": contact_tier,
         "blind_single_spectrum_fc_correction_applied": False,
     }
-    return a_out, fdi
+    return a_out, screen
 
 
 def _fresnel_atr_absorbance(
@@ -1437,18 +1454,21 @@ def inverse_fresnel_kk_atr(
     separate_scattering_baseline: bool = True,
     anchor_n2: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, Any]:
-    """Exact ATR-TIR Anti-Hermitian Odd-u Fresnel-Kramers-Kronig ATR Inversion (v1.5).
+    """Exact ATR-TIR Anti-Hermitian Odd-u Fresnel-Kramers-Kronig ATR Inversion.
 
     Features:
       - Mid-IR Sellmeier dispersion n1(nu) for Diamond (Peter 1923), ZnSe (Tatian 1984 >=650 cm-1),
-        and Ge (Li 1980 >=650 cm-1), with backward-compatible scalar n1 override.
+        and Ge (Barnes & Piltch 1979 / Li 1980 >=650 cm-1), with backward-compatible scalar n1 override.
       - Exact ATR-TIR anti-Hermitian odd-u extension (u(-nu) = -u(nu)) with zero artificial
         2050 cm-1 phase pinning.
       - Principal-branch complex Fresnel inversion (Re(n_hat) >= 0) with explicit passivity-violation
         and clipping telemetry.
-      - Exact 1-pass Abeles identity at theta = 45 deg, and Lyapunov-monotone Safeguarded Type-II
-        Anderson Acceleration (AA(m=3)) + damped Picard fallback for off-45 deg angles.
-      - Pre-KK parity-space FDI scattering baseline separation (BC-06) without blind f_c guesses.
+      - Exact 1-pass Abeles identity at theta = 45 deg, and residual-monotone safeguarded Type-II
+        Anderson Acceleration (AA(m=3); Tikhonov-regularized normal equations with partial-pivoted
+        Gaussian elimination, L2-squared residual acceptance, damped Picard fallback, default 30 /
+        max 40 iterations) for off-45 deg angles.
+      - Pre-KK transparent-window scattering baseline screening without blind f_c guesses.
+      - Dimensionless converging-cone TIR spillover index Pi_7 = delta_theta / (theta - theta_c).
       - Full 5-channel optical export: n2, k2, alpha_cm1, eps_re, eps_im, nu_eps_im, and cm_im.
     """
     xs, ys, ingest_telemetry = to_absorbance_asc_with_telemetry(points, y_mode)
@@ -1539,13 +1559,15 @@ def inverse_fresnel_kk_atr(
     if a_max_raw < 1e-6:
         return {"available": False, "applicable": False, "reason": "Flat absorbance signal."}
 
-    # Pre-KK Parity-Space FDI & scattering baseline separation (BC-06)
-    a_sep, fdi_info = _pre_kk_fdi_and_baseline(grid_x, a_net, separate_baseline=separate_scattering_baseline)
+    # Pre-KK transparent-window scattering baseline screening
+    a_sep, baseline_screen_info = _pre_kk_scattering_baseline_screen(
+        grid_x, a_net, separate_baseline=separate_scattering_baseline
+    )
     a_max = max(a_sep)
     if a_max < 1e-6:
         a_sep = a_net
         a_max = a_max_raw
-        fdi_info["scattering_baseline_separated"] = False
+        baseline_screen_info["scattering_baseline_separated"] = False
 
     high_abs_warning = bool(a_max > 0.60)
     a_high_clamped_count = sum(1 for v in a_sep if v > 3.0)
@@ -1778,7 +1800,7 @@ def inverse_fresnel_kk_atr(
             "n_inf": n_inf,
             "n_iter": iters,
             "abeles_exact_45": is_abeles_45,
-            "solver": "abeles_exact_1pass" if is_abeles_45 else "safeguarded_anderson_m3_lyapunov_damped",
+            "solver": "abeles_exact_1pass" if is_abeles_45 else "safeguarded_anderson_m3_residual_monotone",
             "kk_symmetry": PROVENANCE_CONTRACT["kk_symmetry"],
             "tol_inf": tol,
             "grid_n": grid_n,
@@ -1791,7 +1813,7 @@ def inverse_fresnel_kk_atr(
         "crystal_cutoff_warning": crystal_cutoff_warning,
         "high_absorption_warning": high_abs_warning,
         "pi7_cone_spillover": pi7_cone_spillover,
-        "fdi": fdi_info,
+        "baseline_screening": baseline_screen_info,
         "clipped_points": {
             "absorbance_above_3_count": a_high_clamped_count,
             "reflectance_below_1e8_count": r_floor_clamped_count,

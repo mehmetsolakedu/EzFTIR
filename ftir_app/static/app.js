@@ -24,7 +24,7 @@ const state = {
   dbVersion: "4.0.4",
   spectraCount: 2238,
   observationsCount: 9068,
-  engineVersion: "0.5.0",
+  engineVersion: "0.5.1",
   advLoaded: false,
 };
 
@@ -2231,7 +2231,7 @@ async function init() {
     state.dbVersion = health.db_version || "4.0.4";
     state.spectraCount = health.spectra_count || 2238;
     state.observationsCount = health.observations_count || 9068;
-    state.engineVersion = health.version || "0.5.0";
+    state.engineVersion = health.version || "0.5.1";
     if ($("engine-version")) $("engine-version").textContent = "v" + state.engineVersion;
     if ($("topbar-version-badge")) $("topbar-version-badge").textContent = "v" + state.engineVersion;
     state.sources = sources;

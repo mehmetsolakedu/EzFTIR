@@ -1,6 +1,6 @@
 "use strict";
 
-/* EZFTIR v0.5.0 — 1-2 Click Quick Interpret, 3-Axis Phase Space, Database Explorer & Table Auditor
+/* EZFTIR v0.5.1 — 1-2 Click Quick Interpret, 3-Axis Phase Space, Database Explorer & Table Auditor
  * Strict CSP compliant: ZERO inline style attributes, ZERO inline scripts, pure SVG/DOM rendering.
  */
 (function () {
@@ -338,6 +338,17 @@
     if (fkApplicable && r.fresnel_kk.co_shift_cm1 != null) {
       const sh = r.fresnel_kk.co_shift_cm1;
       badges.push(`<span class="qi-badge">${isTr ? "Fresnel–KK C–O:" : "Fresnel–KK C–O:"} ${nfmt(r.fresnel_kk.co_peak_obs_cm1, 0)} → ${nfmt(r.fresnel_kk.co_peak_corrected_cm1, 0)} cm⁻¹ (${sh >= 0 ? "+" : ""}${nfmt(sh, 1)})</span>`);
+    }
+    const e1421 = r.astm_e1421 || {};
+    if (e1421.available) {
+      const rmsNote = e1421.quiet_rms_noise_au != null ? ` · RMS=${nfmt(e1421.quiet_rms_noise_au, 5)} AU` : "";
+      if (e1421.status === "OBSERVED" && e1421.est_shift_cm1 != null) {
+        const eCls = e1421.calibration_flag ? "qi-badge-amber" : "qi-badge-teal";
+        const sgn = e1421.est_shift_cm1 >= 0 ? "+" : "";
+        badges.push(`<span class="qi-badge ${eCls}" title="${esc((e1421.standard || "ASTM E1421") + rmsNote)}">ASTM E1421 CO₂: ${sgn}${nfmt(e1421.est_shift_cm1, 2)} cm⁻¹</span>`);
+      } else if (e1421.status === "NOT_OBSERVABLE") {
+        badges.push(`<span class="qi-badge" title="${esc((e1421.standard || "ASTM E1421") + rmsNote)}">ASTM E1421 CO₂: ${isTr ? "arındırılmış (N/A)" : "purged (N/A)"}</span>`);
+      }
     }
     byId("qi-badges-row").innerHTML = badges.join("");
 
@@ -687,6 +698,7 @@
 
     const loiGrid = byId("qi-loi-grid");
     if (loiGrid) {
+      const gum = r.gum_uncertainty || {};
       let shareTxt = "—";
       if (loi.carbonate_interference && loi.loi_classic == null) {
         shareTxt = isTr ? "CaCO₃ (1420+873) / zayıf 897 → bastırıldı" : "CaCO₃ (1420+873) / weak 897 → suppressed";
@@ -699,14 +711,44 @@
       } else if (loi.estimated_lignin_share_at_1429 != null) {
         shareTxt = `${Math.round(loi.estimated_lignin_share_at_1429 * 100)}% ${isTr ? "lignin katkısı" : "est. lignin share"}`;
       }
-      const loiStarSub = loi.carbonate_interference
+      const loiClassicGum = gum.loi_classic?.available && gum.loi_classic.U_95 != null
+        ? ` ± ${nfmt(gum.loi_classic.U_95, 3)}`
+        : "";
+      const loiStarGum = gum.loi_star?.available && gum.loi_star.U_95 != null
+        ? ` ± ${nfmt(gum.loi_star.U_95, 3)}`
+        : "";
+      const loiStarShares = gum.loi_star?.variance_shares || {};
+      const loiStarGumNote = loiStarShares.alpha_L_pct != null
+        ? ` · GUM U₉₅ (${Math.round(loiStarShares.alpha_L_pct)}% α_L)`
+        : (loiStarGum ? " · GUM U₉₅" : "");
+      const loiStarSub = (loi.carbonate_interference
         ? (isTr ? "Karbonat örtüşmesi LOI*'ı da etkiler" : "Carbonate overlap also biases LOI*")
-        : (isTr ? "Lignin arındırılmış (dar)" : "Lignin-decontaminated (tight)");
+        : (isTr ? "Lignin arındırılmış (dar)" : "Lignin-decontaminated (tight)")) + loiStarGumNote;
+
+      const tciGum = gum.tci_classic?.available && gum.tci_classic.U_95 != null
+        ? ` ± ${nfmt(gum.tci_classic.U_95, 3)}`
+        : "";
+      const tciState = String(loi.tci_state || (loi.tci_classic != null ? "VALID" : "UNAVAILABLE"));
+      const tciStateCls = tciState === "VALID"
+        ? "qi-badge-teal"
+        : tciState === "DEGRADED"
+          ? "qi-badge-amber"
+          : tciState === "SUPPRESSED"
+            ? "qi-badge-red"
+            : "";
+      const tciWarnMap = {
+        tci_suppressed_non_cellulosic: isTr ? "G1 selüloz-dışı/kömür → bastırıldı" : "G1 non-cellulosic/char → suppressed",
+        tci_suppressed_acetyl_1375_overlap: isTr ? "G5 asetilasyon (1375 cm⁻¹) → bastırıldı" : "G5 acetylation (1375 cm⁻¹) → suppressed",
+        tci_degraded_cuticular_wax_ch2: isTr ? "G6 kütikül mumu (CH₂) → ihtiyatlı" : "G6 cuticular wax (CH₂) → degraded",
+        tci_missing_bands: isTr ? "1372/2900 bandı eksik" : "1372/2900 band missing",
+      };
+      const tciSub = tciWarnMap[loi.tci_warning_code] || (isTr ? "XRD CrI yerine geçmez" : "Not a substitute for XRD CrI");
+
       loiGrid.innerHTML = [
-        `<div class="qi-kpi-box"><span>LOI (A1429/A897)</span><strong>${nfmt(loi.loi_classic, 3)}</strong><small>${esc(shareTxt)}</small></div>`,
-        `<div class="qi-kpi-box"><span>LOI* (α=0.191)</span><strong>${nfmt(loi.loi_star, 3)}</strong><small>${esc(loiStarSub)}</small></div>`,
+        `<div class="qi-kpi-box"><span>LOI (A1429/A897)</span><strong>${nfmt(loi.loi_classic, 3)}${esc(loiClassicGum)}</strong><small>${esc(shareTxt)}</small></div>`,
+        `<div class="qi-kpi-box"><span>LOI* (α=0.191)</span><strong>${nfmt(loi.loi_star, 3)}${esc(loiStarGum)}</strong><small>${esc(loiStarSub)}</small></div>`,
         `<div class="qi-kpi-box"><span>LOI* (α=0.362)</span><strong>${nfmt(loi.loi_star_wide_alpha, 3)}</strong><small>${isTr ? "Geniş taban duyarlılığı" : "Wide-baseline sensitivity"}</small></div>`,
-        `<div class="qi-kpi-box"><span>TCI (A1372/A2900)</span><strong>${nfmt(loi.tci_classic, 3)}</strong><small>${esc(isTr ? "XRD CrI yerine geçmez" : "Not a substitute for XRD CrI")}</small></div>`,
+        `<div class="qi-kpi-box"><span>TCI (A1372/A2900) <span class="qi-badge ${tciStateCls}">${esc(tciState)}</span></span><strong>${nfmt(loi.tci_classic, 3)}${esc(tciGum)}</strong><small>${esc(tciSub)}</small></div>`,
       ].join("");
     }
 
@@ -1248,6 +1290,12 @@
       if (!v4.quickResult) return;
       const nm = (v4.quickResult.input_summary.label || "spectrum").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 48);
       downloadFile(v4.quickResult.exports.bibtex_ascii, nm + "_references.bib", "application/x-bibtex;charset=ascii");
+    });
+
+    byId("qi-dl-jdx")?.addEventListener("click", () => {
+      if (!v4.quickResult || !v4.quickResult.exports?.jcamp_dx) return;
+      const nm = (v4.quickResult.input_summary.label || "spectrum").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 48);
+      downloadFile(v4.quickResult.exports.jcamp_dx, nm + ".jdx", "chemical/x-jcamp-dx;charset=utf-8");
     });
 
     byId("qi-dl-json")?.addEventListener("click", () => {

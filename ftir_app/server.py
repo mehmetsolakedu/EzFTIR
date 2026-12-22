@@ -38,7 +38,7 @@ from .biomass_kb import (
 )
 from .db import BiomassFTIRDB, DEFAULT_DB_PATH
 from .metrology import get_provenance_contract
-from .physics import audit_ftir_peak_table
+from .physics import audit_ftir_peak_table, compute_loi_star
 from .project import make_project, validate_project
 from .quick_interpret import (
     CURATED_PRESETS,
@@ -679,7 +679,7 @@ class Handler(BaseHTTPRequestHandler):
                 db = get_db()
                 enriched = []
                 for pr in CURATED_PRESETS:
-                    sp = db.get_spectrum(pr["spectrum_id"], include_points=False)
+                    sp = db.get_spectrum(pr["spectrum_id"], include_points=True)
                     item = dict(pr)
                     if sp:
                         item["sampling_mode"] = sp["sampling_mode"]
@@ -688,7 +688,14 @@ class Handler(BaseHTTPRequestHandler):
                         item["cite_key"] = sp["cite_key"]
                         item["year"] = sp["year"]
                         item["license"] = sp["license"]
-                        item["precomputed_indices"] = sp.get("precomputed_indices", {})
+                        pre_idx = dict(sp.get("precomputed_indices") or {})
+                        live_lo = compute_loi_star(sp["points"], sp["y_mode_orig"])
+                        pre_idx["loi_classic"] = live_lo.get("loi_classic")
+                        pre_idx["loi_star"] = live_lo.get("loi_star")
+                        pre_idx["tci_classic"] = live_lo.get("tci_classic")
+                        pre_idx["tci_state"] = live_lo.get("tci_state")
+                        pre_idx["warning_code"] = live_lo.get("warning_code")
+                        item["precomputed_indices"] = pre_idx
                     enriched.append(item)
                 self.send_data(200, {"presets": enriched})
             elif parsed.path == "/api/db/summary":
@@ -1023,9 +1030,6 @@ class Handler(BaseHTTPRequestHandler):
                     c_low = crystal_val.strip().lower()
                     if c_low not in ("diamond", "znse", "ge", "atr-diamond", "atr-znse", "atr-ge"):
                         raise ValueError("Field 'crystal' must be one of Diamond, ZnSe, or Ge.")
-                inc_ut = payload.get("include_unscented_gum", False)
-                if not isinstance(inc_ut, bool):
-                    raise ValueError("Field 'include_unscented_gum' must be a boolean.")
                 res = run_quick_interpret(
                     db,
                     spectrum_dict=spectrum_dict,
@@ -1037,7 +1041,6 @@ class Handler(BaseHTTPRequestHandler):
                     n_inf=n_inf_val,
                     delta_theta_deg=dtheta_val,
                     crystal_override=crystal_val,
-                    include_unscented_gum=inc_ut,
                 )
                 self.send_data(200, res)
 
@@ -1247,7 +1250,7 @@ def create_server(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="EZFTIR v0.5.0 — Physics-Aware Biomass FTIR Server")
+    parser = argparse.ArgumentParser(description="EZFTIR v0.5.1 — Physics-Aware Biomass FTIR Server")
     default_port = int(os.environ.get("PORT", "8766"))
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--host", type=str, default=None, help="Bind address (default 127.0.0.1 local, 0.0.0.0 public)")

@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use EZFTIR or EZFTIR DB in your research, please cite the software as below."
 type: software
-title: "EZFTIR: Quantitative mid-infrared ATR dispersion recovery, coupled crystallinity barrier guards with GUM uncertainty, and band-assignment auditing for lignocellulosic biomass"
-version: "0.5.0"
-date-released: "2026-12-21"
+title: "EZFTIR: Quantitative mid-infrared ATR dispersion recovery, coupled spectral crystallinity guards with GUM uncertainty, and band-assignment auditing for lignocellulosic biomass"
+version: "0.5.1"
+date-released: "2026-12-22"
 license: MIT
 repository-code: "https://github.com/mehmetsolakedu/EzFTIR"
 url: "https://ftir.mehmetsolak.cc"

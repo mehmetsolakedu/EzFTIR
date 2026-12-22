@@ -874,6 +874,153 @@ async function check(name, fn) {
     return { lab_carbonate_banner_verified: true, langs: ["tr", "en"], zero_inline_styles: true };
   });
 
+  await check("v051_gum_tci_state_astm_e1421_jdx_and_strict_csp", async () => {
+    const v04Path = path.join(path.dirname(appPath), "v04_ui.js");
+    const v04Src = fs.readFileSync(v04Path, "utf8");
+    const nodes = new Map();
+    const downloads = [];
+    function makeNode(id) {
+      if (!nodes.has(id)) {
+        nodes.set(id, {
+          id, value: "", checked: false, disabled: false, hidden: false,
+          textContent: "", innerHTML: "", className: "", dataset: {}, attrs: {},
+          handlers: {},
+          addEventListener(ev, fn) { this.handlers[ev] = fn; },
+          setAttribute(k, v) { this.attrs[k] = String(v); },
+          getAttribute(k) { return this.attrs[k]; },
+          querySelectorAll() { return []; },
+          querySelector() { return null; },
+          closest() { return { title: "" }; },
+          click() { downloads.push({ download: this.download, href: this.href }); },
+          remove() {},
+          appendChild() {},
+          classList: { toggle() {}, add() {}, remove() {} },
+        });
+      }
+      return nodes.get(id);
+    }
+    const win = {};
+    const ctx = vm.createContext({
+      window: win,
+      document: {
+        readyState: "loading",
+        documentElement: { lang: "tr" },
+        body: { classList: { toggle() {} }, appendChild() {} },
+        getElementById: makeNode,
+        querySelectorAll: () => [],
+        querySelector: () => null,
+        createElement: (tag) => makeNode("el-" + tag + "-" + nodes.size),
+        addEventListener() {},
+      },
+      Blob,
+      URL: {
+        createObjectURL: () => "blob:ezftir-jdx",
+        revokeObjectURL: () => {},
+      },
+      console,
+      URLSearchParams,
+      setTimeout,
+      fetch: async () => ({ ok: true, json: async () => ({}) }),
+    });
+    const inst = v04Src.replace(
+      "window.EZFTIR_V04 = {",
+      "window.__TEST_V4 = { v4, wireExportsAndBridge }; window.EZFTIR_V04 = {"
+    );
+    vm.runInContext(inst, ctx);
+    win.__TEST_V4.wireExportsAndBridge();
+    win.__TEST_V4.v4.simplexCloud = [{ phi_lc: 0.2, phi_cond: 0.1, phi_co: 0.1 }];
+    win.__TEST_V4.v4.quickResult = {
+      elapsed_ms: 55.0,
+      input_summary: {
+        label: "Avicel ATR",
+        wn_range: [400.0, 4000.0],
+        n_points: 1800,
+        format: "jcamp_dx",
+        sampling_mode_used: "ATR-Diamond",
+        sampling_mode_source: "user_selected",
+        profile_used: "isolated_lignocellulosic_polymer",
+        signal_quality: { weak_signal: false, absorbance_max: 0.45 },
+      },
+      executive_summary: {
+        summary_en: "Clean cellulose.",
+        summary_tr: "Temiz selüloz.",
+        corroborated_count: 3,
+        artifact_count: 0,
+        caveat_en: "Scope EN",
+        caveat_tr: "Kapsam TR",
+      },
+      modality_hint: { likely_mode: "ATR_likely", note_en: "ATR", note_tr: "ATR" },
+      phase_simplex: { phi_lc: 0.0, phi_cond: 0.01, phi_co: 0.02, regime_code: "pure_cellulose" },
+      loi_star: {
+        loi_classic: 1.193,
+        loi_star: 1.193,
+        loi_star_wide_alpha: 1.193,
+        tci_classic: 0.912,
+        tci_state: "VALID",
+        tci_warning_code: "",
+        carbonate_interference: false,
+        loi_inversion_warning: false,
+        estimated_lignin_share_at_1429: 0.0,
+      },
+      gum_uncertainty: {
+        loi_classic: { available: true, U_95: 0.002 },
+        loi_star: { available: true, U_95: 0.002, variance_shares: { alpha_L_pct: 0.0, photometric_sigma_hf_pct: 100.0 } },
+        tci_classic: { available: true, U_95: 0.004 },
+      },
+      astm_e1421: {
+        available: true,
+        standard: "ASTM E1421-99(2021) passive atmospheric CO2 check",
+        status: "OBSERVED",
+        est_shift_cm1: 0.65,
+        calibration_flag: false,
+        quiet_rms_noise_au: 0.00012,
+      },
+      fresnel_kk: { available: true, applicable: true, co_peak_obs_cm1: 1029, co_peak_corrected_cm1: 1056, co_shift_cm1: 27.0 },
+      dark_matter: { dark_matter_bands: [], zombie_cautions: [] },
+      plot_curve_abs: [[4000, 0.01], [1055, 0.45], [400, 0.01]],
+      plot_curve_norm: [[4000, 0.0], [1055, 1.0], [400, 0.0]],
+      peaks: [],
+      matches: { items: [] },
+      exports: { jcamp_dx: "##TITLE=Avicel\n##END=\n", peaks_csv: "", bibtex_ascii: "", report_markdown_en: "", report_markdown_tr: "" },
+    };
+
+    for (const lang of ["tr", "en"]) {
+      win.EZFTIR_V04.onLanguageChange(lang);
+      assert.match(makeNode("qi-loi-grid").innerHTML, /± /);
+      assert.match(makeNode("qi-loi-grid").innerHTML, /GUM U₉₅/);
+      assert.match(makeNode("qi-loi-grid").innerHTML, /VALID/);
+      assert.match(makeNode("qi-badges-row").innerHTML, /ASTM E1421 CO₂:/);
+      for (const [id, nd] of nodes.entries()) {
+        assert.doesNotMatch(nd.innerHTML, /\bstyle\s*=/i, `Inline style found in #${id} (${lang})`);
+      }
+    }
+
+    // Verify SUPPRESSED and DEGRADED TCI states + NOT_OBSERVABLE ASTM E1421
+    win.__TEST_V4.v4.quickResult.loi_star.tci_classic = null;
+    win.__TEST_V4.v4.quickResult.loi_star.tci_state = "SUPPRESSED";
+    win.__TEST_V4.v4.quickResult.loi_star.tci_warning_code = "tci_suppressed_acetyl_1375_overlap";
+    win.__TEST_V4.v4.quickResult.gum_uncertainty.tci_classic = { available: false, U_95: null };
+    win.__TEST_V4.v4.quickResult.astm_e1421.status = "NOT_OBSERVABLE";
+    win.__TEST_V4.v4.quickResult.astm_e1421.est_shift_cm1 = null;
+    win.EZFTIR_V04.onLanguageChange("en");
+    assert.match(makeNode("qi-loi-grid").innerHTML, /SUPPRESSED/);
+    assert.match(makeNode("qi-loi-grid").innerHTML, /G5 acetylation/);
+    assert.match(makeNode("qi-badges-row").innerHTML, /purged \(N\/A\)/);
+
+    win.__TEST_V4.v4.quickResult.loi_star.tci_classic = 0.42;
+    win.__TEST_V4.v4.quickResult.loi_star.tci_state = "DEGRADED";
+    win.__TEST_V4.v4.quickResult.loi_star.tci_warning_code = "tci_degraded_cuticular_wax_ch2";
+    win.EZFTIR_V04.onLanguageChange("tr");
+    assert.match(makeNode("qi-loi-grid").innerHTML, /DEGRADED/);
+    assert.match(makeNode("qi-loi-grid").innerHTML, /G6 kütikül mumu/);
+
+    // Verify .jdx download button triggers download
+    makeNode("qi-dl-jdx").handlers.click();
+    assert.equal(downloads.length, 1);
+    assert.match(downloads[0].download, /\.jdx$/);
+    return { gum_tci_e1421_jdx_verified: true, zero_inline_styles: true };
+  });
+
   const summary = {
     checked_at_utc: new Date().toISOString(),
     app_path: appPath,

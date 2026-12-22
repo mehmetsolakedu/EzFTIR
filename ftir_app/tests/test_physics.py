@@ -456,7 +456,7 @@ class PhysicsEngineTests(unittest.TestCase):
         self.assertTrue(lo2235["carbonate_interference"])
         self.assertEqual(lo2235["warning_code"], "non_cellulosic_domain")
         self.assertIn("carbonate", lo2235["warning_en"].lower())
-        # SPEC2234 (500 C pyrolyzed biochar: Phi_L/C=0.817, Phi_cond=0.862) is caught by v1.5 coupled char barrier h_G1,char <= 0
+        # SPEC2234 (500 C pyrolyzed biochar: Phi_L/C=0.817, Phi_cond=0.862) is caught by coupled char-corner guard h_G1,char <= 0
         # while still preserving carbonate_interference=True and carbonate mention in warning_en!
         sp2234 = self.db.get_spectrum("SPEC2234", include_points=True)
         lo2234 = compute_loi_star(sp2234["points"], sp2234["y_mode_orig"])

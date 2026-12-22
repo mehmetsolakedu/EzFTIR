@@ -1,5 +1,5 @@
-# EZFTIR v0.5.0 — Zero-Dependency Production Container (ftir.mehmetsolak.cc)
-# Build from EZFTIR root: docker build -f deploy/Dockerfile -t ezftir:0.5.0 .
+# EZFTIR v0.5.1 — Zero-Dependency Production Container (ftir.mehmetsolak.cc)
+# Build from EZFTIR root: docker build -f deploy/Dockerfile -t ezftir:0.5.1 .
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
